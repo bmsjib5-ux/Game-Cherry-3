@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v769"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v770"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -1189,7 +1189,7 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
     const SECS = [["look", "👕", "รูปลักษณ์"], ["over", "✨", "สวมทับ"], ["wing", "🪽", "ปีก"], ["set", "🎉", "เซ็ตชุด"], ["hero", "🦸", "ฮีโร่"], ["dye", "🎨", "ย้อมสี"], ["save", "💾", "ตู้เสื้อผ้า"]];
     const overItems = LOOT.filter((x) => (x.tech || x.id === "lego_suit") && inv.includes(x.id));
     const wingsOwned = G.wingsOwned || {}, activeWing = G.activeWing || "none";
-    const skinDef = HERO_SKINS[G.cls], skinOn = !!(skinDef && G.heroSkinOn && G.heroSkinOn[G.cls]);
+    const skinDef = HERO_SKINS[G.cls], skinOn = !!(skinDef && !G.legoSkinOn && !G.heroId); // ✨ v770 สกินดีไซน์ใหม่เปิดถาวร
     const nowOn = [cos.outfit && LOOT.find((x) => x.id === cos.outfit), skinOn && { emoji: "✨", name: skinDef.name }, G.legoSkinOn && { emoji: "🧱", name: "ชุดตัวต่อ" }, activeWing !== "none" && WINGS.find((w) => w.id === activeWing), G.activeSet && OUTFIT_SETS.find((x) => x.id === G.activeSet), G.heroId && HERO_GALLERY.find((h) => h.id === G.heroId)].filter(Boolean);
     return (React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 0, color: "#eee" } },
         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 8 } },
@@ -17760,6 +17760,9 @@ function CherryAdventure() {
                 const M = grp && NPC_MODELS[key];
                 if (!M)
                     return;
+                // 🚫 v770 ไม่โชว์ร่างปั้นแบบชิบิของ NPC ระหว่างรอโหลดโมเดล (เห็นแค่ป้ายชื่อ/ของประกอบฉาก) · โหลดไม่ได้ก็ไม่คืนร่างชิบิ
+                const preHid = new Set(grp.children.filter((oo) => oo.visible && !oo.isSprite && oo.name !== "npcModel" && !(oo.userData && oo.userData.npcKeep)));
+                preHid.forEach((oo) => (oo.visible = false));
                 Promise.all(M.files.map(heroLoad).concat([heroLoad("Anims"), heroLoad("Anims2")])).then((arr) => {
                     const anims2 = arr.pop(), anims = arr.pop(), srcs = arr.filter(Boolean); // 🎬 คลังเสริม: ท่าคุย/กอดอก
                     if (!anims || !srcs.length || !THREE.SkeletonUtils)
@@ -17840,6 +17843,8 @@ function CherryAdventure() {
                             return;
                         }
                         if (oo.userData && oo.userData.npcHold) {
+                            if (preHid.has(oo))
+                                oo.visible = true;
                             hold.push(oo);
                             return;
                         }
@@ -17989,13 +17994,14 @@ function CherryAdventure() {
                 // 🚫 ไม่โชว์ร่างชิบิเลยระหว่างรอโหลด (เห็นแค่ป้ายชื่อ) — ถ้าโหลดไม่ได้ค่อยคืนร่างสำรอง
                 const fallback = grp.children.filter((oo) => !oo.isSprite && oo.visible);
                 fallback.forEach((oo) => (oo.visible = false));
-                const restore = () => fallback.forEach((oo) => (oo.visible = true));
-                Promise.all(M.files.map(heroLoad).concat([heroLoad("Anims"), heroLoad("Anims2")])).then((arr) => {
+                // ✨ v770 เพื่อนก็เห็นเป็นตัวละครดีไซน์ใหม่ (สกิน Higgsfield ตามอาชีพ) — โหลดพร้อมร่างฐาน ร่างฐานยังคุมกระดูก/อาวุธอยู่เบื้องหลัง
+                const skD = !THr && !legoR ? HERO_SKINS[(info && HERO_MODELS[info.c]) ? info.c : "warrior"] : null;
+                const skPre = skD ? skinLoad(skD.file) : null;
+                let skGl = null;
+                Promise.all(M.files.map(heroLoad).concat([heroLoad("Anims"), heroLoad("Anims2")])).then((arr) => (skPre ? skPre.then((sg) => { skGl = sg; return arr; }) : arr)).then((arr) => {
                     const anims2 = arr.pop(), anims = arr.pop(), srcs = arr.filter(Boolean); // Anims2 = ท่าเต้น (ให้เพื่อนเห็นตอนเต้น)
-                    if (!anims || !srcs.length || !THREE.SkeletonUtils || !grp.parent) {
-                        restore();
-                        return;
-                    } // โหลดไม่ได้ / คนนั้นออกไปแล้ว → คืนร่างสำรอง
+                    if (!anims || !srcs.length || !THREE.SkeletonUtils || !grp.parent)
+                        return; // 🚫 v770 โหลดไม่ได้ / คนนั้นออกไปแล้ว → ไม่คืนร่างชิบิ (เห็นแค่ป้ายชื่อ)
                     const g = new THREE.Group();
                     g.name = "remoteModel";
                     const parts = srcs.map((gl) => THREE.SkeletonUtils.clone(gl.scene));
@@ -18141,9 +18147,50 @@ function CherryAdventure() {
                         }
                         catch (eFs) { }
                     } // 🎉 ของประดับชุดเทศกาลของเพื่อน
+                    if (skGl && skD) { // ✨ สวมสกินดีไซน์ใหม่ทับ — ซ่อนตาข่ายร่างฐาน · อาวุธย้ายไปตามมือสกินทุกเฟรม (remoteModelTick)
+                        try {
+                            const sm = THREE.SkeletonUtils.clone(skGl.scene);
+                            sm.name = "remoteSkin";
+                            sm.updateMatrixWorld(true);
+                            const sb = new THREE.Box3().setFromObject(sm), sk = (skD.h || M.h) / Math.max(0.01, sb.max.y - sb.min.y);
+                            sm.scale.setScalar(sk);
+                            sm.position.y = -sb.min.y * sk;
+                            sm.traverse((o) => {
+                                if (!o.isMesh)
+                                    return;
+                                o.castShadow = true;
+                                o.frustumCulled = false;
+                                if (o.geometry)
+                                    o.geometry.userData._shared = true;
+                                const c = o.material.clone();
+                                c.metalness = 0;
+                                c.roughness = 0.82;
+                                if (c.map)
+                                    c.emissiveMap = c.map;
+                                c.userData._shared = true;
+                                o.material = c;
+                                mats.push(c);
+                            });
+                            g.add(sm);
+                            parts.forEach((pt) => pt.traverse((o) => { if (o.isSkinnedMesh)
+                                o.visible = false; }));
+                            if (R.deco)
+                                R.deco.forEach((K) => { if (K.grp)
+                                    K.grp.visible = false; });
+                            const smx = new THREE.AnimationMixer(sm), sacts = {};
+                            skGl.animations.forEach((c) => { sacts[c.name] = smx.clipAction(c); });
+                            R.skin = { m: sm, mx: smx, acts: sacts, cur: null, D: skD, hand: sm.getObjectByName(skD.hand), handL: sm.getObjectByName(skD.handL), bHand: hand, grip: hand ? hand.getObjectByName("remoteGrip") : null, v: new THREE.Vector3() };
+                        }
+                        catch (eRs) {
+                            try {
+                                console.warn("remote skin", eRs);
+                            }
+                            catch (_) { }
+                        }
+                    }
                     grp.userData.rig = R;
                     G.remoteModelTick(R, 0, false, null);
-                }).catch(() => restore());
+                }).catch(() => { }); // 🚫 v770 ไม่คืนร่างชิบิ
             };
             // 🎞️ ต่อเฟรม: ยืน/เดิน/วิ่ง/ร่ายเวท + ตัดคอ + สว่างขึ้นตอนกลางคืน (เหมือนโมเดลตัวเรา)
             G.remoteModelTick = (R, dt, moving, act, fast, dance) => {
@@ -18159,6 +18206,26 @@ function CherryAdventure() {
                 }
                 if (dt)
                     R.mixers.forEach((m) => m.update(dt));
+                if (R.skin) { // ✨ v770 สกินดีไซน์ใหม่ของเพื่อน: ยืน/เดิน/วิ่ง (ทำกิจกรรม/เต้น = ยืน) + อาวุธตามตำแหน่งมือสกิน
+                    const S = R.skin, sc = want === "Jog_Fwd_Loop" ? "Run" : want === "Walk_Loop" ? "Walk" : "Idle";
+                    const cl = S.acts[sc] ? sc : (sc === "Run" && S.acts.Walk ? "Walk" : S.acts.Idle ? "Idle" : null);
+                    if (cl && cl !== S.cur) {
+                        const pa = S.cur ? S.acts[S.cur] : null, a = S.acts[cl];
+                        a.reset();
+                        a.setLoop(THREE.LoopRepeat, Infinity);
+                        a.fadeIn(0.2).play();
+                        if (pa && pa !== a)
+                            pa.fadeOut(0.2);
+                        S.cur = cl;
+                    }
+                    if (dt)
+                        S.mx.update(dt);
+                    if (S.grip && S.hand && S.bHand) {
+                        R.g.updateMatrixWorld(true);
+                        S.hand.getWorldPosition(S.v);
+                        S.grip.position.copy(S.bHand.worldToLocal(S.v));
+                    }
+                }
                 if (R.deco) {
                     R.g.updateMatrixWorld(true);
                     R.deco.forEach((K) => heroBoneFollow(R, K));
@@ -18482,11 +18549,13 @@ function CherryAdventure() {
                 }
                 for (let k = 0; k < 3 && cl && !S.acts[cl] && SKIN_FALLBACK[cl]; k++)
                     cl = SKIN_FALLBACK[cl];
-                if (!cl || !S.acts[cl]) {
+                if (!cl || !S.acts[cl])
+                    cl = S.acts.Idle ? "Idle" : null; // ✨ v770 ท่าที่สกินไม่มี (ขี่สัตว์/ว่ายน้ำ/เต้น/ขุดแร่ …) → ยืนท่าพักของสกินแทน ไม่สลับกลับไปร่างเก่า
+                if (!cl) {
                     heroSkinVis(H, false);
                     S.n = H.playN;
                     return;
-                } // ท่าที่สกินไม่มี → ร่างเดิม
+                }
                 heroSkinVis(H, true);
                 const a = S.acts[cl], jn = G._jumpN || 0, jRe = (cl === "Flip" || cl === "JumpStart") && S.jn !== jn;
                 S.jn = jn; // กระโดดซ้ำ/ชั้นสาม → เล่นท่าใหม่
@@ -20146,39 +20215,58 @@ function CherryAdventure() {
                         M.mhSlots = mhs.map((x) => x.sl);
                     }
                 }
-                if (G._heroModel) {
-                    const H0 = G._heroModel;
-                    if (H0.gripHome && H0.grip) { // 🗡️ คืนอาวุธกลับข้อศอกของร่างปั้นเอง
-                        H0.gripHome.parent.add(wand);
-                        wand.position.copy(H0.gripHome.pos);
-                        wand.rotation.copy(H0.gripHome.rot);
-                        wand.scale.copy(H0.gripHome.scl);
-                        if (H0.grip.parent)
-                            H0.grip.parent.remove(H0.grip);
+                // 🚫 v770 ปิดร่างชิบิถาวร — เดิมเปลี่ยนโมเดล (เลือกอาชีพ/เข้าเกม/เปลี่ยนชุด) จะถอดโมเดลเก่าทันทีแล้วโชว์ร่างชิบิระหว่างรอโหลด
+                //    ตอนนี้: เก็บโมเดลเก่าไว้จนโมเดลใหม่โหลดเสร็จค่อยสลับ · ยังไม่มีโมเดลเลย = ซ่อนร่างชิบิไว้ (เห็นแค่ป้ายชื่อ) จนโหลดเสร็จ
+                const dropOld = () => {
+                    if (G._heroModel) {
+                        const H0 = G._heroModel;
+                        if (H0.gripHome && H0.grip) { // 🗡️ คืนอาวุธกลับข้อศอกของร่างปั้นเอง
+                            H0.gripHome.parent.add(wand);
+                            wand.position.copy(H0.gripHome.pos);
+                            wand.rotation.copy(H0.gripHome.rot);
+                            wand.scale.copy(H0.gripHome.scl);
+                            if (H0.grip.parent)
+                                H0.grip.parent.remove(H0.grip);
+                        }
+                        if (H0.gripHomeL && H0.gripL) { // 🛡️ คืนโล่/นวมมือซ้ายเช่นกัน
+                            H0.gripHomeL.parent.add(wandL);
+                            wandL.position.copy(H0.gripHomeL.pos);
+                            wandL.rotation.copy(H0.gripHomeL.rot);
+                            wandL.scale.copy(H0.gripHomeL.scl);
+                            if (H0.gripL.parent)
+                                H0.gripL.parent.remove(H0.gripL);
+                        }
+                        if (H0.bowArrow) {
+                            scene.remove(H0.bowArrow);
+                            H0.bowArrow = null;
+                        }
+                        char.remove(H0.g);
+                        G._heroModel = null;
                     }
-                    if (H0.gripHomeL && H0.gripL) { // 🛡️ คืนโล่/นวมมือซ้ายเช่นกัน
-                        H0.gripHomeL.parent.add(wandL);
-                        wandL.position.copy(H0.gripHomeL.pos);
-                        wandL.rotation.copy(H0.gripHomeL.rot);
-                        wandL.scale.copy(H0.gripHomeL.scl);
-                        if (H0.gripL.parent)
-                            H0.gripL.parent.remove(H0.gripL);
+                    char.children.forEach((o) => { if (o.isSprite && o.userData._heroY0 != null) {
+                        o.position.y = o.userData._heroY0;
+                        delete o.userData._heroY0;
+                    } });
+                };
+                const hideChibi = () => {
+                    const hid = G._heroHidden || (G._heroHidden = []);
+                    char.children.forEach((o) => { if (o.isSprite || o.name === "heroModel" || (o.userData && o.userData.heroKeep))
+                        return; if (o.visible) {
+                        o.visible = false;
+                        hid.push(o);
+                    } });
+                };
+                G._hideChibi = hideChibi;
+                const prevId = G.heroModelId;
+                if (!M) {
+                    dropOld();
+                    if (G._heroHidden) {
+                        G._heroHidden.forEach((o) => (o.visible = true));
+                        G._heroHidden = null;
                     }
-                    if (H0.bowArrow) {
-                        scene.remove(H0.bowArrow);
-                        H0.bowArrow = null;
-                    }
-                    char.remove(H0.g);
-                    G._heroModel = null;
                 }
-                if (G._heroHidden) {
-                    G._heroHidden.forEach((o) => (o.visible = true));
-                    G._heroHidden = null;
-                }
-                char.children.forEach((o) => { if (o.isSprite && o.userData._heroY0 != null) {
-                    o.position.y = o.userData._heroY0;
-                    delete o.userData._heroY0;
-                } });
+                else if (!G._heroModel)
+                    hideChibi();
                 const _wasModel = !!G.heroModelId;
                 G.heroModelId = M ? id : null;
                 if (M && !_wasModel && G.camFit && G.mode !== "create" && G.mode !== "class")
@@ -20190,7 +20278,9 @@ function CherryAdventure() {
                 if (!M)
                     return;
                 const token = (G._heroTok = (G._heroTok || 0) + 1);
-                Promise.all(M.files.map(heroLoad).concat([hatKK || Promise.resolve(null), heroLoad("Anims"), heroLoad("Anims2")])).then((arr) => {
+                // ✨ v770 ตัวละครดีไซน์ใหม่ (สกิน Higgsfield) เป็นร่างหลักเสมอ — โหลดไฟล์สกินมาพร้อมร่างฐาน แล้วสวมทันทีในเฟรมเดียวกัน (ไม่เห็นร่างเก่าแวบ)
+                const skinPre = HERO_SKINS[id] && !(OI && OI.theme) && !G.legoSkinOn && !G.heroId ? skinLoad(HERO_SKINS[id].file) : null;
+                Promise.all(M.files.map(heroLoad).concat([hatKK || Promise.resolve(null), heroLoad("Anims"), heroLoad("Anims2")])).then((arr) => (skinPre ? skinPre.then(() => arr) : arr)).then((arr) => {
                     if (token !== G._heroTok || G.heroModelId !== id)
                         return; // เปลี่ยนใจระหว่างโหลด
                     const anims2 = arr.pop(); // 🎬 คลังท่าเสริม (UAL2 ฟันคอมโบ/แทงพุ่ง/โล่/หมัดฮุก + UAL1 กระโดด) — โหลดไม่ขึ้นก็ใช้คลังเดิมต่อได้
@@ -20198,11 +20288,21 @@ function CherryAdventure() {
                     const anims = arr.pop();
                     const srcs = arr.filter(Boolean);
                     if (!anims || !srcs.length || !THREE.SkeletonUtils) {
-                        G.heroModelId = null;
-                        if (G.toast)
-                            G.toast("โหลดโมเดลตัวละครไม่สำเร็จ");
+                        // โหลดไม่สำเร็จ: มีโมเดลเดิมอยู่ = ใช้ตัวเดิมต่อ · ยังไม่มีเลย = ล้างแคชไฟล์ที่พัง แล้วลองโหลดใหม่ (ไม่ถอยกลับไปโชว์ร่างชิบิ)
+                        G.heroModelId = G._heroModel ? prevId : null;
+                        [...M.files, "Anims", "Anims2"].forEach((nm) => { const pr = heroFiles[nm]; if (pr)
+                            pr.then((v) => { if (!v && heroFiles[nm] === pr)
+                                delete heroFiles[nm]; }); });
+                        G._heroRetry = (G._heroRetry || 0) + 1;
+                        if (G._heroRetry <= 4)
+                            setTimeout(() => { if (!G._heroModel && token === G._heroTok && G.heroModelSet)
+                                G.heroModelSet(id); }, 2500 * G._heroRetry);
+                        else if (G.toast)
+                            G.toast("โหลดโมเดลตัวละครไม่สำเร็จ — ลองรีเฟรชหน้าเกม");
                         return;
                     }
+                    G._heroRetry = 0;
+                    dropOld(); // 🔁 สลับจากโมเดลเก่าตอนนี้ (ของใหม่พร้อมแล้ว)
                     const g = new THREE.Group();
                     g.name = "heroModel";
                     const parts = srcs.map((gl) => THREE.SkeletonUtils.clone(gl.scene));
@@ -20393,7 +20493,7 @@ function CherryAdventure() {
                             hidden.push(o);
                         }
                     });
-                    G._heroHidden = hidden;
+                    G._heroHidden = (G._heroHidden || []).concat(hidden);
                     G._heroModel = { g, parts, mixers, acts, glove: null, cur: null, k, lastHp: G.player ? G.player.hp : 0, hurtT: 0, swPrev: 0, batPrev: false, neck, neckPlane, tmpV: new THREE.Vector3(), grip, gripHome, hand, gripL, gripHomeL, mats, lit: -1, tk: tkRig };
                     if (tkRig) {
                         g.updateMatrixWorld(true);
@@ -20418,7 +20518,7 @@ function CherryAdventure() {
                             console.warn("lego hero", eHL);
                         }
                     } // 🧱 ชุดตัวต่อเลโก้ → ทั้งตัวเป็นอิฐ
-                    const skinWant = !!(HERO_SKINS[id] && G.heroSkinOn && G.heroSkinOn[id] && !(OI && OI.theme) && !G.legoSkinOn && !G.heroId);
+                    const skinWant = !!(HERO_SKINS[id] && !(OI && OI.theme) && !G.legoSkinOn && !G.heroId); // ✨ v770 สกินดีไซน์ใหม่ = ร่างหลักเสมอ (เดิมต้องกดเปิดเองในแฟชั่น) · ยกเว้นสวมชุดฮีโร่/ชุดตัวต่อ
                     if (M.mech && !skinWant)
                         heroMechAttach(G._heroModel, M, token); // 🤖 จักรกลพิทักษ์ → ร่างหุ่นยนต์ (เปิดสกินพิเศษ = ใช้สกินแทนร่างหุ่น)
                     else if (skinWant)
@@ -20607,8 +20707,11 @@ function CherryAdventure() {
             };
             G.heroModelTick = (dt) => {
                 const H = G._heroModel;
-                if (!H)
+                if (!H) {
+                    if (G.heroModelId && G._hideChibi)
+                        G._hideChibi();
                     return;
+                } // 🚫 v770 ระหว่างรอโหลดโมเดล ไม่ให้ร่างชิบิโผล่
                 for (const o of char.children)
                     if (o !== H.g && !o.isSprite && o.visible && !(o.userData && o.userData.heroKeep)) {
                         o.visible = false;
@@ -43921,24 +44024,15 @@ function CherryAdventure() {
                 if (G.saveGame)
                     G.saveGame();
             };
-            G.heroSkinToggle = (on) => {
+            G.heroSkinToggle = () => {
                 const D = HERO_SKINS[G.cls];
-                if (!D) {
-                    toast("อาชีพนี้ยังไม่มีสกินพิเศษ");
+                if (!D)
                     return;
-                }
-                G.heroSkinOn = Object.assign({}, G.heroSkinOn || {});
-                G.heroSkinOn[G.cls] = on == null ? !G.heroSkinOn[G.cls] : !!on;
-                if (G.heroSkinOn[G.cls] && G.legoSkinOn)
-                    G.legoSkinOn = false; // ชุดตัวต่อกับสกินพิเศษใส่พร้อมกันไม่ได้
-                if (G.heroModelId && G.heroModelSet)
-                    G.heroModelSet(G.heroModelId);
-                else if (G.heroSkinOn[G.cls])
-                    toast("✨ สกินพิเศษใช้กับตัวละครโมเดล 3D — เปิดโมเดล 3D ในตั้งค่าก่อนนะ");
-                toast(G.heroSkinOn[G.cls] ? `✨ สวมสกิน ${D.name} แล้ว! (ชุด/อาวุธ/ค่าสถานะไม่เปลี่ยน)` : `✨ ถอดสกิน ${D.name} แล้ว`);
-                setUi((u) => ({ ...u, heroSkinOn: Object.assign({}, G.heroSkinOn), legoSkinOn: !!G.legoSkinOn }));
-                if (G.saveGame)
-                    G.saveGame();
+                if (G.legoSkinOn && G.legoSkinToggle) {
+                    G.legoSkinToggle(false);
+                    return;
+                } // ถอดชุดตัวต่อ = กลับมาใช้ตัวละครดีไซน์ใหม่
+                toast(`✨ ${D.emoji} ${D.name} คือตัวละครหลักของอาชีพนี้แล้ว`);
             };
             G.legoSkinToggle = (on) => {
                 if (!G.legoSkinOwned()) {
