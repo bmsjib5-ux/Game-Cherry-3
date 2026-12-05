@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v774"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v775"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -1281,7 +1281,7 @@ const GTXT = { color: "#fff", textShadow: "0 2px 0 #1a0f2e, 0 0 4px rgba(10,5,25
 // 🎨 v773 ปุ่มแผ่นอัญมณี (btn_green/btn_blue/btn_gold/tab_off) — ok=false = กดไม่ได้ (เทา)
 const GBTN = (plate, ok = true, w = "9px 11px") => ({ ...G9(ok ? plate : "tab_off", w), color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,0.65), 0 0 3px rgba(0,0,0,0.5)", filter: ok ? "none" : "grayscale(0.7) brightness(0.75)" });
 const GGOLD = { background: "linear-gradient(180deg,#fffbe0 0%,#ffe27a 45%,#e9a21a 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 2px 0 #3a1e05)" };
-// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~0.9MB) — เปิดหน้าสกิล/กระเป๋า/ร้านค้า/ภารกิจครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
+// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~1.2MB) — เปิดหน้าสกิล/กระเป๋า/ร้านค้า/ภารกิจ/เมนูครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
 try {
     setTimeout(() => {
         ["frame", "panel", "tab_on", "tab_off", "btn_blue", "btn_green", "btn_gold", "bar", "ribbon", "close", "pframe", "power", "pt_stat", "pt_skill", "auto",
@@ -1289,7 +1289,10 @@ try {
             "sec_title", "sec_path", "sec_ult", "sec_respec",
             // v773 กระเป๋า · ร้านค้า · ภารกิจ
             "tab_quest", "tab_daily", "tab_ach", "shop", "bag", "coin", "gem", "pot_hp", "pot_mp", "expscroll", "ball", "warp", "pick", "dice",
-            "cat_gear", "cat_food", "cat_herb", "cat_mat", "cat_fish", "cat_farm", "cat_fashion"].forEach((n) => { const i = new Image(); i.src = GUI(n); });
+            "cat_gear", "cat_food", "cat_herb", "cat_mat", "cat_fish", "cat_farm", "cat_fashion",
+            // v775 เมนูรวม · แผนที่ · ตั้งค่า · ฟาร์ม · ช่างตีเหล็ก · สัตว์เลี้ยง · แชท
+            "m_fboss", "m_wboss", "m_rush", "m_pvp", "m_pet", "m_mount", "m_ring", "m_hero", "m_collect", "m_exped", "m_market", "m_goldmkt", "m_gacha", "m_wheel",
+            "m_guild", "m_friends", "m_chat", "m_rep", "m_save", "h_map", "h_settings", "h_ranch", "h_anvil", "h_smile"].forEach((n) => { const i = new Image(); i.src = GUI(n); });
     }, 9000);
 }
 catch (e) { }
@@ -102562,6 +102565,27 @@ function CherryAdventure() {
             boxShadow: "0 2px 6px rgba(0,0,0,0.4)", fontFamily: font, pointerEvents: "none",
             animation: "todoPop 1.6s ease-in-out infinite",
         } }, n > 99 ? "99+" : n)) : null);
+    // 🎨 v775 ชุดหน้าต่างเกมใช้ซ้ำ — กรอบทอง (frame) · หัวหน้าต่างไอคอนวาด + ปุ่มปิดทับทิม · แผงม่วงขอบทอง · สวิตช์ทอง · เลื่อนขึ้นลงอย่างเดียว
+    const GWIN = (w, extra) => ({ width: w, maxWidth: "calc(100vw - 12px)", maxHeight: "calc(92vh - var(--sa-t, 0px) - var(--sa-b, 0px))", boxSizing: "border-box",
+        ...G9("frame", "20px"), padding: "0 6px 6px", overflowX: "hidden", overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y",
+        overflowWrap: "break-word", color: "#efe6ff", fontFamily: font, animation: UI_POP, ...(extra || {}) });
+    const GHEAD = (ico, title, onClose, sub, right) => (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, padding: "2px 0 6px", marginBottom: 8, borderBottom: "1px solid rgba(245,197,66,0.28)" } },
+        typeof ico === "string" ? React.createElement(GIco, { n: ico, size: 44, style: { margin: "-4px 0" } }) : ico,
+        React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+            React.createElement("div", { style: { fontSize: 16, fontWeight: 900, lineHeight: 1.2, ...GTXT } }, title),
+            sub && React.createElement("div", { style: { fontSize: 10, fontWeight: 700, color: "#e0c890", lineHeight: 1.35, marginTop: 1 } }, sub)),
+        right,
+        onClose && React.createElement("button", { onClick: onClose, title: "\u0E1B\u0E34\u0E14", style: { width: 42, height: 42, padding: 0, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0, alignSelf: "flex-start" } },
+            React.createElement(GIco, { n: "close", size: 40 }))));
+    const GPAN = (w, extra) => ({ ...G9("panel", w || "9px"), boxSizing: "border-box", ...(extra || {}) });
+    const GTAB = (on, w) => ({ ...G9(on ? "tab_on" : "tab_off", w || "7px"), ...GTXT, cursor: "pointer", fontFamily: font, fontWeight: 900 });
+    const GSW = (on) => (React.createElement("span", { style: { width: 46, height: 26, borderRadius: 999, flexShrink: 0, position: "relative", boxSizing: "border-box", transition: "background 0.15s",
+            border: "1.5px solid " + (on ? "#f5c542" : "rgba(255,255,255,0.28)"), background: on ? "linear-gradient(180deg,#4ade80,#16a34a)" : "rgba(0,0,0,0.45)",
+            boxShadow: on ? "0 0 8px rgba(74,222,128,0.5), inset 0 1px 0 rgba(255,255,255,0.4)" : "inset 0 2px 4px rgba(0,0,0,0.5)" } },
+        React.createElement("span", { style: { position: "absolute", top: 2, left: on ? 21 : 2, width: 19, height: 19, borderRadius: "50%", transition: "left 0.15s",
+                background: "radial-gradient(circle at 35% 30%, #fffbe0, #f5c542 70%, #b07a10)", boxShadow: "0 1px 3px rgba(0,0,0,0.5)" } })));
+    const GBADGE = (c) => ({ width: 34, height: 34, flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18,
+        background: `radial-gradient(circle at 40% 32%, ${c || "#8a6ad0"}cc, rgba(10,5,25,0.55) 78%)`, border: "1.5px solid rgba(245,197,66,0.55)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)" });
     const closeBtn = (name, game) => game ? ( // 🎮 v771 ปุ่มปิดแบบเกม — ทับทิมกรอบทอง (หน้าต่างกลุ่มสกิล)
     React.createElement("div", { style: { position: "sticky", top: 0, height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 } },
         React.createElement("button", { onClick: () => setUi((u) => ({ ...u, [name]: false })), title: "\u0E1B\u0E34\u0E14", style: { marginRight: -6, marginTop: 4, width: 40, height: 40, padding: 0, border: "none", background: "transparent", cursor: "pointer", pointerEvents: "auto", flexShrink: 0 } },
@@ -103068,28 +103092,28 @@ function CherryAdventure() {
                     "\u23F1\uFE0F ",
                     rushTimeText(r.ms)))))))),
         ui.expedOpen && (React.createElement("div", { style: {
-                position: "absolute", ...MODAL_POS, zIndex: 56, width: "92%", maxWidth: 410, maxHeight: "calc(86vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto",
-                background: "linear-gradient(180deg,#f2fbf7,#fff)", borderRadius: 16, padding: 12, boxShadow: MODAL_SHADOW, animation: UI_POP,
+                position: "absolute", ...MODAL_POS, zIndex: 56, ...GWIN("92%", { maxWidth: 420, maxHeight: "calc(86vh - var(--sa-t, 0px) - var(--sa-b, 0px))", padding: "0 7px 8px" }), boxShadow: MODAL_SHADOW,
             } },
-            closeBtn("expedOpen"),
-            React.createElement("div", { style: { fontSize: 15, fontWeight: 900, color: "#2a8a72", marginBottom: 3 } }, "\uD83D\uDDFA\uFE0F \u0E2A\u0E48\u0E07\u0E17\u0E35\u0E21\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08"),
-            React.createElement("div", { style: { fontSize: 10, color: "#7aa89a", marginBottom: 9 } },
+            closeBtn("expedOpen", true),
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, padding: "4px 44px 6px 0", marginBottom: 6, borderBottom: "1px solid rgba(245,197,66,0.28)" } },
+                React.createElement(GIco, { n: "m_exped", size: 44, style: { margin: "-4px 0" } }),
+                React.createElement("div", { style: { fontSize: 15.5, fontWeight: 900, ...GTXT, lineHeight: 1.2 } }, "\u0E2A\u0E48\u0E07\u0E17\u0E35\u0E21\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08")),
+            React.createElement("div", { style: { fontSize: 10, color: "#e0c890", marginBottom: 8, lineHeight: 1.4 } },
                 "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07 ",
                 EXPED_TEAM,
                 " \u0E15\u0E31\u0E27\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E44\u0E1B \u00B7 \u0E18\u0E32\u0E15\u0E38\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E02\u0E2D\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E15\u0E31\u0E27\u0E25\u0E30 ",
                 Math.round(EXPED_ELEM_BONUS * 100),
                 "% \u00B7 \u0E40\u0E25\u0E40\u0E27\u0E25\u0E2A\u0E39\u0E07\u0E22\u0E34\u0E48\u0E07\u0E44\u0E14\u0E49\u0E40\u0E22\u0E2D\u0E30"),
             (ui.exped || []).map((e, i) => (React.createElement("div", { key: "s" + i, style: {
-                    background: e ? (e.ready ? "linear-gradient(135deg,#e2f8e8,#d0f0dc)" : "#eef7f3") : "#f4f7f5",
-                    border: `1px solid ${e && e.ready ? "#8ad0a0" : "#dce8e2"}`, borderRadius: 12, padding: "9px 10px", marginBottom: 7,
+                    ...G9(e && e.ready ? "tab_on" : "panel", "9px"), padding: "0 2px 1px", marginBottom: 6,
                 } },
-                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#2a7a64" } },
+                React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT } },
                     "\u0E17\u0E35\u0E21\u0E17\u0E35\u0E48 ",
                     i + 1,
                     e ? ` · ${e.emoji} ${e.name}` : " · ว่างอยู่"),
                 e ? (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: e.ready ? "#3a9a5a" : "#8aa89a", marginTop: 2 } }, e.ready ? "🎁 กลับถึงบ้านแล้ว — รับของได้เลย" : "⏳ " + (e.left || "")),
-                    React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 5, flexWrap: "wrap" } }, (e.pets || []).map((pt, k) => (React.createElement("span", { key: k, style: { fontSize: 10.5, fontWeight: 800, background: "#fff", border: "1px solid #d8e8e0", borderRadius: 999, padding: "2px 8px", color: "#4a7a6a" } },
+                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: e.ready ? "#bfffd0" : "#d8c8f0", marginTop: 2 } }, e.ready ? "🎁 กลับถึงบ้านแล้ว — รับของได้เลย" : "⏳ " + (e.left || "")),
+                    React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 5, flexWrap: "wrap" } }, (e.pets || []).map((pt, k) => (React.createElement("span", { key: k, style: { fontSize: 10.5, fontWeight: 800, background: "rgba(10,5,25,0.55)", border: "1px solid rgba(245,197,66,0.45)", borderRadius: 999, padding: "2px 8px", color: "#fff" } },
                         pt.emoji,
                         " ",
                         pt.name,
@@ -103097,18 +103121,16 @@ function CherryAdventure() {
                         pt.lv)))),
                     React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 7 } },
                         React.createElement("button", { onClick: () => G.expedClaim(i), disabled: !e.ready, style: {
-                                flex: 1, padding: "8px 0", borderRadius: 10, border: "none", cursor: e.ready ? "pointer" : "not-allowed",
-                                fontFamily: font, fontSize: 12, fontWeight: 900, color: e.ready ? "#fff" : "#a8b8b0",
-                                background: e.ready ? "linear-gradient(90deg,#3aa06a,#6ac89a)" : "#e4ece8",
+                                flex: 1, minHeight: 40, padding: 0, cursor: e.ready ? "pointer" : "not-allowed",
+                                fontFamily: font, fontSize: 12.5, fontWeight: 900, ...GBTN("btn_green", e.ready, "8px 10px"),
                             } }, "\uD83C\uDF81 \u0E23\u0E31\u0E1A\u0E02\u0E2D\u0E07"),
                         !e.ready && (React.createElement("button", { onClick: () => G.expedCancel(i), style: {
-                                padding: "8px 12px", borderRadius: 10, border: "none", cursor: "pointer",
-                                fontFamily: font, fontSize: 11, fontWeight: 800, color: "#8a6a6a", background: "#f0e4e4",
-                            } }, "\u0E40\u0E23\u0E35\u0E22\u0E01\u0E01\u0E25\u0E31\u0E1A"))))) : (React.createElement("div", { style: { fontSize: 10, color: "#a8bcb4", marginTop: 2 } }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E01\u0E31\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E44\u0E1B"))))),
+                                minHeight: 40, padding: "0 2px", fontSize: 11, ...GTAB(false, "8px 10px"),
+                            } }, "\u0E40\u0E23\u0E35\u0E22\u0E01\u0E01\u0E25\u0E31\u0E1A"))))) : (React.createElement("div", { style: { fontSize: 10, color: "#b8a8d8", marginTop: 2 } }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E01\u0E31\u0E1A\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E2A\u0E48\u0E07\u0E2D\u0E2D\u0E01\u0E44\u0E1B"))))),
             (() => {
                 const freeSlot = (ui.exped || []).findIndex((e) => !e);
                 if (freeSlot < 0)
-                    return (React.createElement("div", { style: { fontSize: 10.5, color: "#8aa89a", background: "#eef7f3", borderRadius: 10, padding: "8px 10px", marginTop: 4 } }, "\u0E17\u0E35\u0E21\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E23\u0E2D\u0E17\u0E35\u0E21\u0E01\u0E25\u0E31\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30"));
+                    return (React.createElement("div", { style: GPAN("9px", { fontSize: 10.5, color: "#d8c8f0", padding: "0 2px", marginTop: 4 }) }, "\u0E17\u0E35\u0E21\u0E2D\u0E2D\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E0A\u0E48\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E23\u0E2D\u0E17\u0E35\u0E21\u0E01\u0E25\u0E31\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30"));
                 const destId = ui.expedDest || EXPEDS[0].id;
                 const D = EXPED_BY[destId];
                 const pick = ui.expedPick || [];
@@ -103116,18 +103138,17 @@ function CherryAdventure() {
                 const ready = pick.length === EXPED_TEAM && info.lvOk;
                 const avail = G.expedPickable ? G.expedPickable() : [];
                 return (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 900, color: "#2a7a64", margin: "10px 0 5px" } }, "\uD83E\uDDED \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E2A\u0E33\u0E23\u0E27\u0E08"),
-                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5 } }, EXPEDS.map((d) => {
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, margin: "10px 0 5px" } }, "\uD83E\uDDED \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E2A\u0E33\u0E23\u0E27\u0E08"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 5 } }, EXPEDS.map((d) => {
                         const on = d.id === destId;
                         return (React.createElement("button", { key: d.id, onClick: () => setUi((u) => ({ ...u, expedDest: d.id })), style: {
-                                padding: "7px 8px", borderRadius: 10, cursor: "pointer", fontFamily: font, textAlign: "left",
-                                border: on ? "2px solid #3aa06a" : "1px solid #dce8e2", background: on ? "#e4f7ec" : "#fff",
+                                minWidth: 0, minHeight: 52, padding: "0 2px", textAlign: "left", ...GTAB(on, "7px 8px"),
                             } },
-                            React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#2a7a64" } },
+                            React.createElement("div", { style: { fontSize: 11, fontWeight: 900 } },
                                 d.emoji,
                                 " ",
                                 d.name),
-                            React.createElement("div", { style: { fontSize: 9.5, color: "#7aa89a" } },
+                            React.createElement("div", { style: { fontSize: 9.5, color: on ? "#ffe9f4" : "#d8c8f0", fontWeight: 700, textShadow: "none" } },
                                 d.hrs,
                                 " \u0E0A\u0E21. \u00B7 \u0E18\u0E32\u0E15\u0E38",
                                 (ELEM_META[d.elem] || {}).emoji,
@@ -103135,7 +103156,7 @@ function CherryAdventure() {
                                 " \u00B7 \u0E15\u0E49\u0E2D\u0E07 Lv.",
                                 d.lv)));
                     })),
-                    D && (React.createElement("div", { style: { fontSize: 10, color: "#6a9a88", background: "#eef9f4", borderRadius: 10, padding: "7px 9px", marginTop: 6 } },
+                    D && (React.createElement("div", { style: GPAN("8px", { fontSize: 10, color: "#ffe9a8", fontWeight: 700, padding: "0 2px", marginTop: 6, lineHeight: 1.45 }) },
                         "\uD83C\uDF81 \u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E08\u0E30\u0E44\u0E14\u0E49: ",
                         Object.keys(D.loot).map((m) => `${(MATERIALS[m] || {}).emoji || ""}${(MATERIALS[m] || {}).name || m} ${D.loot[m][0]}-${D.loot[m][1]}`).join(" · "),
                         " \u00B7 \uD83D\uDCA0 ",
@@ -103146,20 +103167,20 @@ function CherryAdventure() {
                         D.gold[0].toLocaleString(),
                         "-",
                         D.gold[1].toLocaleString())),
-                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 900, color: "#2a7a64", margin: "10px 0 5px" } },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, margin: "10px 0 5px" } },
                         "\uD83D\uDC3E \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07 (",
                         pick.length,
                         "/",
                         EXPED_TEAM,
                         ")",
-                        pick.length > 0 && React.createElement("span", { style: { color: "#6a9a88", fontWeight: 800 } },
+                        pick.length > 0 && React.createElement("span", { style: { color: "#e0c890", fontWeight: 800, fontSize: 10.5, textShadow: "none" } },
                             " \u00B7 \u0E40\u0E25\u0E40\u0E27\u0E25\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22 ",
                             info.avgLv,
                             " \u00B7 \u0E18\u0E32\u0E15\u0E38\u0E15\u0E23\u0E07 ",
                             info.match,
                             " \u0E15\u0E31\u0E27 \u00B7 \u0E41\u0E23\u0E07\u0E17\u0E35\u0E21 \u00D7",
                             info.power)),
-                    avail.length === 0 ? (React.createElement("div", { style: { fontSize: 10.5, color: "#a8bcb4", background: "#f4f7f5", borderRadius: 10, padding: "8px 10px" } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E17\u0E35\u0E48\u0E27\u0E48\u0E32\u0E07 \u2014 \u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E17\u0E35\u0E21\u0E2A\u0E39\u0E49 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E0B\u0E35\u0E49 \u0E04\u0E2D\u0E01\u0E1F\u0E32\u0E23\u0E4C\u0E21 \u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2A\u0E33\u0E23\u0E27\u0E08 \u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49")) : (React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 5, maxHeight: 168, overflowY: "auto" } }, avail.map((pt) => {
+                    avail.length === 0 ? (React.createElement("div", { style: GPAN("9px", { fontSize: 10.5, color: "#d8c8f0", padding: "0 2px" }) }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E17\u0E35\u0E48\u0E27\u0E48\u0E32\u0E07 \u2014 \u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E17\u0E35\u0E21\u0E2A\u0E39\u0E49 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E0B\u0E35\u0E49 \u0E04\u0E2D\u0E01\u0E1F\u0E32\u0E23\u0E4C\u0E21 \u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2A\u0E33\u0E23\u0E27\u0E08 \u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49")) : (React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5, maxHeight: 180, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" } }, avail.map((pt) => {
                         const sp = SPECIES[pt.sp] || {};
                         const on = pick.includes(pt.i);
                         const el = PET_ELEM[pt.sp];
@@ -103172,25 +103193,22 @@ function CherryAdventure() {
                                     return u;
                                 return { ...u, expedPick: [...cur, pt.i] };
                             }), style: {
-                                padding: "6px 2px", borderRadius: 10, cursor: "pointer", fontFamily: font,
-                                border: on ? "2px solid #3aa06a" : good ? "1px solid #f0c060" : "1px solid #e0e8e4",
-                                background: on ? "#dff5e8" : good ? "#fffaec" : "#fff",
+                                minWidth: 0, padding: "0 1px", ...GTAB(on, "6px"), boxShadow: good && !on ? "0 0 0 1.5px #f5c542, 0 0 8px rgba(245,197,66,0.5)" : "none",
                             } },
                             React.createElement("div", { style: { fontSize: 19 } }, sp.emoji),
-                            React.createElement("div", { style: { fontSize: 9, fontWeight: 800, color: "#4a7a6a" } },
+                            React.createElement("div", { style: { fontSize: 9.5, fontWeight: 900 } },
                                 "Lv.",
                                 pt.lv),
-                            React.createElement("div", { style: { fontSize: 8.5, color: good ? "#c08a20" : "#a8bcb4" } },
+                            React.createElement("div", { style: { fontSize: 8.5, color: good ? "#ffe066" : "#d8c8f0" } },
                                 (ELEM_META[el] || {}).emoji,
                                 good ? " ตรง!" : "")));
                     }))),
-                    !info.lvOk && pick.length === EXPED_TEAM && (React.createElement("div", { style: { fontSize: 10, color: "#c07a4a", marginTop: 5 } },
+                    !info.lvOk && pick.length === EXPED_TEAM && (React.createElement("div", { style: { fontSize: 10, color: "#ffb08a", fontWeight: 800, marginTop: 5 } },
                         "\u26A0\uFE0F \u0E17\u0E35\u0E21\u0E22\u0E31\u0E07\u0E2D\u0E48\u0E2D\u0E19\u0E44\u0E1B \u2014 \u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E19\u0E35\u0E49\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E25\u0E40\u0E27\u0E25\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22 ",
                         D.lv)),
                     React.createElement("button", { onClick: () => { G.expedSend(freeSlot, destId, ui.expedPick || []); setUi((u) => ({ ...u, expedPick: [] })); }, disabled: !ready, style: {
-                            width: "100%", marginTop: 9, padding: "10px 0", borderRadius: 11, border: "none",
-                            cursor: ready ? "pointer" : "not-allowed", fontFamily: font, fontSize: 13, fontWeight: 900,
-                            color: ready ? "#fff" : "#a8b8b0", background: ready ? "linear-gradient(90deg,#2a9a72,#5ac8a0)" : "#e4ece8",
+                            width: "100%", marginTop: 9, minHeight: 48, padding: 0,
+                            cursor: ready ? "pointer" : "not-allowed", fontFamily: font, fontSize: 13.5, fontWeight: 900, ...GBTN("btn_green", ready, "10px 12px"),
                         } },
                         "\uD83D\uDE80 \u0E2A\u0E48\u0E07\u0E17\u0E35\u0E21\u0E2D\u0E2D\u0E01\u0E40\u0E14\u0E34\u0E19\u0E17\u0E32\u0E07",
                         D ? ` (${D.hrs} ชม.)` : "")));
@@ -104203,21 +104221,17 @@ function CherryAdventure() {
                     boxSizing: "border-box",
                     background: "rgba(14,11,20,0.62)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)", fontFamily: font,
                 } },
-                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: {
-                        background: "linear-gradient(160deg,#2a2338,#1d1828)", borderRadius: 18, padding: "11px 12px 12px",
-                        border: "1px solid rgba(255,255,255,0.16)", boxShadow: "0 12px 40px rgba(0,0,0,0.55)",
-                        width: two ? "min(94vw, 760px)" : "min(94vw, 400px)", maxHeight: "100%", boxSizing: "border-box",
-                        overflowY: "auto", WebkitOverflowScrolling: "touch", color: "#eae2f5",
-                    } },
+                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN(two ? "min(94vw, 760px)" : "min(94vw, 400px)", { maxHeight: "100%", padding: "0 7px 7px", WebkitOverflowScrolling: "touch" }) },
                     React.createElement("div", { style: {
-                            display: "flex", alignItems: "center", gap: 8,
-                            position: "sticky", top: -11, zIndex: 6,
-                            margin: "-11px -12px 8px", padding: "11px 12px 8px",
-                            background: "linear-gradient(160deg,#2a2338,#251e33)",
-                            borderBottom: "1px solid rgba(255,255,255,0.10)",
+                            display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6,
+                            position: "sticky", top: 0, zIndex: 6,
+                            margin: "0 -7px 8px", padding: "4px 7px 7px",
+                            background: "#1d1433",
+                            borderBottom: "1px solid rgba(245,197,66,0.28)",
                         } },
-                        React.createElement("span", { style: { fontSize: 15, fontWeight: 900, color: "#ffd76a" } },
-                            "\uD83D\uDDFA\uFE0F \u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48 ",
+                        React.createElement(GIco, { n: "h_map", size: 42, style: { margin: "-4px 0" } }),
+                        React.createElement("span", { style: { fontSize: 16, fontWeight: 900, ...GTXT } },
+                            "\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48 ",
                             MI ? MI.biome.emoji + " " + MI.biome.name : ""),
                         MI && (React.createElement("span", { style: { fontSize: 10, fontWeight: 800, color: "#9ad0ff", background: "rgba(60,120,180,0.26)", borderRadius: 7, padding: "2px 7px" } },
                             "Lv.",
@@ -104233,17 +104247,18 @@ function CherryAdventure() {
                             "/",
                             MI.route.total)),
                         React.createElement("div", { style: { flex: 1 } }),
-                        React.createElement("button", { onClick: () => G.mapRefresh && G.mapRefresh(), title: "\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A", style: { width: 34, height: 34, flexShrink: 0, borderRadius: 10, border: "none", cursor: "pointer", background: "rgba(255,255,255,0.16)", color: "#fff", fontSize: 15, padding: 0 } }, "\uD83D\uDD04"),
-                        React.createElement("button", { onClick: () => G.toggleMap(false), title: "\u0E1B\u0E34\u0E14\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48", style: { width: 34, height: 34, flexShrink: 0, borderRadius: 10, border: "1px solid rgba(255,255,255,0.22)", cursor: "pointer", background: "rgba(220,90,110,0.85)", color: "#fff", fontSize: 17, fontWeight: 900, padding: 0, marginLeft: 4 } }, "\u2715")),
+                        React.createElement("button", { onClick: () => G.mapRefresh && G.mapRefresh(), title: "\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A", style: { width: 38, height: 34, flexShrink: 0, padding: 0, cursor: "pointer", fontSize: 15, ...GBTN("btn_blue", true, "7px 8px") } }, "\uD83D\uDD04"),
+                        React.createElement("button", { onClick: () => G.toggleMap(false), title: "\u0E1B\u0E34\u0E14\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48", style: { width: 42, height: 42, flexShrink: 0, padding: 0, border: "none", background: "transparent", cursor: "pointer" } },
+                            React.createElement(GIco, { n: "close", size: 40 }))),
                     React.createElement("div", { style: { display: "flex", flexDirection: two ? "row" : "column", gap: 10, alignItems: "flex-start" } },
                         React.createElement("div", { style: { flexShrink: 0, width: two ? cvSz : "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 } },
-                            React.createElement("div", { style: { width: cvSz, height: cvSz, borderRadius: 14, overflow: "hidden", border: "1px solid rgba(255,255,255,0.2)", boxShadow: "0 4px 18px rgba(0,0,0,0.45)", position: "relative" } },
+                            React.createElement("div", { style: { width: cvSz, height: cvSz, borderRadius: 14, overflow: "hidden", border: "3px solid #e9b84a", boxShadow: "0 0 0 2px #6a3a10, 0 4px 18px rgba(0,0,0,0.5)", position: "relative" } },
                                 React.createElement("canvas", { ref: (el) => G.regMapCv && G.regMapCv("big", el), title: "\u0E04\u0E25\u0E34\u0E01\u0E08\u0E38\u0E14\u0E1A\u0E19\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2A\u0E31\u0E48\u0E07\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19", onClick: (e) => {
                                         const r = e.currentTarget.getBoundingClientRect();
                                         if (G.mapClickTo)
                                             G.mapClickTo(e.clientX - r.left, e.clientY - r.top);
                                     }, style: { width: "100%", height: "100%", display: "block", cursor: (MI && !MI.indoor) ? "crosshair" : "default" } })),
-                            React.createElement("div", { style: { fontSize: 9.5, color: "#9a8ab8", textAlign: "center" } }, "\uD83D\uDC46 \u0E04\u0E25\u0E34\u0E01\u0E08\u0E38\u0E14\u0E1A\u0E19\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48 = \u0E1B\u0E31\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19"),
+                            React.createElement("div", { style: { fontSize: 9.5, color: "#e0c890", textAlign: "center" } }, "\uD83D\uDC46 \u0E04\u0E25\u0E34\u0E01\u0E08\u0E38\u0E14\u0E1A\u0E19\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48 = \u0E1B\u0E31\u0E01\u0E2B\u0E21\u0E38\u0E14\u0E41\u0E25\u0E49\u0E27\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19"),
                             React.createElement("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "3px 9px", fontSize: 9.5, color: "#c8bcdd", lineHeight: 1.5 } },
                                 React.createElement("span", null, "\uD83D\uDD3A \u0E15\u0E31\u0E27\u0E40\u0E23\u0E32"),
                                 React.createElement("span", null, "\uD83D\uDD34 \u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C"),
@@ -104315,11 +104330,11 @@ function CherryAdventure() {
                                         React.createElement("div", { style: { fontSize: 9.5, color: "#ffd0b0", marginTop: 1 } }, "\u0E1A\u0E2D\u0E2A\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E0A\u0E31\u0E48\u0E27\u0E42\u0E21\u0E07 \u0E15\u0E35\u0E23\u0E48\u0E27\u0E21\u0E01\u0E31\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 \u2014 \u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E41\u0E1C\u0E07\u0E1A\u0E2D\u0E2A\u0E42\u0E25\u0E01"))));
                             })()),
                         React.createElement("div", { style: { flex: 1, minWidth: 0, width: two ? "auto" : "100%", display: "flex", flexDirection: "column", gap: 8 } },
-                            React.createElement("div", null,
-                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffd76a", marginBottom: 4 } },
+                            React.createElement("div", { style: GPAN("9px", { padding: "0 2px 1px" }) },
+                                React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, marginBottom: 4 } },
                                     "\uD83D\uDC3E \u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E43\u0E19\u0E41\u0E14\u0E19\u0E19\u0E35\u0E49 ",
                                     MI ? `(${MI.list.length} ชนิด)` : ""),
-                                React.createElement("div", { style: { maxHeight: two ? "34vh" : 168, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 } }, MI && MI.list.length ? MI.list.map((m) => (React.createElement("div", { key: m.sp, style: {
+                                React.createElement("div", { style: { maxHeight: two ? "34vh" : 168, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: 4 } }, MI && MI.list.length ? MI.list.map((m) => (React.createElement("div", { key: m.sp, style: {
                                         display: "flex", alignItems: "center", gap: 7, padding: "4px 7px", borderRadius: 9,
                                         background: m.boss ? "rgba(255,70,70,0.16)" : "rgba(255,255,255,0.07)",
                                         border: m.boss ? "1px solid rgba(255,90,90,0.45)" : "1px solid rgba(255,255,255,0.08)",
@@ -104327,13 +104342,13 @@ function CherryAdventure() {
                                     React.createElement("span", { style: { width: 9, height: 9, borderRadius: "50%", background: m.color, flexShrink: 0, boxShadow: "0 0 5px " + m.color } }),
                                     React.createElement("span", { style: { fontSize: 15, flexShrink: 0 } }, m.emoji),
                                     React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                        React.createElement("div", { style: { fontSize: 11, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                        React.createElement("div", { style: { fontSize: 11, fontWeight: 800, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                             m.name,
                                             m.boss ? React.createElement("span", { style: { color: "#ff8a8a" } }, " \uD83D\uDC51") : null,
                                             m.shiny ? React.createElement("span", { style: { color: "#ffd75a" } },
                                                 " \u2728",
                                                 m.shiny) : null),
-                                        React.createElement("div", { style: { fontSize: 8.5, color: "#a898c8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, m.desc)),
+                                        React.createElement("div", { style: { fontSize: 8.5, color: "#a898c8", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } }, m.desc)),
                                     React.createElement("div", { style: { textAlign: "right", flexShrink: 0 } },
                                         React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#9ad0ff" } },
                                             "Lv.",
@@ -104344,11 +104359,11 @@ function CherryAdventure() {
                                             m.tier,
                                             " \u00B7 \u00D7",
                                             m.n))))) : (React.createElement("div", { style: { fontSize: 10, color: "#a898c8", textAlign: "center", padding: "10px 0" } }, MI && MI.indoor ? "อยู่ในเขตปลอดภัย — ไม่มีมอนสเตอร์" : "ยังไม่มีมอนสเตอร์ในระยะ")))),
-                            MI && MI.exits.length > 0 && (React.createElement("div", null,
-                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffd76a", marginBottom: 4 } }, "\uD83E\uDEA7 \u0E40\u0E14\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E08\u0E32\u0E01\u0E41\u0E14\u0E19\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49"),
+                            MI && MI.exits.length > 0 && (React.createElement("div", { style: GPAN("9px", { padding: "0 2px 1px" }) },
+                                React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, marginBottom: 4 } }, "\uD83E\uDEA7 \u0E40\u0E14\u0E34\u0E19\u0E15\u0E48\u0E2D\u0E08\u0E32\u0E01\u0E41\u0E14\u0E19\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49"),
                                 React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4 } }, MI.exits.map((e) => (React.createElement("div", { key: e.dir, style: { display: "flex", alignItems: "center", gap: 7, padding: "4px 8px", borderRadius: 9, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" } },
                                     React.createElement("span", { style: { fontSize: 13, color: "#ffd76a", flexShrink: 0 } }, e.arrow),
-                                    React.createElement("span", { style: { flex: 1, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                    React.createElement("span", { style: { flex: 1, fontSize: 11, fontWeight: 700, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                         e.emoji,
                                         " ",
                                         e.name),
@@ -104358,9 +104373,9 @@ function CherryAdventure() {
                                         e.lvMin,
                                         "+"))))),
                                 React.createElement("div", { style: { fontSize: 9, color: "#9a8ab8", marginTop: 3 } }, "\u0E40\u0E14\u0E34\u0E19\u0E44\u0E1B\u0E2A\u0E38\u0E14\u0E16\u0E19\u0E19\u0E15\u0E32\u0E21\u0E17\u0E34\u0E28\u0E19\u0E31\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E02\u0E49\u0E32\u0E21\u0E40\u0E02\u0E15\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22 \u2014 \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E27\u0E32\u0E23\u0E4C\u0E1B"))),
-                            MI && (React.createElement("div", null,
-                                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 4 } },
-                                    React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffd76a" } },
+                            MI && (React.createElement("div", { style: GPAN("9px", { padding: "0 2px 1px" }) },
+                                React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 4 } },
+                                    React.createElement("span", { style: { fontSize: 12, fontWeight: 900, ...GTXT } },
                                         "\uD83C\uDF0D \u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07\u0E42\u0E25\u0E01 (",
                                         MI.chain.length,
                                         " \u0E41\u0E14\u0E19)"),
@@ -104387,9 +104402,7 @@ function CherryAdventure() {
                                         React.createElement("span", { style: { fontSize: 8, color: b.ok ? "#8fe08a" : "#ff9a6a" } }, b.here ? "อยู่นี่" : b.ok ? (can ? "📜" : "") : "⚠️" + b.lvMin)));
                                 })))))),
                     React.createElement("button", { onClick: () => G.toggleMap(false), style: {
-                            width: "100%", marginTop: 10, padding: "11px 0", borderRadius: 12, border: "none", cursor: "pointer",
-                            fontFamily: font, fontSize: 13, fontWeight: 900, color: "#fff",
-                            background: "linear-gradient(90deg,#7a4a6a,#a85a72)",
+                            width: "100%", marginTop: 10, minHeight: 42, padding: 0, fontSize: 13, ...GTAB(false, "8px 10px"),
                         } }, "\u2715 \u0E1B\u0E34\u0E14\u0E41\u0E1C\u0E19\u0E17\u0E35\u0E48"))));
         })(),
         ui.awakenOpen && (() => {
@@ -104591,22 +104604,20 @@ function CherryAdventure() {
                 position: "absolute", inset: 0, zIndex: 76, display: "flex", alignItems: "center", justifyContent: "center",
                 background: "rgba(12,9,18,0.68)", fontFamily: font,
             } },
-            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: {
-                    background: "linear-gradient(160deg,#2f2740,#1f1a2c)", borderRadius: 16, padding: "14px 16px 13px", textAlign: "center",
-                    border: "1px solid rgba(255,255,255,0.18)", boxShadow: "0 12px 36px rgba(0,0,0,0.55)",
-                    width: "min(90vw, 320px)", color: "#eae2f5",
-                } },
-                React.createElement("div", { style: { fontSize: 30, lineHeight: 1.1 } }, ui.mapWarp.emoji),
-                React.createElement("div", { style: { fontSize: 15, fontWeight: 900, color: "#ffd76a", marginTop: 2 } },
+            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN("min(90vw, 330px)", { textAlign: "center", padding: "4px 8px 8px" }) },
+                React.createElement(GIco, { n: "warp", size: 64, style: { display: "block", margin: "0 auto" } }),
+                React.createElement("div", { style: { fontSize: 16, fontWeight: 900, marginTop: 2, ...GTXT } },
                     "\u0E27\u0E32\u0E23\u0E4C\u0E1B\u0E44\u0E1B ",
+                    ui.mapWarp.emoji,
+                    " ",
                     ui.mapWarp.name,
                     "?"),
-                React.createElement("div", { style: { fontSize: 10.5, color: "#a898c8", marginTop: 3 } },
+                React.createElement("div", { style: { fontSize: 10.5, color: "#e0c890", marginTop: 3 } },
                     "\u0E41\u0E14\u0E19\u0E40\u0E25\u0E40\u0E27\u0E25 ",
                     ui.mapWarp.lvMin,
                     "-",
                     ui.mapWarp.lvMax),
-                React.createElement("div", { style: { fontSize: 11, fontWeight: 800, color: "#9ad0ff", background: "rgba(60,120,180,0.24)", borderRadius: 9, padding: "5px 8px", margin: "8px 0 4px" } },
+                React.createElement("div", { style: GPAN("8px", { fontSize: 11, fontWeight: 800, color: "#bfe4ff", padding: "0 2px", margin: "8px 0 4px", minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }) },
                     "\uD83D\uDCDC \u0E43\u0E0A\u0E49\u0E43\u0E1A\u0E27\u0E32\u0E23\u0E4C\u0E1B 1 \u0E43\u0E1A \u00B7 \u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E2D\u0E22\u0E39\u0E48 ",
                     ui.mapWarp.left,
                     " \u0E43\u0E1A \u2192 ",
@@ -104618,13 +104629,10 @@ function CherryAdventure() {
                     " \u2014 \u0E21\u0E2D\u0E19\u0E17\u0E35\u0E48\u0E19\u0E31\u0E48\u0E19\u0E41\u0E23\u0E07\u0E21\u0E32\u0E01 \u0E44\u0E1B\u0E44\u0E14\u0E49\u0E41\u0E15\u0E48\u0E23\u0E30\u0E27\u0E31\u0E07\u0E15\u0E31\u0E27\u0E14\u0E49\u0E27\u0E22\u0E19\u0E30")),
                 React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 8 } },
                     React.createElement("button", { onClick: () => G.mapWarpCancel && G.mapWarpCancel(), style: {
-                            flex: 1, padding: "9px 0", borderRadius: 999, border: "none", cursor: "pointer",
-                            fontSize: 12.5, fontWeight: 800, fontFamily: font, color: "#d8cfe8", background: "rgba(255,255,255,0.12)",
+                            flex: 1, minHeight: 44, padding: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 900, fontFamily: font, ...GTAB(false, "8px 10px"),
                         } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"),
                     React.createElement("button", { onClick: () => G.mapWarpGo && G.mapWarpGo(ui.mapWarp.idx), style: {
-                            flex: 1.3, padding: "9px 0", borderRadius: 999, border: "none", cursor: "pointer",
-                            fontSize: 12.5, fontWeight: 900, fontFamily: font, color: "#fff",
-                            background: "linear-gradient(135deg,#7a5cff,#2a86d0)", boxShadow: "0 4px 14px rgba(90,80,220,0.5)",
+                            flex: 1.3, minHeight: 44, padding: 0, cursor: "pointer", fontSize: 13, fontWeight: 900, fontFamily: font, ...GBTN("btn_blue", true, "9px 11px"),
                         } }, "\uD83D\uDCDC \u0E27\u0E32\u0E23\u0E4C\u0E1B\u0E40\u0E25\u0E22"))))),
         ui.warpAsk && ui.mode === "explore" && (React.createElement("div", { onClick: () => G.closeWarp(), style: {
                 position: "absolute", inset: 0, zIndex: 68,
@@ -104847,11 +104855,8 @@ function CherryAdventure() {
                     !c && (QT_TIGHT || !side.length) && React.createElement("div", { style: { fontSize: 8.5, color: "#9ab0c8", textAlign: "center", padding: "4px 0" } }, "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E23\u0E01\u0E34\u0E08\u0E04\u0E49\u0E32\u0E07\u0E2D\u0E22\u0E39\u0E48"))));
         })(),
         ui.settingsOpen && (React.createElement("div", { onClick: () => setUi((u) => ({ ...u, settingsOpen: false })), style: { position: "absolute", inset: 0, background: "rgba(12,14,22,0.82)", zIndex: 64, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font } },
-            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "min(88vw, 340px)", background: "linear-gradient(160deg,#241f36,#191426)", borderRadius: 18, padding: 16, border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 14px 40px rgba(0,0,0,0.5)" } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 12 } },
-                    React.createElement("span", { style: { fontSize: 15, fontWeight: 900, color: "#ffd76a" } }, "\u2699\uFE0F \u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E40\u0E01\u0E21"),
-                    React.createElement("div", { style: { flex: 1 } }),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, settingsOpen: false })), style: { width: 34, height: 34, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.35)", color: "#dfe6f5", fontSize: 15, cursor: "pointer" } }, "\u2715")),
+            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN("min(92vw, 360px)") },
+                GHEAD("h_settings", "ตั้งค่าเกม", () => setUi((u) => ({ ...u, settingsOpen: false })), "ค่าที่ตั้งไว้จะถูกจำไว้ให้อัตโนมัติ"),
                 [
                     { k: "soundOn", on: ui.soundOn, emoji: "🔊", label: "เสียงเอฟเฟกต์", sub: "เสียงปุ่ม เหรียญ ชนะ", act: () => G.toggleSound() },
                     { k: "musicOn", on: ui.musicOn, emoji: "🎵", label: "เพลงประกอบ", sub: "เพลงสำรวจ + เพลงต่อสู้", act: () => G.toggleMusic() },
@@ -104860,22 +104865,15 @@ function CherryAdventure() {
                     { k: "shake", on: (ui.shakeLv != null ? ui.shakeLv : 1) > 0, emoji: "📷", label: `การสั่นหน้าจอ: ${["ปิด", "เบา", "เต็ม"][ui.shakeLv != null ? ui.shakeLv : 1]}`, sub: "ความแรงที่กล้องสั่นตอนโจมตี/ท่าไม้ตาย — แตะเพื่อสลับ ปิด → เบา → เต็ม", act: () => G.cycleShake() },
                     { k: "kaykit", on: ui.kaykit != null ? !!ui.kaykit : G.kkOn !== false, emoji: "🗡️", label: "โมเดล 3D KayKit", sub: "อาวุธ (รวมของฮีโร่) · หมวก/ผม · ผ้าคลุม/หน้ากาก · ต้นไม้ · อันเดดมีอนิเมชัน · ห้องดันเจี้ยน — จากชุด KayKit (CC0)", act: () => { if (G.toggleKayKit)
                             G.toggleKayKit(); setUi((u) => ({ ...u, kaykit: G.kkOn })); } },
-                ].map((row) => (React.createElement("button", { key: row.k, onClick: row.act, style: {
-                        width: "100%", display: "flex", alignItems: "center", gap: 10, marginBottom: 8, padding: "10px 12px",
-                        borderRadius: 12, border: "1px solid rgba(255,255,255,0.10)", cursor: "pointer", textAlign: "left",
-                        background: row.on ? "rgba(90,200,140,0.16)" : "rgba(255,255,255,0.05)", fontFamily: font,
-                    } },
-                    React.createElement("span", { style: { fontSize: 19, opacity: row.on ? 1 : 0.45 } }, row.emoji),
-                    React.createElement("span", { style: { flex: 1 } },
-                        React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 800, color: "#eee6ff" } }, row.label),
-                        React.createElement("span", { style: { display: "block", fontSize: 10, color: "#a898c8" } }, row.sub)),
-                    React.createElement("span", { style: {
-                            width: 44, height: 24, borderRadius: 999, flexShrink: 0, position: "relative",
-                            background: row.on ? "linear-gradient(90deg,#3ac06a,#6ae0a0)" : "rgba(255,255,255,0.18)",
-                            transition: "background 0.15s",
-                        } },
-                        React.createElement("span", { style: { position: "absolute", top: 3, left: row.on ? 23 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.35)", transition: "left 0.15s" } }))))),
-                React.createElement("div", { style: { fontSize: 10, color: "#8a7aa8", textAlign: "center", marginTop: 6 } }, "\u0E04\u0E48\u0E32\u0E17\u0E35\u0E48\u0E15\u0E31\u0E49\u0E07\u0E44\u0E27\u0E49\u0E08\u0E30\u0E16\u0E39\u0E01\u0E08\u0E33\u0E44\u0E27\u0E49\u0E43\u0E2B\u0E49\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34")))),
+                ].map((row) => (React.createElement("button", { key: row.k, onClick: row.act, style: GPAN("9px", {
+                        width: "100%", display: "flex", alignItems: "center", gap: 9, marginBottom: 6, padding: "0 2px", minHeight: 58,
+                        cursor: "pointer", textAlign: "left", fontFamily: font, color: "#fff"
+                    }) },
+                    React.createElement("span", { style: { ...GBADGE(row.on ? "#4ade80" : "#6a5a8a"), opacity: row.on ? 1 : 0.7 } }, row.emoji),
+                    React.createElement("span", { style: { flex: 1, minWidth: 0 } },
+                        React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 900, ...GTXT } }, row.label),
+                        React.createElement("span", { style: { display: "block", fontSize: 10, color: "#d8c8f0", lineHeight: 1.35 } }, row.sub)),
+                    GSW(row.on))))))),
         ui.mode === "explore" && isPrompt("master") && !ui.masterOpen && (React.createElement("div", { ref: headPromptRef("master"), style: HEAD_PROMPT },
             React.createElement("button", { onClick: () => G.toggleMaster(), style: {
                     position: "relative", padding: "7px 13px", borderRadius: 999, border: "2px solid rgba(255,255,255,0.55)", cursor: "pointer",
@@ -105890,29 +105888,24 @@ function CherryAdventure() {
             ui.autoCfgOpen && (React.createElement("div", { style: { position: "absolute",
                     // 🖥️📱 แถบสถานะอยู่ด้านบนทั้งสองผังแล้ว → กางลงล่างเสมอ
                     ...(HUD_CARD ? { top: "calc(100% + 8px)", left: 0 } : { top: "calc(100% + 8px)", right: 0 }),
-                    width: "min(88vw, 300px)", maxHeight: "calc(72vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", zIndex: 40,
-                    background: "rgba(255,255,255,0.97)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", borderRadius: 14, padding: "10px 12px", boxShadow: "0 8px 24px rgba(60,80,120,0.35)", pointerEvents: "auto", fontFamily: font } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 7 } },
-                    React.createElement("span", { style: { fontSize: 13, fontWeight: 800, color: "#4a6a9a" } }, "\u2699\uFE0F \u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E2D\u0E2D\u0E42\u0E15\u0E49"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, autoCfgOpen: false })), style: { border: "none", background: "transparent", cursor: "pointer", fontSize: 15, color: "#9aa" } }, "\u2715")),
+                    ...GWIN("min(90vw, 310px)", { maxHeight: "calc(72vh - var(--sa-t, 0px) - var(--sa-b, 0px))", padding: "0 5px 5px" }), zIndex: 40, pointerEvents: "auto" } },
+                GHEAD("auto", "ตั้งค่าออโต้", () => setUi((u) => ({ ...u, autoCfgOpen: false }))),
                 React.createElement("div", { style: { display: "flex", gap: 5, marginBottom: 8 } }, [["fight", "⚔️ ต่อสู้", "#59a0e8"], ["job", "🌿 อาชีพ", "#5ab86a"]].map(([k, lb, col]) => {
                     const on = (ui.autoCfgTab || "fight") === k;
                     return (React.createElement("button", { key: k, onClick: () => setUi((u) => ({ ...u, autoCfgTab: k })), style: {
-                            flex: 1, padding: "6px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font,
-                            fontSize: 11.5, fontWeight: 800, color: on ? "#fff" : "#8a8a7a",
-                            background: on ? col : "#f2f2ec", boxShadow: on ? "0 2px 7px " + col + "66" : "inset 0 0 0 1px #e4e4dc",
+                            flex: 1, minHeight: 36, padding: 0, fontSize: 12, ...GTAB(on, "7px 8px"),
                         } }, lb));
                 })),
                 (ui.autoCfgTab || "fight") === "fight" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 9px", marginBottom: 6, borderRadius: 10, background: "#fff4e8" } },
-                        React.createElement("span", { style: { fontSize: 12, fontWeight: 800, color: "#c07a2a", flex: 1 } }, "\u23E9 \u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49"),
+                    React.createElement("div", { style: GPAN("8px", { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, padding: "0 2px", marginBottom: 6, minHeight: 44 }) },
+                        React.createElement("span", { style: { fontSize: 12, fontWeight: 900, ...GTXT, flex: 1, minWidth: 90 } }, "\u23E9 \u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E15\u0E48\u0E2D\u0E2A\u0E39\u0E49"),
                         [1, 2, 3].map((n) => {
                             const on = (ui.battleSpeed || 1) === n;
-                            return (React.createElement("button", { key: n, onClick: () => G.setBattleSpeed(n), style: { width: 40, height: 30, borderRadius: 9, border: "none", cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 800, color: on ? "#fff" : "#c07a2a", background: on ? "linear-gradient(90deg,#f5a623,#e0894a)" : "#fff", boxShadow: on ? "0 2px 8px rgba(224,137,74,0.45)" : "inset 0 0 0 1px #e8d4bc" } },
+                            return (React.createElement("button", { key: n, onClick: () => G.setBattleSpeed(n), style: { width: 42, height: 32, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 900, ...(on ? GBTN("btn_gold", true, "7px 8px") : GTAB(false, "6px 7px")) } },
                                 "\u00D7",
                                 n));
                         })))),
-                (ui.autoCfgTab || "fight") === "job" && (React.createElement("div", { style: { padding: "7px 9px", marginBottom: 6, borderRadius: 10, background: "#eef6ea", fontSize: 9.5, lineHeight: 1.5, color: "#5a7a50" } }, "\u0E17\u0E33\u0E07\u0E32\u0E19\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E15\u0E2D\u0E19\u0E40\u0E14\u0E34\u0E19\u0E2A\u0E33\u0E23\u0E27\u0E08\u0E19\u0E2D\u0E01\u0E40\u0E21\u0E37\u0E2D\u0E07/\u0E1A\u0E49\u0E32\u0E19/\u0E1F\u0E32\u0E23\u0E4C\u0E21 \u00B7 \u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21 \uD83C\uDF3F \u0E1A\u0E19\u0E08\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14-\u0E1B\u0E34\u0E14\u0E17\u0E31\u0E49\u0E07\u0E0A\u0E38\u0E14\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22")),
+                (ui.autoCfgTab || "fight") === "job" && (React.createElement("div", { style: GPAN("8px", { padding: "0 2px", marginBottom: 6, fontSize: 10, lineHeight: 1.5, color: "#c8f0c0" }) }, "\u0E17\u0E33\u0E07\u0E32\u0E19\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E15\u0E2D\u0E19\u0E40\u0E14\u0E34\u0E19\u0E2A\u0E33\u0E23\u0E27\u0E08\u0E19\u0E2D\u0E01\u0E40\u0E21\u0E37\u0E2D\u0E07/\u0E1A\u0E49\u0E32\u0E19/\u0E1F\u0E32\u0E23\u0E4C\u0E21 \u00B7 \u0E41\u0E15\u0E30\u0E1B\u0E38\u0E48\u0E21 \uD83C\uDF3F \u0E1A\u0E19\u0E08\u0E2D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14-\u0E1B\u0E34\u0E14\u0E17\u0E31\u0E49\u0E07\u0E0A\u0E38\u0E14\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22")),
                 ((ui.autoCfgTab || "fight") === "job" ? [
                     { key: "autoHerb", label: "🌿 เก็บสมุนไพรออโต้", desc: "เดินไปเก็บกอที่ใกล้ที่สุดเอง (ถ้าเปิดออโต้ต่อสู้ไว้ จะเก็บเฉพาะกอที่เดินผ่าน)", col: "#5ab86a" },
                     { key: "autoFish", label: "🎣 ตกปลาออโต้", desc: "เดินไปขอบบ่อ เหวี่ยงเบ็ดเอง และดึงทันทีที่ปลากิน", col: "#5ab86a" },
@@ -105924,30 +105917,27 @@ function CherryAdventure() {
                     { key: "autoMpPot", label: "💧 เติมมานาออโต้", desc: "ดื่มน้ำยามานาเมื่อมานาต่ำ" },
                 ]).map((o) => {
                     const on = !!ui[o.key];
-                    return (React.createElement("button", { key: o.key, onClick: () => G.setAutoCfg(o.key, !on), style: { width: "100%", display: "flex", alignItems: "center", gap: 9, padding: "7px 9px", marginBottom: 5, borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, textAlign: "left", background: on ? (o.col ? "#eaf7e8" : "#e6f2ff") : "#f4f4ef" } },
-                        React.createElement("span", { style: { width: 40, height: 22, borderRadius: 999, background: on ? (o.col || "#59a0e8") : "#cfcfc6", position: "relative", flexShrink: 0, transition: "background 0.15s" } },
-                            React.createElement("span", { style: { position: "absolute", top: 2, left: on ? 20 : 2, width: 18, height: 18, borderRadius: "50%", background: "#fff", boxShadow: "0 1px 3px rgba(0,0,0,0.3)", transition: "left 0.15s" } })),
+                    return (React.createElement("button", { key: o.key, onClick: () => G.setAutoCfg(o.key, !on), style: GPAN("8px", { width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "0 2px", marginBottom: 5, minHeight: 48, cursor: "pointer", fontFamily: font, textAlign: "left" }) },
+                        GSW(on),
                         React.createElement("span", { style: { minWidth: 0, flex: 1 } },
-                            React.createElement("span", { style: { display: "block", fontSize: 12, fontWeight: 800, color: on ? (o.col ? "#3a7a40" : "#2f6ab0") : "#6a6a5a" } }, o.label),
-                            React.createElement("span", { style: { display: "block", fontSize: 9.5, color: "#9a9a8a" } }, o.desc))));
+                            React.createElement("span", { style: { display: "block", fontSize: 12, fontWeight: 900, ...GTXT, opacity: on ? 1 : 0.8 } }, o.label),
+                            React.createElement("span", { style: { display: "block", fontSize: 9.5, color: "#d8c8f0", lineHeight: 1.35 } }, o.desc))));
                 }),
-                (ui.autoCfgTab || "fight") === "fight" && [["hp", "🧪 ยาเลือดที่ใช้", "hpPotUse", G.HP_POT], ["mp", "💧 ยามานาที่ใช้", "mpPotUse", G.MP_POT]].map(([type, label, key, META]) => (React.createElement("div", { key: key, style: { display: "flex", alignItems: "center", gap: 6, padding: "6px 9px", marginBottom: 5, borderRadius: 10, background: type === "hp" ? "#eef7ee" : "#eaf2fb" } },
-                    React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, color: type === "hp" ? "#4a8a5a" : "#3a70a8", flex: 1 } }, label),
+                (ui.autoCfgTab || "fight") === "fight" && [["hp", "🧪 ยาเลือดที่ใช้", "hpPotUse", G.HP_POT], ["mp", "💧 ยามานาที่ใช้", "mpPotUse", G.MP_POT]].map(([type, label, key, META]) => (React.createElement("div", { key: key, style: GPAN("8px", { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, padding: "0 2px", marginBottom: 5, minHeight: 44 }) },
+                    React.createElement("span", { style: { fontSize: 11.5, fontWeight: 900, ...GTXT, flex: 1, minWidth: 90 } }, label),
                     ["s", "m", "l"].map((sz) => {
                         const on = (ui[key] || "s") === sz;
                         const p = (META || {})[sz] || {};
-                        return (React.createElement("button", { key: sz, onClick: () => G.setPotUse(type, sz), title: `${p.name} (+${type === "hp" ? p.heal : p.rest})`, style: { width: 34, height: 28, borderRadius: 8, border: "none", cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 800, color: on ? "#fff" : "#7a8a7a", background: on ? (type === "hp" ? "linear-gradient(90deg,#5aa06a,#7ac088)" : "linear-gradient(90deg,#4a90c0,#6ab8e0)") : "#fff", boxShadow: on ? "0 2px 6px rgba(90,140,90,0.35)" : "inset 0 0 0 1px #d8d8cc" } }, ({ s: "S", m: "M", l: "L" })[sz]));
+                        return (React.createElement("button", { key: sz, onClick: () => G.setPotUse(type, sz), title: `${p.name} (+${type === "hp" ? p.heal : p.rest})`, style: { width: 36, height: 30, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 900, ...(on ? GBTN(type === "hp" ? "btn_green" : "btn_blue", true, "7px 8px") : GTAB(false, "6px 7px")) } }, ({ s: "S", m: "M", l: "L" })[sz]));
                     }),
                     (ui.potBag || []).filter((q) => q.kind === type).map((q) => {
                         const k = `brew:${q.id}|${q.pct}|${q.mins || 0}`;
                         const on = (ui[key] || "s") === k;
                         const D = q.def || {};
                         return (React.createElement("button", { key: k, onClick: () => G.setPotUse(type, k), title: `${D.name || "ยาที่ปรุงเอง"} ฟื้น ${q.pct}%`, style: {
-                                height: 28, padding: "0 8px", borderRadius: 8, border: "none", cursor: "pointer",
-                                fontFamily: font, fontSize: 11, fontWeight: 800,
-                                color: on ? "#fff" : "#5a7a5a",
-                                background: on ? "linear-gradient(90deg,#3a8a4a,#7ac05a)" : "#fff",
-                                boxShadow: on ? "0 2px 6px rgba(58,138,74,0.35)" : "inset 0 0 0 1px #cfe0c8",
+                                height: 30, padding: "0 1px", cursor: "pointer",
+                                fontFamily: font, fontSize: 11, fontWeight: 900,
+                                ...(on ? GBTN("btn_green", true, "7px 8px") : GTAB(false, "6px 7px")),
                             } },
                             D.emoji || "🌿",
                             q.pct,
@@ -106322,41 +106312,35 @@ function CherryAdventure() {
             "\uD83D\uDCAC",
             ui.onlineCount > 0 ? React.createElement("span", { style: { position: "absolute", top: -2, right: -2, minWidth: 16, height: 16, borderRadius: 999, background: "#3ac06a", color: "#fff", fontSize: 10, fontWeight: 800, lineHeight: "16px", padding: "0 3px" } }, ui.onlineCount) : null)),
         ui.chatOpen && (React.createElement("div", { style: { position: "absolute", inset: 0, background: "rgba(20,16,24,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 70 }, onClick: () => { setUi((u) => ({ ...u, chatOpen: false })); G.chatStop && G.chatStop(); } },
-            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 440, height: "72%", background: "#fbf7f2", borderTopLeftRadius: 20, borderTopRightRadius: 20, display: "flex", flexDirection: "column", boxShadow: "0 -8px 30px rgba(0,0,0,0.25)" } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderBottom: "1px solid #ece0d4" } },
-                    React.createElement("div", { style: { fontSize: 15, fontWeight: 800, color: "#5a4a6a" } },
-                        "\uD83D\uDCAC ",
-                        ui.chatRoomLabel || "แชทรวม"),
-                    React.createElement("div", { style: { fontSize: 11, color: "#3ac06a", fontWeight: 800 } },
-                        "\uD83D\uDFE2 ",
-                        ui.onlineCount || 0,
-                        " \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C"),
-                    React.createElement("div", { style: { flex: 1 } }),
-                    React.createElement("button", { onClick: () => { setUi((u) => ({ ...u, chatOpen: false })); G.chatStop && G.chatStop(); }, style: { width: 34, height: 34, borderRadius: "50%", border: "none", cursor: "pointer", background: "#f0e6da", fontWeight: 800 } }, "\u2715")),
-                React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", padding: "8px 12px", borderBottom: "1px solid #ece0d4", flexShrink: 0 } },
-                    React.createElement("button", { key: "g", onClick: () => G.chatSetRoom("global", "แชทรวม"), style: { flexShrink: 0, padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, fontFamily: font, whiteSpace: "nowrap", color: (ui.chatRoom || "global") === "global" ? "#fff" : "#8a6a5a", background: (ui.chatRoom || "global") === "global" ? "linear-gradient(90deg,#7b6ad0,#5a8ae0)" : "#f0e6da" } }, "\uD83C\uDF10 \u0E17\u0E31\u0E48\u0E27\u0E44\u0E1B"),
-                    React.createElement("button", { key: "ann", onClick: () => G.chatSetRoom("announce", "ประกาศเกม"), style: { flexShrink: 0, padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, fontFamily: font, whiteSpace: "nowrap", color: ui.chatRoom === "announce" ? "#fff" : "#a5762a", background: ui.chatRoom === "announce" ? "linear-gradient(90deg,#e0a020,#d06a30)" : "#f8edd8" } }, "\uD83D\uDCE2 \u0E1B\u0E23\u0E30\u0E01\u0E32\u0E28"),
-                    (G.readFriends ? G.readFriends() : []).filter((f) => f.pid).map((f) => (React.createElement("button", { key: f.pid, onClick: () => G.chatSetRoom(G.dmRoom(f.pid), f.n), style: { flexShrink: 0, padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, fontFamily: font, whiteSpace: "nowrap", color: ui.chatRoom === G.dmRoom(f.pid) ? "#fff" : "#8a6a5a", background: ui.chatRoom === G.dmRoom(f.pid) ? "linear-gradient(90deg,#7b6ad0,#5a8ae0)" : "#f0e6da" } }, (ui.onlineMap && ui.onlineMap[f.pid] && ui.onlineMap[f.pid].online ? "🟢 " : "💬 ") + f.n)))),
-                React.createElement("div", { ref: chatScrollRef, style: { flex: 1, overflowY: "auto", padding: "10px 14px", display: "flex", flexDirection: "column", gap: 7 } },
-                    (ui.chatMsgs || []).length === 0 && React.createElement("div", { style: { textAlign: "center", color: "#c0b0a4", fontSize: 12, marginTop: 20 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u2014 \u0E17\u0E31\u0E01\u0E17\u0E32\u0E22\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E2A\u0E34! \uD83D\uDC4B"),
+            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { ...GWIN("100%", { maxWidth: 440, height: "74%", maxHeight: "calc(100% - 8px)", display: "flex", flexDirection: "column", overflowY: "hidden", padding: "0 6px 4px" }) } },
+                GHEAD("m_chat", ui.chatRoomLabel || "แชทรวม", () => { setUi((u) => ({ ...u, chatOpen: false })); G.chatStop && G.chatStop(); }, React.createElement("span", { style: { color: "#7ef0a0" } },
+                    "\uD83D\uDFE2 ",
+                    ui.onlineCount || 0,
+                    " \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C")),
+                React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5, paddingBottom: 7, maxHeight: 84, overflowY: "auto", overflowX: "hidden", flexShrink: 0 } },
+                    React.createElement("button", { key: "g", onClick: () => G.chatSetRoom("global", "แชทรวม"), style: { flexShrink: 0, minHeight: 32, padding: "0 3px", fontSize: 11.5, ...GTAB((ui.chatRoom || "global") === "global", "6px 8px") } }, "\uD83C\uDF10 \u0E17\u0E31\u0E48\u0E27\u0E44\u0E1B"),
+                    React.createElement("button", { key: "ann", onClick: () => G.chatSetRoom("announce", "ประกาศเกม"), style: { flexShrink: 0, minHeight: 32, padding: "0 3px", fontSize: 11.5, ...GTAB(ui.chatRoom === "announce", "6px 8px") } }, "\uD83D\uDCE2 \u0E1B\u0E23\u0E30\u0E01\u0E32\u0E28"),
+                    (G.readFriends ? G.readFriends() : []).filter((f) => f.pid).map((f) => (React.createElement("button", { key: f.pid, onClick: () => G.chatSetRoom(G.dmRoom(f.pid), f.n), style: { flexShrink: 0, minHeight: 32, padding: "0 3px", fontSize: 11.5, ...GTAB(ui.chatRoom === G.dmRoom(f.pid), "6px 8px") } }, (ui.onlineMap && ui.onlineMap[f.pid] && ui.onlineMap[f.pid].online ? "🟢 " : "💬 ") + f.n)))),
+                React.createElement("div", { ref: chatScrollRef, style: { flex: 1, overflowY: "auto", overflowX: "hidden", padding: "4px 2px", display: "flex", flexDirection: "column", gap: 7, ...G9("panel", "9px") } },
+                    (ui.chatMsgs || []).length === 0 && React.createElement("div", { style: { textAlign: "center", color: "#d8c8f0", fontSize: 12, marginTop: 20 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21 \u2014 \u0E17\u0E31\u0E01\u0E17\u0E32\u0E22\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E2A\u0E34! \uD83D\uDC4B"),
                     (ui.chatMsgs || []).map((m) => {
                         const mine = m.uid === (ui.auth && ui.auth.uid);
                         const tstr = m.ts ? (() => { const d = new Date(m.ts); const p = (n) => String(n).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; })() : "";
                         return (React.createElement("div", { key: m.id, style: { display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start" } },
-                            React.createElement("div", { style: { fontSize: 10, color: "#a3907e", margin: "0 6px 1px" } },
+                            React.createElement("div", { style: { fontSize: 10, color: "#e0c890", fontWeight: 700, margin: "0 6px 1px" } },
                                 mine ? "ฉัน" : (m.n || "?"),
                                 m.lv ? " · Lv." + m.lv : "",
-                                tstr ? React.createElement("span", { style: { color: "#c4b4a6", marginLeft: 5 } },
+                                tstr ? React.createElement("span", { style: { color: "#b8a8d8", marginLeft: 5 } },
                                     "\uD83D\uDD52 ",
                                     tstr) : null),
-                            React.createElement("div", { style: { maxWidth: "78%", padding: "7px 11px", borderRadius: 14, fontSize: 13.5, wordBreak: "break-word", background: mine ? "linear-gradient(90deg,#7b6ad0,#5a8ae0)" : "#fff", color: mine ? "#fff" : "#4a4038", border: mine ? "none" : "1px solid #ece0d4" } }, m.body)));
+                            React.createElement("div", { style: { maxWidth: "78%", padding: "7px 11px", borderRadius: 14, fontSize: 13.5, wordBreak: "break-word", background: mine ? "linear-gradient(180deg,#8a6ae8,#5a4ac0)" : "rgba(255,255,255,0.10)", color: "#fff", border: mine ? "1.5px solid rgba(245,197,66,0.6)" : "1px solid rgba(255,255,255,0.18)", boxShadow: "0 2px 6px rgba(0,0,0,0.3)" } }, m.body)));
                     })),
-                React.createElement("div", { style: { display: "flex", gap: 8, padding: "10px 12px", borderTop: "1px solid #ece0d4" } },
+                React.createElement("div", { style: { display: "flex", gap: 6, padding: "7px 0 2px", flexShrink: 0 } },
                     React.createElement("input", { value: ui.chatInput || "", maxLength: 200, placeholder: "\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21...", onChange: (e) => setUi((u) => ({ ...u, chatInput: e.target.value })), onKeyDown: (e) => { if (e.key === "Enter") {
                             G.chatSend(ui.chatInput || "");
                             setUi((u) => ({ ...u, chatInput: "" }));
-                        } }, style: { flex: 1, boxSizing: "border-box", padding: "11px 13px", borderRadius: 999, border: "1px solid #e0d6ca", fontSize: 14, fontFamily: font } }),
-                    React.createElement("button", { onClick: () => { G.chatSend(ui.chatInput || ""); setUi((u) => ({ ...u, chatInput: "" })); }, style: { padding: "0 18px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 800, fontFamily: font, color: "#fff", background: "linear-gradient(90deg,#7b6ad0,#5a8ae0)" } }, "\u0E2A\u0E48\u0E07"))))),
+                        } }, style: { flex: 1, minWidth: 0, boxSizing: "border-box", padding: "10px 13px", borderRadius: 999, border: "1.5px solid rgba(245,197,66,0.55)", background: "rgba(10,5,25,0.6)", color: "#fff", fontSize: 14, fontFamily: font, outline: "none" } }),
+                    React.createElement("button", { onClick: () => { G.chatSend(ui.chatInput || ""); setUi((u) => ({ ...u, chatInput: "" })); }, style: { minWidth: 70, minHeight: 42, padding: 0, cursor: "pointer", fontSize: 13.5, fontWeight: 900, fontFamily: font, ...GBTN("btn_blue", true, "9px 11px") } }, "\u0E2A\u0E48\u0E07"))))),
         ui.mode === "explore" && !ui.equipScreen && !ui.inRanchZone && (React.createElement("button", { onClick: () => setUi((u) => ({ ...u, menuOpen: true })), title: "เมนู" + (TODO.total > 0 ? ` · มี ${TODO.total} อย่างรอรับ` : ""), style: { position: "absolute", ...Lslot(0), display: HUD_HIDE ? "none" : "block", borderRadius: "50%", border: "2px solid #f2b6c9", cursor: "pointer", fontSize: 24, background: "linear-gradient(135deg,#7b6ad0,#5a8ae0)", color: "#fff", boxShadow: "0 4px 14px rgba(90,90,150,0.45)", zIndex: 27 } },
             React.createElement(Ico, { n: "menu", size: 24, color: "#fff" }),
             todoDot(TODO.total))),
@@ -106490,41 +106474,42 @@ function CherryAdventure() {
                                 G._cloudPush(true); setUi((u) => ({ ...u, mode: "title", slots: G.readSlots ? G.readSlots() : u.slots, menuOpen: false })); }, "#a0a8c0"],
                     ]],
             ];
-            const BSZ = _shortHud ? 40 : 46;
+            // 🎨 v775 ไอคอนวาด (Higgsfield) แทนอีโมจิ + ชื่อใต้ไอคอน (มือถือไม่มี tooltip)
+            const MGI = { "บอสประจำถิ่น": "m_fboss", "บอสโลก (ปาร์ตี้)": "m_wboss", "บอสรัช 13 แดน": "m_rush", "ประลอง PvP": "m_pvp", "สัตว์เลี้ยง": "m_pet", "สัตว์ขี่": "m_mount",
+                "เครื่องประดับ": "m_ring", "ฮีโร่": "m_hero", "คอลเลกชัน": "m_collect", "ขุดสายแร่": "pick", "ครัว (ทำอาหาร)": "cat_food", "กระเป๋าตกปลา": "cat_fish", "ยาสมุนไพร": "cat_herb",
+                "ส่งสัตว์เลี้ยงสำรวจ": "m_exped", "ร้านค้า": "shop", "ร้านเพชร": "gem", "ตลาดทองคำ": "m_goldmkt", "ตลาดออนไลน์": "m_market", "กาชาอัญเชิญ": "m_gacha", "กงล้อ & ปฏิทิน": "m_wheel",
+                "เควส & ภารกิจ": "tab_quest", "กิลด์": "m_guild", "เพื่อน": "m_friends", "แชทโลก": "m_chat", "ชื่อเสียงกับชาวเมือง": "m_rep", "ใบวาร์ปข้ามแดน": "warp", "ช่องเซฟทั้งหมด": "m_save" };
+            const MLB = { "บอสโลก (ปาร์ตี้)": "บอสโลก", "ครัว (ทำอาหาร)": "ครัว", "ส่งสัตว์เลี้ยงสำรวจ": "สำรวจ", "กงล้อ & ปฏิทิน": "กงล้อ", "เควส & ภารกิจ": "เควส", "ชื่อเสียงกับชาวเมือง": "ชื่อเสียง", "ใบวาร์ปข้ามแดน": "ใบวาร์ป", "ช่องเซฟทั้งหมด": "ช่องเซฟ", "กระเป๋าตกปลา": "ตกปลา", "บอสรัช 13 แดน": "บอสรัช" };
+            const MCAT = { "ต่อสู้ & ท้าทาย": "st_atk", "ตัวละคร": "tab_status", "ผลิต & อาชีพ": "h_anvil", "ร้านค้า & สุ่ม": "shop", "ภารกิจ & สังคม": "tab_quest", "อื่น ๆ": "h_settings" };
+            const cols = window.innerWidth < 360 ? 4 : 5;
             return (React.createElement("div", { onClick: () => setUi((u) => ({ ...u, menuOpen: false })), style: { position: "absolute", inset: 0, background: "transparent", display: "flex", alignItems: "flex-start", justifyContent: "flex-end", zIndex: 66 } },
-                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: {
-                        margin: "56px 12px 0 0", padding: "11px 12px 12px", borderRadius: 20,
-                        width: "min(92vw, 330px)", maxHeight: "calc(82vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto",
-                        background: "rgba(26,20,38,0.42)", backdropFilter: "blur(11px)", WebkitBackdropFilter: "blur(11px)",
-                        border: "1px solid rgba(255,255,255,0.24)", boxShadow: "0 12px 34px rgba(0,0,0,0.42), inset 0 1px 3px rgba(255,255,255,0.14)",
-                        fontFamily: font,
-                    } },
+                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN("min(94vw, 350px)", { margin: "52px 8px 0 0", maxHeight: "calc(84vh - var(--sa-t, 0px) - var(--sa-b, 0px))", padding: "0 6px 6px" }) },
+                    GHEAD(React.createElement("img", { src: "assets/higgsfield/ui/menu.webp", alt: "", draggable: false, style: { width: 40, height: 40, objectFit: "contain", margin: "-2px 0", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" } }), "เมนูรวม", () => setUi((u) => ({ ...u, menuOpen: false }))),
                     React.createElement("button", { onClick: () => { setUi((u) => ({ ...u, menuOpen: false })); G.skillTab && G.skillTab("skillPanel"); }, style: {
-                            display: "flex", alignItems: "center", gap: 9, width: "100%", marginBottom: 10, padding: "9px 11px",
-                            borderRadius: 14, border: "1px solid rgba(160,130,240,0.45)", cursor: "pointer", fontFamily: font, textAlign: "left",
-                            background: "linear-gradient(135deg,rgba(138,106,208,0.42),rgba(106,74,176,0.30))",
-                            boxShadow: "0 3px 12px rgba(110,80,190,0.35)",
+                            display: "flex", alignItems: "center", gap: 8, width: "100%", marginBottom: 8, minHeight: 54, padding: "0 2px",
+                            cursor: "pointer", fontFamily: font, textAlign: "left", ...GBTN("btn_blue", true, "10px 12px"),
                         } },
-                        React.createElement("span", { style: { fontSize: 23 } }, "\u26A1"),
+                        React.createElement(GIco, { n: "tab_skills", size: 34, style: { margin: "-6px 0" } }),
                         React.createElement("span", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("span", { style: { display: "block", fontSize: 12.5, fontWeight: 900, color: "#fff" } }, "\u0E2A\u0E01\u0E34\u0E25 & \u0E1E\u0E25\u0E31\u0E07"),
-                            React.createElement("span", { style: { display: "block", fontSize: 8.5, color: "#d8cbf5" } }, "\u0E2A\u0E16\u0E32\u0E19\u0E30 \u00B7 \u0E27\u0E34\u0E0A\u0E32\u0E2A\u0E01\u0E34\u0E25 \u00B7 \u0E15\u0E49\u0E19\u0E44\u0E21\u0E49\u0E17\u0E31\u0E01\u0E29\u0E30 \u00B7 \u0E2B\u0E21\u0E39\u0E48\u0E14\u0E32\u0E27 \u00B7 \u0E21\u0E32\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E35\u0E48 \u00B7 \u0E27\u0E34\u0E0A\u0E32\u0E15\u0E31\u0E27\u0E40\u0E1A\u0E32")),
-                        ((ui.sp || 0) + (ui.statPts || 0)) > 0 && (React.createElement("span", { style: { flexShrink: 0, minWidth: 18, height: 18, borderRadius: 999, background: "#e0708a", color: "#fff", fontSize: 10.5, fontWeight: 800, lineHeight: "18px", padding: "0 5px", textAlign: "center" } }, (ui.sp || 0) + (ui.statPts || 0)))),
-                    CATS.map((cat) => (React.createElement("div", { key: cat[1], style: { marginBottom: 9 } },
-                        React.createElement("div", { style: { fontSize: 9, fontWeight: 800, color: "#cbbde8", letterSpacing: 0.3, padding: "0 2px 5px" } },
-                            cat[0],
-                            " ",
+                            React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 900, color: "#fff" } }, "\u0E2A\u0E01\u0E34\u0E25 & \u0E1E\u0E25\u0E31\u0E07"),
+                            React.createElement("span", { style: { display: "block", fontSize: 8.5, color: "#e0ecff", lineHeight: 1.3 } }, "\u0E2A\u0E16\u0E32\u0E19\u0E30 \u00B7 \u0E27\u0E34\u0E0A\u0E32\u0E2A\u0E01\u0E34\u0E25 \u00B7 \u0E15\u0E49\u0E19\u0E44\u0E21\u0E49\u0E17\u0E31\u0E01\u0E29\u0E30 \u00B7 \u0E2B\u0E21\u0E39\u0E48\u0E14\u0E32\u0E27 \u00B7 \u0E21\u0E32\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E35\u0E48 \u00B7 \u0E27\u0E34\u0E0A\u0E32\u0E15\u0E31\u0E27\u0E40\u0E1A\u0E32")),
+                        ((ui.sp || 0) + (ui.statPts || 0)) > 0 && (React.createElement("span", { style: { flexShrink: 0, minWidth: 18, height: 18, borderRadius: 999, background: "#ff3b5c", color: "#fff", fontSize: 10.5, fontWeight: 800, lineHeight: "18px", padding: "0 5px", textAlign: "center", border: "1.5px solid #ffe9a8" } }, (ui.sp || 0) + (ui.statPts || 0)))),
+                    CATS.map((cat) => (React.createElement("div", { key: cat[1], style: { ...G9("panel", "9px"), marginBottom: 7, padding: "0 1px 2px" } },
+                        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 900, ...GTXT, padding: "0 1px 5px" } },
+                            MCAT[cat[1]] ? React.createElement(GIco, { n: MCAT[cat[1]], size: 20 }) : React.createElement("span", null, cat[0]),
                             cat[1]),
-                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 7 } }, cat[2].map((it) => (React.createElement("button", { key: cat[1] + it[1], title: it[1] + ((it[4] && TODO[it[4]] > 0) ? ` · มี ${TODO[it[4]]} อย่างรอรับ` : ""), onClick: () => { setUi((u) => ({ ...u, menuOpen: false })); it[2](); }, style: {
-                                position: "relative", width: BSZ, height: BSZ, borderRadius: 14, cursor: "pointer",
-                                fontSize: BSZ * 0.48, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center",
-                                fontFamily: font, color: "#fff", padding: 0,
-                                background: "radial-gradient(circle at 50% 32%, rgba(255,255,255,0.22), rgba(255,255,255,0.06))",
-                                border: "1.5px solid " + it[3],
-                                boxShadow: (it[4] && TODO[it[4]] > 0) ? "0 3px 12px " + it[3] + "aa, 0 0 0 2px rgba(255,59,92,0.45)" : "0 2px 8px rgba(0,0,0,0.28)",
-                            } },
-                            it[0],
-                            it[4] && TODO[it[4]] > 0 && React.createElement("span", { style: { position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 999, background: "#ff3b5c", color: "#fff", fontSize: 9.5, fontWeight: 800, lineHeight: "16px", padding: "0 4px" } }, TODO[it[4]])))))))))));
+                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 5 } }, cat[2].map((it) => {
+                            const todo = it[4] && TODO[it[4]] > 0;
+                            return (React.createElement("button", { key: cat[1] + it[1], title: it[1] + (todo ? ` · มี ${TODO[it[4]]} อย่างรอรับ` : ""), onClick: () => { setUi((u) => ({ ...u, menuOpen: false })); it[2](); }, style: {
+                                    position: "relative", minWidth: 0, minHeight: 64, padding: "0 1px", cursor: "pointer",
+                                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1,
+                                    fontFamily: font, fontSize: 8.5, fontWeight: 900, lineHeight: 1.15, textAlign: "center", overflowWrap: "anywhere",
+                                    ...G9(todo ? "tab_on" : "tab_off", "6px"), ...GTXT,
+                                } },
+                                MGI[it[1]] ? React.createElement(GIco, { n: MGI[it[1]], size: 32 }) : React.createElement("span", { style: { fontSize: 22, lineHeight: "32px" } }, it[0]),
+                                React.createElement("span", null, MLB[it[1]] || it[1]),
+                                todo && React.createElement("span", { style: { position: "absolute", top: -5, right: -4, minWidth: 16, height: 16, borderRadius: 999, background: "#ff3b5c", color: "#fff", fontSize: 9.5, fontWeight: 800, lineHeight: "16px", padding: "0 4px", border: "1.5px solid #ffe9a8", textShadow: "none" } }, TODO[it[4]])));
+                        }))))))));
         })(),
         ui.goldMarketOpen && (React.createElement("div", { style: { position: "absolute", ...MODAL_POS, zIndex: 50, width: "92%", maxWidth: 384, maxHeight: "calc(86vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", background: "linear-gradient(180deg,#2a2416,#20190e)", borderRadius: 20, padding: 15, boxShadow: MODAL_SHADOW, animation: UI_POP, border: "1.5px solid #f5c542" } },
             closeBtn("goldMarketOpen"),
@@ -106761,15 +106746,11 @@ function CherryAdventure() {
             React.createElement("button", { onClick: () => G.openSmith(), style: { padding: "7px 13px", borderRadius: 999, border: "2px solid rgba(255,255,255,0.55)", cursor: "pointer", fontSize: 12.5, fontWeight: 900, fontFamily: font, color: "#fff", background: "linear-gradient(90deg,#8a6a4a,#c08040)", boxShadow: "0 5px 16px rgba(120,80,40,0.55)" } }, "\u2692\uFE0F \u0E0A\u0E48\u0E32\u0E07\u0E15\u0E35\u0E40\u0E2B\u0E25\u0E47\u0E01"),
             React.createElement("div", { style: { width: 0, height: 0, margin: "0 auto", borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderTop: "7px solid #a87840" } }))),
         ui.smithOpen && (React.createElement("div", { onClick: () => setUi((u) => ({ ...u, smithOpen: false })), style: { position: "absolute", inset: 0, background: "rgba(20,14,10,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 68 } },
-            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "100%", maxWidth: 470, maxHeight: "84%", overflowY: "auto", background: "#fbf6ef", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: "14px 16px 24px" } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 4 } },
-                    React.createElement("div", { style: { fontSize: 17, fontWeight: 800, color: "#7a4a24" } }, "\u2692\uFE0F \u0E0A\u0E48\u0E32\u0E07\u0E15\u0E35\u0E2D\u0E32\u0E27\u0E38\u0E18"),
-                    React.createElement("div", { style: { flex: 1 } }),
-                    React.createElement("div", { style: { fontSize: 13, fontWeight: 800, color: "#c09020", marginRight: 10 } },
-                        ui.gold || 0,
-                        " \uD83D\uDCB0"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, smithOpen: false })), style: { width: 34, height: 34, borderRadius: "50%", border: "none", cursor: "pointer", background: "#efe2d2", fontWeight: 800 } }, "\u2715")),
-                React.createElement("button", { onClick: () => { setUi((u) => ({ ...u, smithOpen: false })); G.toggleForge({ fromSmith: true }); }, style: { width: "100%", padding: "12px 0", marginBottom: 10, borderRadius: 14, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 900, fontFamily: font, color: "#fff", background: "linear-gradient(90deg,#c0902a,#e0b850)", boxShadow: "0 4px 14px rgba(190,140,40,0.4)" } },
+            React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN("100%", { maxWidth: 470, maxHeight: "86%", padding: "0 7px 10px" }) },
+                GHEAD("h_anvil", "ช่างตีอาวุธ", () => setUi((u) => ({ ...u, smithOpen: false })), null, React.createElement("span", { style: GPAN("6px", { display: "inline-flex", alignItems: "center", gap: 3, minHeight: 28, padding: "0 5px 0 1px", fontSize: 12.5, fontWeight: 900, flexShrink: 0 }) },
+                    React.createElement(GIco, { n: "coin", size: 18 }),
+                    React.createElement("span", { style: GGOLD }, (ui.gold || 0).toLocaleString()))),
+                React.createElement("button", { onClick: () => { setUi((u) => ({ ...u, smithOpen: false })); G.toggleForge({ fromSmith: true }); }, style: { width: "100%", minHeight: 58, padding: 0, marginBottom: 10, cursor: "pointer", fontSize: 14, fontWeight: 900, fontFamily: font, ...GBTN("btn_gold", true, "10px 12px") } },
                     "\uD83D\uDD28 \u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E2B\u0E25\u0E2D\u0E21 \u00B7 \u0E2D\u0E31\u0E1E\u0E40\u0E01\u0E23\u0E14\u0E2D\u0E32\u0E27\u0E38\u0E18",
                     React.createElement("div", { style: { fontSize: 10.5, fontWeight: 700, opacity: 0.9, marginTop: 2 } },
                         "\uD83D\uDCA0 \u0E1C\u0E07\u0E40\u0E1E\u0E0A\u0E23 ",
@@ -106778,22 +106759,22 @@ function CherryAdventure() {
                         ui.stardust || 0,
                         " \u00B7 \u26CF\uFE0F \u0E41\u0E23\u0E48 ",
                         (ui.mats || {}).ironOre || 0)),
-                React.createElement("div", { style: { fontSize: 13, fontWeight: 800, color: "#7a4a24", marginBottom: 4 } }, "\uD83D\uDED2 \u0E0B\u0E37\u0E49\u0E2D\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E15\u0E35\u0E40\u0E2B\u0E25\u0E47\u0E01"),
-                React.createElement("div", { style: { fontSize: 11.5, color: "#a08464", marginBottom: 11 } }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E17\u0E35\u0E48\u0E08\u0E30\u0E43\u0E2B\u0E49\u0E02\u0E49\u0E32\u0E15\u0E35\u0E43\u0E2B\u0E49 \u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E39! \u0E17\u0E38\u0E01\u0E0A\u0E34\u0E49\u0E19\u0E15\u0E35\u0E08\u0E32\u0E01\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32\u0E0A\u0E31\u0E49\u0E19\u0E14\u0E35"),
-                React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 9 } }, LOOT.filter((x) => x.forge).map((it) => {
+                React.createElement("div", { style: { fontSize: 13, fontWeight: 900, ...GTXT, marginBottom: 2 } }, "\uD83D\uDED2 \u0E0B\u0E37\u0E49\u0E2D\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E15\u0E35\u0E40\u0E2B\u0E25\u0E47\u0E01"),
+                React.createElement("div", { style: { fontSize: 11, color: "#e0c890", marginBottom: 9 } }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E17\u0E35\u0E48\u0E08\u0E30\u0E43\u0E2B\u0E49\u0E02\u0E49\u0E32\u0E15\u0E35\u0E43\u0E2B\u0E49 \u0E40\u0E08\u0E49\u0E32\u0E2B\u0E19\u0E39! \u0E17\u0E38\u0E01\u0E0A\u0E34\u0E49\u0E19\u0E15\u0E35\u0E08\u0E32\u0E01\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E01\u0E25\u0E49\u0E32\u0E0A\u0E31\u0E49\u0E19\u0E14\u0E35"),
+                React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 7 } }, LOOT.filter((x) => x.forge).map((it) => {
                     const price = (G.FORGE_PRICE && G.FORGE_PRICE[it.rarity]) || 400;
                     const afford = (ui.gold || 0) >= price;
-                    const rc = it.rarity === "epic" ? "#a24ad0" : "#3a7ad0";
+                    const rc = it.rarity === "epic" ? "#c77dff" : "#6aa8ff";
                     const stats = [it.atk ? "⚔️" + it.atk : "", it.def ? "🛡️" + it.def : "", it.crit ? "💥" + it.crit + "%" : "", it.spd ? "💨" + it.spd : ""].filter(Boolean).join("  ");
-                    return (React.createElement("div", { key: it.id, style: { border: "1px solid #ece0d0", borderRadius: 14, padding: "10px 11px", background: "#fff", display: "flex", flexDirection: "column", gap: 5 } },
+                    return (React.createElement("div", { key: it.id, style: GPAN("9px", { padding: "0 2px 1px", display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }) },
                         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7 } },
-                            React.createElement("span", { style: { fontSize: 24 } }, it.emoji),
-                            React.createElement("span", { style: { fontSize: 12.5, fontWeight: 800, color: "#4a3a2a", lineHeight: 1.15 } }, it.name)),
+                            React.createElement("span", { style: { ...GBADGE(rc), width: 38, height: 38, fontSize: 22 } }, it.emoji),
+                            React.createElement("span", { style: { fontSize: 12.5, fontWeight: 900, ...GTXT, lineHeight: 1.2, minWidth: 0 } }, it.name)),
                         React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: rc } }, it.rarity === "epic" ? "★ Epic" : "◆ Rare"),
-                        React.createElement("div", { style: { fontSize: 11, color: "#6a5a4a" } }, stats),
-                        React.createElement("button", { onClick: () => G.buyForge(it.id), disabled: !afford, style: { marginTop: 2, padding: "7px 0", borderRadius: 10, border: "none", cursor: afford ? "pointer" : "not-allowed", fontSize: 12, fontWeight: 800, fontFamily: font, color: afford ? "#fff" : "#a8a094", background: afford ? "linear-gradient(90deg,#c08040,#a8642a)" : "#ece7de" } },
-                            price,
-                            " \uD83D\uDCB0")));
+                        React.createElement("div", { style: { fontSize: 11, color: "#efe6ff", fontWeight: 700 } }, stats),
+                        React.createElement("button", { onClick: () => G.buyForge(it.id), disabled: !afford, style: { marginTop: 2, minHeight: 36, padding: 0, cursor: afford ? "pointer" : "not-allowed", fontSize: 12.5, fontWeight: 900, fontFamily: font, display: "flex", alignItems: "center", justifyContent: "center", gap: 3, ...GBTN("btn_gold", afford, "8px 10px") } },
+                            React.createElement(GIco, { n: "coin", size: 16, style: { margin: "-4px 0" } }),
+                            price.toLocaleString())));
                 }))))),
         ui.pvpWaiting && (React.createElement("div", { style: { position: "absolute", inset: 0, background: "rgba(20,14,10,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 80, fontFamily: font } },
             React.createElement("div", { style: { background: "#fbf6ef", borderRadius: 20, padding: "22px 26px", textAlign: "center", maxWidth: 300, boxShadow: "0 10px 30px rgba(0,0,0,0.4)" } },
@@ -108050,18 +108031,22 @@ function CherryAdventure() {
                         }))),
                     React.createElement("div", { style: { fontSize: 9.5, color: "#a8b8d8", marginTop: 2, textAlign: "center", lineHeight: 1.5 } }, "\u0E41\u0E25\u0E01\u0E23\u0E2B\u0E31\u0E2A\u0E01\u0E31\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 \u2192 \u0E2A\u0E39\u0E49 \"\u0E1C\u0E35\" \u0E02\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19 (\u0E43\u0E0A\u0E49\u0E1E\u0E25\u0E31\u0E07\u0E08\u0E23\u0E34\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E02\u0E32) \u2192 \u0E44\u0E15\u0E48\u0E2D\u0E31\u0E19\u0E14\u0E31\u0E1A! \uD83C\uDFC6")));
             })(),
-            ui.forgeOpen && (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("forgeOpen"),
-                React.createElement("div", { style: { fontSize: 14, fontWeight: 800, color: "#a06020", marginBottom: 6 } }, "\u2692\uFE0F \u0E0A\u0E48\u0E32\u0E07\u0E15\u0E35\u0E40\u0E2B\u0E25\u0E47\u0E01 \u2014 \u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E2B\u0E25\u0E2D\u0E21 \u00B7 \u0E2D\u0E31\u0E1E\u0E40\u0E01\u0E23\u0E14"),
-                React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" } }, [["💠", "ผงเพชร", ui.gemDust || 0, "#7fd0f5"], ["🌟", "ผงดาว", ui.stardust || 0, "#f5c542"], ["⛏️", "แร่", (ui.mats || {}).ironOre || 0, "#a0a8b0"], ["💰", "ทอง", ui.gold || 0, "#e0a84a"]].map(([em, nm, val, col]) => (React.createElement("div", { key: nm, style: { flex: "1 1 22%", display: "flex", flexDirection: "column", alignItems: "center", background: "linear-gradient(135deg,#fff,#f6efe4)", borderRadius: 10, padding: "5px 4px", border: "1.5px solid " + col + "88" } },
+            ui.forgeOpen && (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("forgeOpen", true),
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, padding: "6px 44px 6px 0", marginBottom: 6, borderBottom: "1px solid rgba(245,197,66,0.28)" } },
+                    React.createElement(GIco, { n: "h_anvil", size: 44, style: { margin: "-4px 0" } }),
+                    React.createElement("div", { style: { minWidth: 0 } },
+                        React.createElement("div", { style: { fontSize: 16, fontWeight: 900, ...GTXT } }, "\u0E0A\u0E48\u0E32\u0E07\u0E15\u0E35\u0E40\u0E2B\u0E25\u0E47\u0E01"),
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#e0c890" } }, "\u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E2B\u0E25\u0E2D\u0E21 \u00B7 \u0E2D\u0E31\u0E1E\u0E40\u0E01\u0E23\u0E14"))),
+                React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" } }, [["💠", "ผงเพชร", ui.gemDust || 0, "#7fd0f5"], ["🌟", "ผงดาว", ui.stardust || 0, "#f5c542"], ["⛏️", "แร่", (ui.mats || {}).ironOre || 0, "#a0a8b0"], ["💰", "ทอง", ui.gold || 0, "#e0a84a"]].map(([em, nm, val, col]) => (React.createElement("div", { key: nm, style: GPAN("8px", { flex: "1 1 22%", display: "flex", flexDirection: "column", alignItems: "center", padding: "0 1px", minWidth: 0 }) },
                     React.createElement("span", { style: { fontSize: 15 } }, em),
-                    React.createElement("span", { style: { fontSize: 8.5, fontWeight: 700, color: "#8a7a60" } }, nm),
-                    React.createElement("span", { style: { fontSize: 12, fontWeight: 900, color: "#5a4a30" } }, val.toLocaleString()))))),
-                React.createElement("div", { style: { background: "linear-gradient(135deg,#fdf4e8,#f8ece0)", borderRadius: 12, padding: "8px 10px", marginBottom: 10, border: "1.5px solid #e8c898" } },
-                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#a06020", marginBottom: 4 } }, "\uD83C\uDF92 \u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E17\u0E35\u0E48\u0E21\u0E35"),
+                    React.createElement("span", { style: { fontSize: 8.5, fontWeight: 700, color: "#e0c890" } }, nm),
+                    React.createElement("span", { style: { fontSize: 12, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 #1a0f2e" } }, val.toLocaleString()))))),
+                React.createElement("div", { style: GPAN("9px", { padding: "0 2px 1px", marginBottom: 8 }) },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, marginBottom: 4 } }, "\uD83C\uDF92 \u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E17\u0E35\u0E48\u0E21\u0E35"),
                     React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 } }, Object.keys(MATERIALS).map((mk) => {
                         const n = (ui.mats || {})[mk] || 0;
-                        return (React.createElement("div", { key: mk, style: { fontSize: 11, background: n > 0 ? "#fff" : "#f0ede6", color: n > 0 ? "#6a5030" : "#b8b0a0", borderRadius: 8, padding: "3px 6px", border: "1px solid #e8dcc8" } },
+                        return (React.createElement("div", { key: mk, style: { fontSize: 11, fontWeight: 800, background: n > 0 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.3)", color: n > 0 ? "#fff" : "#8a80a0", borderRadius: 8, padding: "3px 6px", border: "1px solid rgba(245,197,66,0.3)" } },
                             MATERIALS[mk].emoji,
                             " ",
                             n));
@@ -108075,24 +108060,19 @@ function CherryAdventure() {
                         ["elem", "🔥", "เสริมธาตุ"],
                         ["dragon", "🐉", "คราฟต์มังกร"],
                     ];
-                    return (React.createElement("div", { style: { display: "flex", gap: 4, padding: 3, borderRadius: 11, marginBottom: 9,
-                            position: "sticky", top: 0, zIndex: 11,
-                            background: "#fdf0dc", border: "1px solid #f0dcb8" } }, T.map(([k, ic, nm]) => {
+                    return (React.createElement("div", { style: { display: "flex", gap: 4, padding: "5px 0 4px", marginBottom: 8,
+                            position: "sticky", top: 0, zIndex: 11, background: "#1d1433" } }, T.map(([k, ic, nm]) => {
                         const on = FT === k;
                         return (React.createElement("button", { key: k, onClick: () => setUi((u) => ({ ...u, forgeTab: k })), title: nm, style: {
-                                flex: 1, minWidth: 0, padding: "5px 3px", borderRadius: 9, cursor: on ? "default" : "pointer",
-                                border: "none", fontFamily: font, lineHeight: 1.15,
-                                background: on ? "linear-gradient(135deg,#f5b93a,#d9852a)" : "#fff",
-                                color: on ? "#fff" : "#a08050",
-                                boxShadow: on ? "0 2px 8px rgba(200,130,40,0.4)" : "none",
+                                flex: 1, minWidth: 0, minHeight: 46, padding: "0 1px", lineHeight: 1.15, ...GTAB(on, "6px"), cursor: on ? "default" : "pointer",
                             } },
                             React.createElement("div", { style: { fontSize: 15 } }, ic),
-                            React.createElement("div", { style: { fontSize: 7.5, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, nm)));
+                            React.createElement("div", { style: { fontSize: 8.5, fontWeight: 900, overflowWrap: "break-word" } }, nm)));
                     })));
                 })(),
                 (ui.forgeTab || "enh") === "enh" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#3a7ac0", margin: "2px 0 5px" } }, "\u2692\uFE0F \u0E15\u0E35\u0E1A\u0E27\u0E01\u0E2D\u0E32\u0E27\u0E38\u0E18 & \u0E0A\u0E38\u0E14"),
-                    React.createElement("div", { style: { fontSize: 9.5, color: "#9a8a7a", marginBottom: 6 } }, "\u2692\uFE0F \u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33 2 \u0E0A\u0E34\u0E49\u0E19 (\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E1E\u0E25\u0E32\u0E14) \u00B7 \uD83D\uDCA0 \u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35 \u0E43\u0E0A\u0E49\u0E1C\u0E07\u0E40\u0E1E\u0E0A\u0E23+\u0E1C\u0E07\u0E14\u0E32\u0E27+\u0E41\u0E23\u0E48 \u0E15\u0E32\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E15\u0E35\u0E44\u0E14\u0E49\u0E16\u0E36\u0E07 +20 (\u0E15\u0E32\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23)"),
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#8ec5ff", margin: "2px 0 5px" } }, "\u2692\uFE0F \u0E15\u0E35\u0E1A\u0E27\u0E01\u0E2D\u0E32\u0E27\u0E38\u0E18 & \u0E0A\u0E38\u0E14"),
+                    React.createElement("div", { style: { fontSize: 9.5, color: "#d8c8b0", marginBottom: 6 } }, "\u2692\uFE0F \u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33 2 \u0E0A\u0E34\u0E49\u0E19 (\u0E21\u0E35\u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E1E\u0E25\u0E32\u0E14) \u00B7 \uD83D\uDCA0 \u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35 \u0E43\u0E0A\u0E49\u0E1C\u0E07\u0E40\u0E1E\u0E0A\u0E23+\u0E1C\u0E07\u0E14\u0E32\u0E27+\u0E41\u0E23\u0E48 \u0E15\u0E32\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E15\u0E35\u0E44\u0E14\u0E49\u0E16\u0E36\u0E07 +20 (\u0E15\u0E32\u0E21\u0E40\u0E25\u0E40\u0E27\u0E25\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23)"),
                     React.createElement("button", { onClick: () => { G.autoEnhanceAll(); }, style: {
                             width: "100%", padding: "7px 0", borderRadius: 9, border: "none", cursor: "pointer", marginBottom: 6,
                             fontSize: 11.5, fontWeight: 800, fontFamily: font, color: "#fff", background: "linear-gradient(90deg,#59a0e8,#7ad0e8)",
@@ -108105,16 +108085,16 @@ function CherryAdventure() {
                             return false; const c = ui.inv.filter((x) => x === id).length; const p = ui.plus[id] || 0; return c >= 1 && p < 20; }) // 🛡️ skip stale ids not in LOOT (old saves) so the forge never crashes
                             .sort((a, b) => { const ia = LOOT.find((x) => x.id === a), ib = LOOT.find((x) => x.id === b); return TIER[ib.rarity] - TIER[ia.rarity] || (ui.plus[b] || 0) - (ui.plus[a] || 0); });
                         if (!enhanceable.length)
-                            return React.createElement("div", { style: { fontSize: 10.5, color: "#a3a396", textAlign: "center", padding: "6px 0", marginBottom: 4 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33\u0E43\u0E2B\u0E49\u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E25\u0E48\u0E32\u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33");
+                            return React.createElement("div", { style: { fontSize: 10.5, color: "#c8c0d8", textAlign: "center", padding: "6px 0", marginBottom: 4 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33\u0E43\u0E2B\u0E49\u0E15\u0E35\u0E1A\u0E27\u0E01 \u00B7 \u0E25\u0E48\u0E32\u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E2D\u0E07\u0E0B\u0E49\u0E33");
                         return enhanceable.map((id) => {
                             const it = LOOT.find((x) => x.id === id);
                             const count = ui.inv.filter((x) => x === id).length;
                             const plus = ui.plus[id] || 0;
                             const rate = Math.round((G.enhRateNow ? G.enhRateNow(id) : 1) * 100); // ⚒️ รวมโบนัสสะสมจากครั้งที่พลาดแล้ว
                             const eq = !!(ui.equip && ui.equip[it.slot] === id); // 🟢 ชิ้นนี้กำลังสวมใส่อยู่หรือไม่
-                            return (React.createElement("div", { key: id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: eq ? "#e8f7ec" : "#f2f8fd", borderRadius: 9, padding: "5px 8px", border: "1px solid " + (eq ? "#a8dcb4" : "#cfe4f4") } },
+                            return (React.createElement("div", { key: id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: eq ? "rgba(60,170,100,0.22)" : "rgba(80,130,210,0.18)", borderRadius: 9, padding: "5px 8px", border: "1px solid " + (eq ? "rgba(120,220,150,0.45)" : "rgba(140,190,255,0.35)") } },
                                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                         it.emoji,
                                         " ",
                                         it.name,
@@ -108125,14 +108105,14 @@ function CherryAdventure() {
                                             " ",
                                             awkStars((ui.awk || {})[id])),
                                         " ",
-                                        React.createElement("span", { style: { color: "#8a9aa8", fontSize: 10 } },
+                                        React.createElement("span", { style: { color: "#c8c0e0", fontSize: 10 } },
                                             "\u00D7",
                                             count)),
-                                    React.createElement("div", { style: { fontSize: 9.5, color: "#8a9aa8" } },
+                                    React.createElement("div", { style: { fontSize: 9.5, color: "#c8c0e0" } },
                                         SLOT_ICON[it.slot] || "",
                                         " ",
                                         SLOT_NAMES[it.slot],
-                                        eq && React.createElement("span", { style: { marginLeft: 6, color: "#3f9a54", fontWeight: 800, background: "#d6f0dc", borderRadius: 999, padding: "1px 7px" } }, "\uD83D\uDFE2 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E43\u0E2A\u0E48"))),
+                                        eq && React.createElement("span", { style: { marginLeft: 6, color: "#8ae0a0", fontWeight: 800, background: "rgba(60,170,100,0.25)", borderRadius: 999, padding: "1px 7px" } }, "\uD83D\uDFE2 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E43\u0E2A\u0E48"))),
                                 React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4, marginLeft: 6 } },
                                     count >= 2 && React.createElement("button", { onClick: () => { G.enhance(id); }, style: {
                                             border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
@@ -108161,10 +108141,10 @@ function CherryAdventure() {
                                     })())));
                         });
                     })(),
-                    React.createElement("div", { style: { borderTop: "1px dashed #e0d0b0", margin: "8px 0 6px" } }))),
+                    React.createElement("div", { style: { borderTop: "1px dashed rgba(245,197,66,0.30)", margin: "8px 0 6px" } }))),
                 (ui.forgeTab || "enh") === "awk" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#c08a20", margin: "2px 0 5px" } }, "\u2728 \u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07\u0E2D\u0E32\u0E27\u0E38\u0E18 & \u0E0A\u0E38\u0E14"),
-                    React.createElement("div", { style: { fontSize: 9.5, color: "#9a8a7a", marginBottom: 7, lineHeight: 1.5 } },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#ffd36a", margin: "2px 0 5px" } }, "\u2728 \u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07\u0E2D\u0E32\u0E27\u0E38\u0E18 & \u0E0A\u0E38\u0E14"),
+                    React.createElement("div", { style: { fontSize: 9.5, color: "#d8c8b0", marginBottom: 7, lineHeight: 1.5 } },
                         "\u2460 \u0E1B\u0E25\u0E38\u0E01\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30 ",
                         React.createElement("b", { style: { color: "#b07ae0" } }, "\u0E02\u0E2D\u0E07\u0E02\u0E31\u0E49\u0E19\u0E2A\u0E39\u0E07"),
                         " \u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u2014 ",
@@ -108188,7 +108168,7 @@ function CherryAdventure() {
                         " \u0E40\u0E1B\u0E47\u0E19\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A \u2014 \u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E08\u0E30\u0E2B\u0E32\u0E22\u0E44\u0E1B",
                         React.createElement("br", null),
                         "\u2463 \u0E40\u0E2A\u0E35\u0E22\u0E04\u0E48\u0E32\u0E1B\u0E25\u0E38\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E25\u0E30 ",
-                        React.createElement("b", { style: { color: "#c08a20" } },
+                        React.createElement("b", { style: { color: "#ffd36a" } },
                             "\uD83D\uDCB0 ",
                             AWK_GOLD.toLocaleString(),
                             " \u0E17\u0E2D\u0E07"),
@@ -108206,19 +108186,19 @@ function CherryAdventure() {
                         " \u0E02\u0E2D\u0E07\u0E04\u0E48\u0E32\u0E1E\u0E37\u0E49\u0E19\u0E10\u0E32\u0E19 \u00B7 \u0E01\u0E32\u0E23\u0E31\u0E19\u0E15\u0E35 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E1E\u0E25\u0E32\u0E14",
                         React.createElement("br", null),
                         "\u2465 ",
-                        React.createElement("b", { style: { color: "#c08a20" } }, "\u0E17\u0E38\u0E01\u0E14\u0E32\u0E27\u0E44\u0E14\u0E49\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E35\u0E01 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"),
+                        React.createElement("b", { style: { color: "#ffd36a" } }, "\u0E17\u0E38\u0E01\u0E14\u0E32\u0E27\u0E44\u0E14\u0E49\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E35\u0E01 1 \u0E2D\u0E22\u0E48\u0E32\u0E07"),
                         " (\u0E2A\u0E30\u0E2A\u0E21\u0E17\u0E1A\u0E01\u0E31\u0E19): ",
                         AWK_PERK.map((k, i) => `★${i + 1} ${k.emoji}+${k.val}${k.unit}`).join(" · ")),
                     (() => {
                         const A = G.awkList ? G.awkList() : { ready: [], soon: [] };
-                        const box = (bg, bd) => ({ background: bg, border: "1px solid " + bd, borderRadius: 12, padding: "8px 9px", marginBottom: 8 });
+                        const box = (bg, bd) => GPAN("9px", { padding: "0 2px 1px", marginBottom: 8 }); // 🎨 v775 แผงชุด UI เกม
                         return (React.createElement(React.Fragment, null,
                             React.createElement("div", { style: box("linear-gradient(135deg,#fffaf0,#fdf2dc)", "#f0d9a8") },
-                                React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#b0801a", marginBottom: 6 } },
+                                React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#ffd36a", marginBottom: 6 } },
                                     "\uD83D\uDD13 \u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E1B\u0E25\u0E38\u0E01\u0E1E\u0E25\u0E31\u0E07 (",
                                     A.ready.length,
                                     ")"),
-                                !A.ready.length && React.createElement("div", { style: { fontSize: 10.5, color: "#a3a396", textAlign: "center", padding: "6px 0" } },
+                                !A.ready.length && React.createElement("div", { style: { fontSize: 10.5, color: "#c8c0d8", textAlign: "center", padding: "6px 0" } },
                                     "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E2D\u0E07\u0E02\u0E31\u0E49\u0E19\u0E2A\u0E39\u0E07 (",
                                     awkTierNames(),
                                     ") \u0E17\u0E35\u0E48\u0E15\u0E35\u0E1A\u0E27\u0E01\u0E16\u0E36\u0E07 +",
@@ -108229,10 +108209,10 @@ function CherryAdventure() {
                                     const mat = (r.mats || [])[0]; // 🔒 วัตถุดิบมีได้แบบเดียว = ของซ้ำชนิด/ระดับเดียวกัน
                                     const rich = (ui.gold || 0) >= AWK_GOLD; // 💰 ทองพอไหม
                                     const can = !full && !!mat && rich;
-                                    return (React.createElement("div", { key: r.id, style: { background: "#fff", borderRadius: 10, padding: "6px 8px", marginBottom: 5, border: "1px solid " + (can ? "#e8b93a" : "#f0e2c8") } },
+                                    return (React.createElement("div", { key: r.id, style: { background: "rgba(255,255,255,0.08)", borderRadius: 10, padding: "6px 8px", marginBottom: 5, border: "1px solid " + (can ? "#e8b93a" : "rgba(245,197,66,0.25)") } },
                                         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
                                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: RARITY[r.rarity].color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: RARITY[r.rarity].color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                                     r.emoji,
                                                     " ",
                                                     r.name,
@@ -108244,29 +108224,29 @@ function CherryAdventure() {
                                                         " ",
                                                         awkStars(r.awk)),
                                                     " ",
-                                                    React.createElement("span", { style: { color: "#8a9aa8", fontSize: 10 } },
+                                                    React.createElement("span", { style: { color: "#c8c0e0", fontSize: 10 } },
                                                         "\u00D7",
                                                         r.count)),
-                                                React.createElement("div", { style: { fontSize: 9.5, color: "#8a9aa8" } },
+                                                React.createElement("div", { style: { fontSize: 9.5, color: "#c8c0e0" } },
                                                     SLOT_ICON[r.slot] || "",
                                                     " ",
                                                     r.slotName,
-                                                    r.equipped && React.createElement("span", { style: { marginLeft: 5, color: "#3f9a54", fontWeight: 800, background: "#d6f0dc", borderRadius: 999, padding: "1px 6px" } }, "\uD83D\uDFE2 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E43\u0E2A\u0E48")),
-                                                r.awk > 0 && React.createElement("div", { style: { fontSize: 9, color: "#a08040", marginTop: 1 } },
+                                                    r.equipped && React.createElement("span", { style: { marginLeft: 5, color: "#8ae0a0", fontWeight: 800, background: "rgba(60,170,100,0.25)", borderRadius: 999, padding: "1px 6px" } }, "\uD83D\uDFE2 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E43\u0E2A\u0E48")),
+                                                r.awk > 0 && React.createElement("div", { style: { fontSize: 9, color: "#e0c890", marginTop: 1 } },
                                                     "\u2728 ",
                                                     AWK_PERK.slice(0, r.awk).map((k) => `${k.emoji}+${k.val}${k.unit}`).join(" ")),
-                                                !full && React.createElement("div", { style: { fontSize: 9, color: "#7a9a4a", marginTop: 1 } },
+                                                !full && React.createElement("div", { style: { fontSize: 9, color: "#b8f08a", marginTop: 1 } },
                                                     "\u2795 \u2605",
                                                     r.awk + 1,
                                                     " \u0E08\u0E30\u0E44\u0E14\u0E49 ",
                                                     React.createElement("b", null, awkPerkTxt(r.awk))),
-                                                React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, marginTop: 2, color: full ? "#c08a20" : (can ? "#5a8a3a" : "#c07a6a") } }, full ? `ปลุกเต็ม ${awkStars(AWK_MAX)} แล้ว`
+                                                React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, marginTop: 2, color: full ? "#ffd36a" : (can ? "#a8f08a" : "#ffa898") } }, full ? `ปลุกเต็ม ${awkStars(AWK_MAX)} แล้ว`
                                                     : !mat ? `❌ ต้องมี ${r.emoji} ${r.name} +${r.plus} ซ้ำอีก 1 ชิ้น (มี ${r.count})`
                                                         : !rich ? `❌ ทองไม่พอ — ต้องมี 💰 ${AWK_GOLD.toLocaleString()} (มี ${(ui.gold || 0).toLocaleString()})`
                                                             : `✅ พร้อมปลุก — ใช้ ${r.emoji} ${r.name} +${r.plus} ซ้ำ 1 ชิ้น (เหลือ ${r.count - 1}) + 💰 ${AWK_GOLD.toLocaleString()}`)),
                                             React.createElement("button", { disabled: !can, onClick: () => can && G.awakenItem && G.awakenItem(r.id, mat.id), title: can ? `ปลุกพลัง → ${awkStars(r.awk + 1)} · ใช้ ${r.name} +${r.plus} ซ้ำ 1 ชิ้น + 💰 ${AWK_GOLD.toLocaleString()}` : (full ? "ปลุกเต็มแล้ว" : !mat ? "ต้องมีของชนิดเดียวกัน ระดับเดียวกัน ซ้ำอีก 1 ชิ้น" : `ทองไม่พอ — ต้องมี ${AWK_GOLD.toLocaleString()} ทอง`), style: {
                                                     border: "none", borderRadius: 9, padding: "7px 11px", cursor: can ? "pointer" : "default", whiteSpace: "nowrap",
-                                                    fontSize: 10.5, fontWeight: 900, fontFamily: font, color: can ? "#4a3a10" : "#a89878",
+                                                    fontSize: 10.5, fontWeight: 900, fontFamily: font, color: can ? "#4a3a10" : "#a89ab0",
                                                     background: can ? "linear-gradient(135deg,#f5c542,#ffd76a)" : "#eee6d6",
                                                 } }, full ? awkStars(AWK_MAX) : React.createElement(React.Fragment, null,
                                                 "\u2728 \u0E1B\u0E25\u0E38\u0E01 \u2192 ",
@@ -108277,25 +108257,25 @@ function CherryAdventure() {
                                                     "k"))))));
                                 })),
                             !!(A.soon || []).length && (React.createElement("div", { style: box("linear-gradient(135deg,#f6f8fd,#eef4fb)", "#d4e2f0") },
-                                React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#4a7ab0", marginBottom: 5 } },
+                                React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#9ac8ff", marginBottom: 5 } },
                                     "\u23F3 \u0E02\u0E2D\u0E07\u0E02\u0E31\u0E49\u0E19\u0E2A\u0E39\u0E07\u0E17\u0E35\u0E48\u0E43\u0E01\u0E25\u0E49\u0E16\u0E36\u0E07 +",
                                     AWK_REQ,
                                     " \u0E41\u0E25\u0E49\u0E27"),
                                 (A.soon || []).map((r) => (React.createElement("div", { key: r.id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10.5, padding: "2px 0" } },
-                                    React.createElement("span", { style: { color: RARITY[r.rarity].color, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                    React.createElement("span", { style: { color: RARITY[r.rarity].color, fontWeight: 700, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                         r.emoji,
                                         " ",
                                         r.name),
-                                    React.createElement("span", { style: { color: "#8a9aa8", whiteSpace: "nowrap", marginLeft: 6 } },
+                                    React.createElement("span", { style: { color: "#c8c0e0", whiteSpace: "nowrap", marginLeft: 6 } },
                                         "+",
                                         r.plus,
                                         " / +",
                                         AWK_REQ))))))));
                     })(),
-                    React.createElement("div", { style: { borderTop: "1px dashed #e0d0b0", margin: "8px 0 6px" } }))),
+                    React.createElement("div", { style: { borderTop: "1px dashed rgba(245,197,66,0.30)", margin: "8px 0 6px" } }))),
                 (ui.forgeTab || "enh") === "roll" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#7a4ad0", margin: "2px 0 5px" } }, "\uD83C\uDFB2 \u0E2A\u0E38\u0E48\u0E21\u0E04\u0E48\u0E32\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E43\u0E2B\u0E21\u0E48"),
-                    React.createElement("div", { style: { fontSize: 9.5, color: "#9a8a7a", marginBottom: 6 } },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#c8a0ff", margin: "2px 0 5px" } }, "\uD83C\uDFB2 \u0E2A\u0E38\u0E48\u0E21\u0E04\u0E48\u0E32\u0E44\u0E2D\u0E40\u0E17\u0E21\u0E43\u0E2B\u0E21\u0E48"),
+                    React.createElement("div", { style: { fontSize: 9.5, color: "#d8c8b0", marginBottom: 6 } },
                         "\u0E25\u0E38\u0E49\u0E19\u0E04\u0E33\u0E19\u0E33\u0E2B\u0E19\u0E49\u0E32\u0E17\u0E35\u0E48\u0E14\u0E35\u0E01\u0E27\u0E48\u0E32 \u00B7 \u0E04\u0E48\u0E32\u0E43\u0E0A\u0E49\u0E08\u0E48\u0E32\u0E22 ",
                         Object.entries(G.REROLL_COST || {}).map(([m, n]) => `${MATERIALS[m].emoji}${n}`).join(" "),
                         " \u0E15\u0E48\u0E2D\u0E04\u0E23\u0E31\u0E49\u0E07"),
@@ -108303,15 +108283,15 @@ function CherryAdventure() {
                         const own = [...new Set(ui.inv)].filter((id) => { const it = LOOT.find((x) => x.id === id); return it && !noTrade(it); })
                             .sort((a, b) => { const ia = LOOT.find((x) => x.id === a), ib = LOOT.find((x) => x.id === b); return TIER[ib.rarity] - TIER[ia.rarity]; });
                         if (!own.length)
-                            return React.createElement("div", { style: { fontSize: 10.5, color: "#a3a396", textAlign: "center", padding: "6px 0" } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E2D\u0E07\u0E43\u0E2B\u0E49\u0E2A\u0E38\u0E48\u0E21\u0E04\u0E48\u0E32");
+                            return React.createElement("div", { style: { fontSize: 10.5, color: "#c8c0d8", textAlign: "center", padding: "6px 0" } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E2D\u0E07\u0E43\u0E2B\u0E49\u0E2A\u0E38\u0E48\u0E21\u0E04\u0E48\u0E32");
                         return own.slice(0, 12).map((id) => {
                             const it = LOOT.find((x) => x.id === id);
                             const r = (ui.rolls || {})[id];
                             const px = r ? prefixOf(r.p) : null;
                             const equipped = ui.equip[it.slot] === id;
-                            return (React.createElement("div", { key: id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: "#f7f2fd", borderRadius: 9, padding: "5px 8px", border: "1px solid #e0d4f4" } },
+                            return (React.createElement("div", { key: id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: "rgba(150,110,230,0.18)", borderRadius: 9, padding: "5px 8px", border: "1px solid #e0d4f4" } },
                                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                         it.emoji,
                                         " ",
                                         it.name,
@@ -108336,19 +108316,19 @@ function CherryAdventure() {
                                         "k\uD83D\uDCB0)"))));
                         });
                     })(),
-                    React.createElement("div", { style: { borderTop: "1px dashed #e0d0b0", margin: "8px 0 6px" } }))),
+                    React.createElement("div", { style: { borderTop: "1px dashed rgba(245,197,66,0.30)", margin: "8px 0 6px" } }))),
                 (ui.forgeTab || "enh") === "elem" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#5a7a4a", margin: "2px 0 5px" } }, "\u2728 \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E18\u0E32\u0E15\u0E38\u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E27\u0E38\u0E18"),
-                    React.createElement("div", { style: { fontSize: 9.5, color: "#9a8a7a", marginBottom: 6 } }, "\u0E43\u0E2A\u0E48\u0E18\u0E32\u0E15\u0E38\u0E41\u0E25\u0E49\u0E27\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E08\u0E30\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\u0E2D\u0E48\u0E2D\u0E19 + \u0E44\u0E14\u0E49\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E15\u0E32\u0E21\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E18\u0E32\u0E15\u0E38 + \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30"),
-                    React.createElement("div", { style: { background: "#fffaf0", borderRadius: 9, padding: "6px 8px", marginBottom: 7, border: "1px solid #f0e0c0" } },
-                        React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#a5762a", marginBottom: 4 } },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#b8e8a0", margin: "2px 0 5px" } }, "\u2728 \u0E40\u0E2A\u0E23\u0E34\u0E21\u0E18\u0E32\u0E15\u0E38\u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E27\u0E38\u0E18"),
+                    React.createElement("div", { style: { fontSize: 9.5, color: "#d8c8b0", marginBottom: 6 } }, "\u0E43\u0E2A\u0E48\u0E18\u0E32\u0E15\u0E38\u0E41\u0E25\u0E49\u0E27\u0E2D\u0E32\u0E27\u0E38\u0E18\u0E08\u0E30\u0E42\u0E08\u0E21\u0E15\u0E35\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\u0E2D\u0E48\u0E2D\u0E19 + \u0E44\u0E14\u0E49\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E15\u0E32\u0E21\u0E27\u0E07\u0E25\u0E49\u0E2D\u0E18\u0E32\u0E15\u0E38 + \u0E15\u0E34\u0E14\u0E2A\u0E16\u0E32\u0E19\u0E30"),
+                    React.createElement("div", { style: { background: "rgba(245,197,66,0.10)", borderRadius: 9, padding: "6px 8px", marginBottom: 7, border: "1px solid #f0e0c0" } },
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#ffd08a", marginBottom: 4 } },
                             "\uD83D\uDED2 \u0E0B\u0E37\u0E49\u0E2D\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A\u0E18\u0E32\u0E15\u0E38\u0E14\u0E49\u0E27\u0E22\u0E17\u0E2D\u0E07 (\uD83D\uDCB0 ",
                             (ui.gold || 0).toLocaleString(),
                             ")"),
                         React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4 } }, ["crystal", "fireEss", "iceEss", "windEss", "earthEss", "dragonScale"].map((m) => {
                             const price = (G.ESSENCE_COST && G.ESSENCE_COST[m]) || 5000;
                             const afford = (ui.gold || 0) >= price;
-                            return React.createElement("button", { key: m, onClick: () => G.buyEssence(m, 1), disabled: !afford, title: `${MATERIALS[m].name} · ${price.toLocaleString()}💰 · มี ${(ui.mats || {})[m] || 0}`, style: { border: "none", borderRadius: 8, padding: "4px 7px", cursor: afford ? "pointer" : "not-allowed", fontSize: 9.5, fontWeight: 800, fontFamily: font, color: afford ? "#4a3a10" : "#a8a89a", background: afford ? "linear-gradient(90deg,#f5c542,#ffd76a)" : "#eceadf" } },
+                            return React.createElement("button", { key: m, onClick: () => G.buyEssence(m, 1), disabled: !afford, title: `${MATERIALS[m].name} · ${price.toLocaleString()}💰 · มี ${(ui.mats || {})[m] || 0}`, style: { border: "none", borderRadius: 8, padding: "4px 7px", cursor: afford ? "pointer" : "not-allowed", fontSize: 9.5, fontWeight: 800, fontFamily: font, color: afford ? "#4a3a10" : "#9a90b0", background: afford ? "linear-gradient(90deg,#f5c542,#ffd76a)" : "#eceadf" } },
                                 MATERIALS[m].emoji,
                                 " ",
                                 (ui.mats || {})[m] || 0,
@@ -108363,31 +108343,31 @@ function CherryAdventure() {
                         const can = Object.keys(r.cost).every((m) => ((ui.mats || {})[m] || 0) >= r.cost[m]);
                         const costText = Object.keys(r.cost).map((m) => `${MATERIALS[m].emoji}×${r.cost[m]}`).join(" ");
                         const cur = (ui.weaponInfuse || {})[G.equip && G.equip.weapon] === el;
-                        return (React.createElement("div", { key: el, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: cur ? "#eef8ee" : "#f7f7f2", borderRadius: 9, padding: "5px 8px", border: cur ? "1.5px solid #6ac09a" : "1px solid #e8e8de" } },
-                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: "#5a5a4a" } },
+                        return (React.createElement("div", { key: el, style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: cur ? "rgba(60,170,100,0.22)" : "rgba(255,255,255,0.06)", borderRadius: 9, padding: "5px 8px", border: cur ? "1.5px solid #6ac09a" : "1px solid rgba(255,255,255,0.18)" } },
+                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: "#e8e0f0" } },
                                 r.emoji,
                                 " ",
                                 r.name,
                                 " ",
-                                React.createElement("span", { style: { color: "#a89a8a", fontSize: 10 } },
+                                React.createElement("span", { style: { color: "#c8b8d8", fontSize: 10 } },
                                     "(",
                                     costText,
                                     ")")),
-                            React.createElement("button", { onClick: () => { G.infuseWeapon(el); setUi((u) => ({ ...u, mats: { ...G.mats }, weaponInfuse: { ...G.weaponInfuse } })); }, disabled: cur || !can, style: { border: "none", borderRadius: 8, padding: "5px 10px", cursor: cur || !can ? "not-allowed" : "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, color: cur || !can ? "#a8a89a" : "#fff", background: cur ? "#6ac09a" : can ? "#c09020" : "#e8e8de" } }, cur ? "ติดแล้ว ✓" : "เสริม")));
+                            React.createElement("button", { onClick: () => { G.infuseWeapon(el); setUi((u) => ({ ...u, mats: { ...G.mats }, weaponInfuse: { ...G.weaponInfuse } })); }, disabled: cur || !can, style: { border: "none", borderRadius: 8, padding: "5px 10px", cursor: cur || !can ? "not-allowed" : "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, color: cur || !can ? "#9a90b0" : "#fff", background: cur ? "#6ac09a" : can ? "#c09020" : "rgba(255,255,255,0.12)" } }, cur ? "ติดแล้ว ✓" : "เสริม")));
                     }))),
                 (ui.forgeTab || "enh") === "dragon" && (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#c0392b", margin: "8px 0 5px" } }, "\uD83D\uDC09 \u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23"),
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", background: "#fbeeee", borderRadius: 9, padding: "6px 8px", border: "1px solid #e8c0c0" } },
-                        React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#8a4a3a" } }, "\uD83D\uDC09\u00D71 \u2192 \u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 +2 \u0E16\u0E32\u0E27\u0E23"),
-                        React.createElement("button", { onClick: () => { G.forgePower(); setUi((u) => ({ ...u, mats: { ...G.mats } })); }, disabled: ((ui.mats || {}).dragonScale || 0) < 1, style: { border: "none", borderRadius: 8, padding: "5px 10px", cursor: ((ui.mats || {}).dragonScale || 0) < 1 ? "not-allowed" : "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, color: ((ui.mats || {}).dragonScale || 0) < 1 ? "#a8a89a" : "#fff", background: ((ui.mats || {}).dragonScale || 0) < 1 ? "#e8e8de" : "#c0392b" } }, "\u0E2B\u0E25\u0E2D\u0E21")),
-                    React.createElement("div", { style: { fontSize: 10, color: "#a3a396", marginTop: 8, textAlign: "center" } }, "\u0E25\u0E48\u0E32\u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E01\u0E47\u0E1A\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A \u26CF\uFE0F"),
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#ff8a7a", margin: "8px 0 5px" } }, "\uD83D\uDC09 \u0E2B\u0E25\u0E2D\u0E21\u0E40\u0E01\u0E25\u0E47\u0E14\u0E21\u0E31\u0E07\u0E01\u0E23"),
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(210,70,70,0.18)", borderRadius: 9, padding: "6px 8px", border: "1px solid #e8c0c0" } },
+                        React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#ffb0a0" } }, "\uD83D\uDC09\u00D71 \u2192 \u0E1E\u0E25\u0E31\u0E07\u0E42\u0E08\u0E21\u0E15\u0E35 +2 \u0E16\u0E32\u0E27\u0E23"),
+                        React.createElement("button", { onClick: () => { G.forgePower(); setUi((u) => ({ ...u, mats: { ...G.mats } })); }, disabled: ((ui.mats || {}).dragonScale || 0) < 1, style: { border: "none", borderRadius: 8, padding: "5px 10px", cursor: ((ui.mats || {}).dragonScale || 0) < 1 ? "not-allowed" : "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, color: ((ui.mats || {}).dragonScale || 0) < 1 ? "#9a90b0" : "#fff", background: ((ui.mats || {}).dragonScale || 0) < 1 ? "rgba(255,255,255,0.12)" : "#ff8a7a" } }, "\u0E2B\u0E25\u0E2D\u0E21")),
+                    React.createElement("div", { style: { fontSize: 10, color: "#c8c0d8", marginTop: 8, textAlign: "center" } }, "\u0E25\u0E48\u0E32\u0E21\u0E2D\u0E19\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E01\u0E47\u0E1A\u0E27\u0E31\u0E15\u0E16\u0E38\u0E14\u0E34\u0E1A \u26CF\uFE0F"),
                     (() => {
                         const list = G.craftableList ? G.craftableList() : [];
                         if (!list.length)
                             return null;
-                        return (React.createElement("div", { style: { marginTop: 10, borderTop: "1px dashed #e0d0b0", paddingTop: 8 } },
-                            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#b03060", marginBottom: 3 } }, "\uD83D\uDD28\uD83D\uDC09 \u0E04\u0E23\u0E32\u0E1F\u0E15\u0E4C\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E21\u0E31\u0E07\u0E01\u0E23"),
-                            React.createElement("div", { style: { fontSize: 9.5, color: "#b08a9a", marginBottom: 6 } }, "\u0E04\u0E23\u0E32\u0E1F\u0E15\u0E4C\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u00B7 \u0E17\u0E38\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E2A\u0E38\u0E48\u0E21\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E\u0E43\u0E2B\u0E21\u0E48 \uD83C\uDFB2 \u00B7 \u0E0A\u0E34\u0E49\u0E19\u0E0B\u0E49\u0E33\u0E40\u0E2D\u0E32\u0E44\u0E1B\u0E15\u0E35\u0E1A\u0E27\u0E01\u0E44\u0E14\u0E49 \u2692\uFE0F"),
+                        return (React.createElement("div", { style: { marginTop: 10, borderTop: "1px dashed rgba(245,197,66,0.30)", paddingTop: 8 } },
+                            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#ff8ab0", marginBottom: 3 } }, "\uD83D\uDD28\uD83D\uDC09 \u0E04\u0E23\u0E32\u0E1F\u0E15\u0E4C\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E21\u0E31\u0E07\u0E01\u0E23"),
+                            React.createElement("div", { style: { fontSize: 9.5, color: "#d8b0c8", marginBottom: 6 } }, "\u0E04\u0E23\u0E32\u0E1F\u0E15\u0E4C\u0E44\u0E14\u0E49\u0E44\u0E21\u0E48\u0E08\u0E33\u0E01\u0E31\u0E14 \u00B7 \u0E17\u0E38\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E2A\u0E38\u0E48\u0E21\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E\u0E43\u0E2B\u0E21\u0E48 \uD83C\uDFB2 \u00B7 \u0E0A\u0E34\u0E49\u0E19\u0E0B\u0E49\u0E33\u0E40\u0E2D\u0E32\u0E44\u0E1B\u0E15\u0E35\u0E1A\u0E27\u0E01\u0E44\u0E14\u0E49 \u2692\uFE0F"),
                             list.map(({ item: it, mats: need }) => {
                                 const canCraft = Object.keys(need).every((m) => ((ui.mats || {})[m] || 0) >= need[m]);
                                 const owned = (ui.inv || []).filter((x) => x === it.id).length;
@@ -108396,20 +108376,20 @@ function CherryAdventure() {
                                 const stats = [it.atk && `⚔️${it.atk}`, it.def && `🛡️${it.def}`, it.hp && `❤️${it.hp}`,
                                     it.crit && `🎯${it.crit}%`, it.spd && `👟${it.spd}%`, it.eva && `💨${it.eva}%`,
                                     it.mp && `🔮${it.mp}`, it.luck && `🍀${it.luck}%`].filter(Boolean).join(" ");
-                                return (React.createElement("div", { key: it.id, style: { background: "#fbeef3", borderRadius: 10, padding: "7px 9px", border: "1px solid #e8c0d0", marginBottom: 5 } },
+                                return (React.createElement("div", { key: it.id, style: { background: "rgba(210,70,130,0.18)", borderRadius: 10, padding: "7px 9px", border: "1px solid #e8c0d0", marginBottom: 5 } },
                                     React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
-                                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#8a3a5a" } },
+                                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffa0c0" } },
                                             it.emoji,
                                             " ",
                                             it.name,
                                             owned > 0 && React.createElement("span", { style: { fontSize: 9.5, color: "#6ac09a" } },
                                                 " \u00D7",
                                                 owned)),
-                                        React.createElement("span", { style: { fontSize: 9, color: "#c07090" } },
+                                        React.createElement("span", { style: { fontSize: 9, color: "#ffa0c0" } },
                                             SLOT_ICON[it.slot],
                                             " ",
                                             SLOT_NAMES[it.slot])),
-                                    React.createElement("div", { style: { fontSize: 9.5, color: "#c07090" } }, stats),
+                                    React.createElement("div", { style: { fontSize: 9.5, color: "#ffa0c0" } }, stats),
                                     px && React.createElement("div", { style: { fontSize: 9, fontWeight: 800, color: px.color } },
                                         "\u0E17\u0E35\u0E48\u0E21\u0E35\u0E2D\u0E22\u0E39\u0E48: ",
                                         px.emoji,
@@ -108419,7 +108399,7 @@ function CherryAdventure() {
                                         r.m.toFixed(2)),
                                     React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, margin: "4px 0" } }, Object.keys(need).map((m) => {
                                         const have = (ui.mats || {})[m] || 0, want = need[m], ok = have >= want;
-                                        return React.createElement("span", { key: m, style: { fontSize: 9.5, fontWeight: 700, borderRadius: 7, padding: "2px 6px", background: ok ? "#e8f8ea" : "#fbeaea", color: ok ? "#4a9a5a" : "#c04a4a", border: "1px solid " + (ok ? "#bfe8c8" : "#e8c0c0") } },
+                                        return React.createElement("span", { key: m, style: { fontSize: 9.5, fontWeight: 700, borderRadius: 7, padding: "2px 6px", background: ok ? "rgba(60,170,100,0.22)" : "rgba(210,70,70,0.20)", color: ok ? "#8ae0a0" : "#ff8a8a", border: "1px solid " + (ok ? "rgba(120,220,150,0.45)" : "rgba(255,140,140,0.35)") } },
                                             MATERIALS[m].emoji,
                                             have,
                                             "/",
@@ -109925,25 +109905,23 @@ function CherryAdventure() {
                     position: "absolute", ...MODAL_POS, ...uiScale(MODAL_POS.transform, _uiWideModal ? "100% 50%" : "50% 50%"), zIndex: 50,
                     width: `${Math.round(96 * _uiInv)}%`, maxWidth: Math.round(460 * _uiInv),
                     maxHeight: `calc((84vh - var(--sa-t, 0px) - var(--sa-b, 0px)) * ${_uiInv.toFixed(3)})`, overflowY: "auto", display: "flex", flexDirection: "column",
-                    borderRadius: 18, padding: 10, fontFamily: font,
-                    background: "linear-gradient(180deg,#fff8e6 0%,#f7e8c6 100%)", // 🪵 กระดานฟาร์ม: กรอบไม้ + กระดาษด้านใน
-                    border: "4px solid #8a5424", boxShadow: "0 0 0 2px #f5c542, inset 0 0 0 2px #d8a860, 0 10px 28px rgba(60,30,0,0.45)",
+                    fontFamily: font, ...G9("frame", "20px"), padding: "0 7px 8px", boxSizing: "border-box", overflowX: "hidden", overscrollBehavior: "contain", color: "#efe6ff", animation: UI_POP, // 🎨 v775 กรอบทองชุด UI เกม
                 } },
-                closeBtn("ranchOpen"),
+                closeBtn("ranchOpen", true),
                 React.createElement("div", { style: { position: "relative", flexShrink: 0, borderRadius: 14, overflow: "hidden", marginBottom: 9, border: "2px solid #6a3e14",
                         background: "linear-gradient(180deg,#8fd8ff 0%,#c8ecff 52%,#7ccc52 53%,#4a9a2e 100%)", boxShadow: "inset 0 -4px 0 rgba(0,0,0,0.12)" } },
                     React.createElement("span", { style: { position: "absolute", left: "58%", top: 2, fontSize: 16, opacity: 0.9 } }, "\u2600\uFE0F"),
                     React.createElement("span", { style: { position: "absolute", left: "44%", top: 5, fontSize: 13, opacity: 0.85 } }, "\u2601\uFE0F"),
                     React.createElement("div", { style: { position: "relative", display: "flex", alignItems: "center", gap: 9, padding: "9px 10px 8px" } },
-                        React.createElement("span", { style: { width: 46, height: 46, flex: "none", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, background: "radial-gradient(circle,#fff8e0,#e0a040 75%)", border: "2.5px solid #fff", boxShadow: "0 3px 0 #8a5424, 0 0 12px rgba(255,200,80,0.6)" } }, "\uD83D\uDC04"),
+                        React.createElement(GIco, { n: "h_ranch", size: 50, style: { margin: "-6px 0" } }),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                             React.createElement("div", { style: { fontSize: 16, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #6a3e14, 0 0 6px rgba(0,0,0,0.35)", whiteSpace: "nowrap" } }, "\u0E1F\u0E32\u0E23\u0E4C\u0E21\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07"),
                             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginTop: 3 } },
-                                React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#3a2408", background: "linear-gradient(180deg,#ffe98a,#f0a82a)", borderRadius: 7, padding: "1px 6px", boxShadow: "0 2px 0 #9a6a10", whiteSpace: "nowrap" } },
+                                React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#f2d1a6", background: "linear-gradient(180deg,rgba(255,217,51,0.22),rgba(250,180,56,0.22))", borderRadius: 7, padding: "1px 6px", boxShadow: "0 2px 0 #9a6a10", whiteSpace: "nowrap" } },
                                     "\uD83C\uDF1F Lv.",
                                     ui.ranch.farmLv || 1),
                                 React.createElement("div", { style: { flex: 1, height: 9, borderRadius: 999, background: "rgba(40,20,0,0.45)", border: "1px solid rgba(255,255,255,0.6)", overflow: "hidden", position: "relative" } },
-                                    React.createElement("div", { style: { height: "100%", width: Math.min(100, Math.round(((ui.ranch.farmXp || 0) / (ui.ranch.farmNeed || 1)) * 100)) + "%", background: "linear-gradient(90deg,#ffe98a,#f0a82a)" } }))),
+                                    React.createElement("div", { style: { height: "100%", width: Math.min(100, Math.round(((ui.ranch.farmXp || 0) / (ui.ranch.farmNeed || 1)) * 100)) + "%", background: "linear-gradient(90deg,rgba(255,217,51,0.22),rgba(250,180,56,0.22))" } }))),
                             React.createElement("div", { style: { fontSize: 8.5, fontWeight: 800, color: "#fff", textShadow: "0 1px 1px rgba(0,0,0,0.5)", marginTop: 1 } },
                                 "XP ",
                                 ui.ranch.farmXp || 0,
@@ -109952,17 +109930,17 @@ function CherryAdventure() {
                                 " \u00B7 \u0E23\u0E32\u0E22\u0E44\u0E14\u0E49 +",
                                 ui.ranch.farmMult || 0,
                                 "%")),
-                        React.createElement("div", { style: { textAlign: "center", padding: "3px 8px", borderRadius: 11, background: "rgba(60,30,0,0.55)", border: "1.5px solid #ffe98a88", marginRight: 34 } },
+                        React.createElement("div", { style: { textAlign: "center", padding: "3px 8px", borderRadius: 11, background: "rgba(60,30,0,0.55)", border: "1.5px solid #ffe98a88", marginRight: 46 } },
                             React.createElement("div", { style: { fontSize: 8, fontWeight: 900, color: "#ffe0a0" } }, "\u0E17\u0E2D\u0E07"),
                             React.createElement("div", { style: { fontSize: 12.5, fontWeight: 900, color: "#ffe98a", whiteSpace: "nowrap" } },
                                 "\uD83D\uDCB0 ",
                                 (ui.gold || 0).toLocaleString())))),
-                React.createElement("div", { style: { display: "flex", gap: 5, marginBottom: 11, flexShrink: 0 } },
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "farm" })), style: { flex: 1, padding: "8px 0", borderRadius: 11, cursor: "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: ui.ranchTab === "farm" ? "#fff" : "#7a5424", background: ui.ranchTab === "farm" ? "linear-gradient(180deg,#e0a86a,#c9843e)" : "linear-gradient(180deg,#fff6e0,#f0dcb0)", border: ui.ranchTab === "farm" ? "2px solid #fff" : "2px solid #d8b070", boxShadow: ui.ranchTab === "farm" ? "0 3px 0 rgba(60,30,0,0.45)" : "0 3px 0 #c09050", textShadow: ui.ranchTab === "farm" ? "0 1px 1px rgba(0,0,0,0.35)" : "none" } }, "\uD83D\uDC04 \u0E1F\u0E32\u0E23\u0E4C\u0E21"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "breed" })), style: { flex: 1, padding: "8px 0", borderRadius: 11, cursor: "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: ui.ranchTab === "breed" ? "#fff" : "#7a5424", background: ui.ranchTab === "breed" ? "linear-gradient(180deg,#b06ad0,#8a4ac0)" : "linear-gradient(180deg,#fff6e0,#f0dcb0)", border: ui.ranchTab === "breed" ? "2px solid #fff" : "2px solid #d8b070", boxShadow: ui.ranchTab === "breed" ? "0 3px 0 rgba(60,30,0,0.45)" : "0 3px 0 #c09050", textShadow: ui.ranchTab === "breed" ? "0 1px 1px rgba(0,0,0,0.35)" : "none" } }, "\uD83E\uDD5A \u0E40\u0E1E\u0E32\u0E30"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "garden" })), style: { flex: 1, padding: "8px 0", borderRadius: 11, cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: ui.ranchTab === "garden" ? "#fff" : "#7a5424", background: ui.ranchTab === "garden" ? "linear-gradient(180deg,#7ac06a,#4f9a3f)" : "linear-gradient(180deg,#fff6e0,#f0dcb0)", border: ui.ranchTab === "garden" ? "2px solid #fff" : "2px solid #d8b070", boxShadow: ui.ranchTab === "garden" ? "0 3px 0 rgba(60,30,0,0.45)" : "0 3px 0 #c09050", textShadow: ui.ranchTab === "garden" ? "0 1px 1px rgba(0,0,0,0.35)" : "none" } }, "\uD83C\uDF3E \u0E1B\u0E25\u0E39\u0E01"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "market" })), style: { flex: 1, padding: "8px 0", borderRadius: 11, cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: ui.ranchTab === "market" ? "#fff" : "#7a5424", background: ui.ranchTab === "market" ? "linear-gradient(180deg,#f0c060,#d9a020)" : "linear-gradient(180deg,#fff6e0,#f0dcb0)", border: ui.ranchTab === "market" ? "2px solid #fff" : "2px solid #d8b070", boxShadow: ui.ranchTab === "market" ? "0 3px 0 rgba(60,30,0,0.45)" : "0 3px 0 #c09050", textShadow: ui.ranchTab === "market" ? "0 1px 1px rgba(0,0,0,0.35)" : "none" } }, "\uD83D\uDED2 \u0E15\u0E25\u0E32\u0E14"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "storage" })), style: { flex: 1, padding: "8px 0", borderRadius: 11, cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: ui.ranchTab === "storage" ? "#fff" : "#7a5424", background: ui.ranchTab === "storage" ? "linear-gradient(180deg,#8a9ab0,#5f7088)" : "linear-gradient(180deg,#fff6e0,#f0dcb0)", border: ui.ranchTab === "storage" ? "2px solid #fff" : "2px solid #d8b070", boxShadow: ui.ranchTab === "storage" ? "0 3px 0 rgba(60,30,0,0.45)" : "0 3px 0 #c09050", textShadow: ui.ranchTab === "storage" ? "0 1px 1px rgba(0,0,0,0.35)" : "none" } }, "\uD83D\uDCE6 \u0E04\u0E25\u0E31\u0E07")),
+                React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 10, flexShrink: 0 } },
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "farm" })), style: { flex: "1 1 18%", minWidth: 56, minHeight: 38, padding: "0 1px", fontSize: 11.5, ...GTAB(ui.ranchTab === "farm", "6px 7px") } }, "\uD83D\uDC04 \u0E1F\u0E32\u0E23\u0E4C\u0E21"),
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "breed" })), style: { flex: "1 1 18%", minWidth: 56, minHeight: 38, padding: "0 1px", fontSize: 11.5, ...GTAB(ui.ranchTab === "breed", "6px 7px") } }, "\uD83E\uDD5A \u0E40\u0E1E\u0E32\u0E30"),
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "garden" })), style: { flex: "1 1 18%", minWidth: 56, minHeight: 38, padding: "0 1px", fontSize: 11, ...GTAB(ui.ranchTab === "garden", "6px 7px") } }, "\uD83C\uDF3E \u0E1B\u0E25\u0E39\u0E01"),
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "market" })), style: { flex: "1 1 18%", minWidth: 56, minHeight: 38, padding: "0 1px", fontSize: 11, ...GTAB(ui.ranchTab === "market", "6px 7px") } }, "\uD83D\uDED2 \u0E15\u0E25\u0E32\u0E14"),
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "storage" })), style: { flex: "1 1 18%", minWidth: 56, minHeight: 38, padding: "0 1px", fontSize: 11, ...GTAB(ui.ranchTab === "storage", "6px 7px") } }, "\uD83D\uDCE6 \u0E04\u0E25\u0E31\u0E07")),
                 ui.ranchTab === "farm" && (React.createElement(React.Fragment, null,
                     React.createElement("div", { style: { background: "linear-gradient(180deg,#b07a42,#8a5a2a)", border: "2px solid #6a3e14", borderRadius: 13, padding: "8px 9px", marginBottom: 10, boxShadow: "0 3px 0 #5a3410" } },
                         React.createElement("div", { style: { fontSize: 12, fontWeight: 900, color: "#fff4d0", marginBottom: 6, textShadow: "0 1px 1px rgba(0,0,0,0.4)" } },
@@ -109970,12 +109948,12 @@ function CherryAdventure() {
                             React.createElement("span", { style: { fontSize: 9, fontWeight: 700, color: "#f0d8a8" } }, "(\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E17\u0E38\u0E01\u0E27\u0E31\u0E19)")),
                         (ui.ranch.quests || []).length ? (ui.ranch.quests || []).map((q, i) => {
                             const done = q.prog >= q.target;
-                            return (React.createElement("div", { key: i, style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 5, padding: "6px 8px", borderRadius: 10, background: done && !q.claimed ? "linear-gradient(135deg,#fff6c8,#ffe68a)" : "#fff6e2", border: done && !q.claimed ? "1.5px solid #f0b030" : "1px solid #e8d0a0" } },
-                                React.createElement("div", { style: { width: 32, height: 32, flexShrink: 0, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, background: "radial-gradient(circle,#fff,#f0d8a0 75%)", border: "1.5px solid #d8b070" } }, q.emoji),
+                            return (React.createElement("div", { key: i, style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 5, padding: "6px 8px", borderRadius: 10, background: done && !q.claimed ? "linear-gradient(135deg,rgba(255,222,51,0.22),rgba(255,211,51,0.22))" : "rgba(255,192,51,0.12)", border: done && !q.claimed ? "1.5px solid rgba(250,185,56,0.40)" : "1px solid rgba(221,176,85,0.40)" } },
+                                React.createElement("div", { style: { width: 32, height: 32, flexShrink: 0, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, background: "radial-gradient(circle,rgba(255,255,255,0.12),rgba(235,186,71,0.22) 75%)", border: "1.5px solid rgba(217,168,89,0.40)" } }, q.emoji),
                                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: q.claimed ? "#a8b0a0" : "#6a5a7a", textDecoration: q.claimed ? "line-through" : "none" } }, q.label),
+                                    React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: q.claimed ? "#a8b0a0" : "#ccc4d4", textDecoration: q.claimed ? "line-through" : "none" } }, q.label),
                                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginTop: 2 } },
-                                        React.createElement("div", { style: { flex: 1, height: 7, borderRadius: 999, background: "#e8d8b8", overflow: "hidden", border: "1px solid #d8c090" } },
+                                        React.createElement("div", { style: { flex: 1, height: 7, borderRadius: 999, background: "rgba(210,172,96,0.20)", overflow: "hidden", border: "1px solid rgba(207,171,99,0.40)" } },
                                             React.createElement("div", { style: { height: "100%", width: Math.round(Math.min(1, q.prog / q.target) * 100) + "%", borderRadius: 999, background: done ? "linear-gradient(90deg,#7ad05a,#4a9a2e)" : "linear-gradient(90deg,#f5c04a,#e0902a)" } })),
                                         React.createElement("span", { style: { fontSize: 8.5, fontWeight: 800, color: "#a08ab0" } },
                                             Math.min(q.prog, q.target),
@@ -109990,27 +109968,27 @@ function CherryAdventure() {
                                     "+",
                                     q.xp,
                                     "XP"),
-                                React.createElement("button", { onClick: () => G.claimFarmQuest && G.claimFarmQuest(i), disabled: !done || q.claimed, style: { flexShrink: 0, padding: "6px 10px", borderRadius: 9, border: "none", cursor: (done && !q.claimed) ? "pointer" : "default", fontFamily: font, fontSize: 10, fontWeight: 900, color: done && !q.claimed ? "#3a2408" : "#fff", background: q.claimed ? "#c8c0b0" : (done ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "#d8c8a8"), boxShadow: done && !q.claimed ? "0 2px 0 #9a6a10" : "none", animation: done && !q.claimed ? "todoPop 1.1s ease-in-out infinite" : "none" } }, q.claimed ? "รับแล้ว" : "รับ")));
+                                React.createElement("button", { onClick: () => G.claimFarmQuest && G.claimFarmQuest(i), disabled: !done || q.claimed, style: { flexShrink: 0, padding: "6px 10px", borderRadius: 9, border: "none", cursor: (done && !q.claimed) ? "pointer" : "default", fontFamily: font, fontSize: 10, fontWeight: 900, color: done && !q.claimed ? "#f2d1a6" : "#fff", background: q.claimed ? "rgba(255,255,255,0.11)" : (done ? "linear-gradient(180deg,rgba(255,217,51,0.22),rgba(250,180,56,0.22))" : "rgba(196,167,110,0.20)"), boxShadow: done && !q.claimed ? "0 2px 0 #9a6a10" : "none", animation: done && !q.claimed ? "todoPop 1.1s ease-in-out infinite" : "none" } }, q.claimed ? "รับแล้ว" : "รับ")));
                         }) : (React.createElement("div", { style: { fontSize: 10, color: "#a99", textAlign: "center", padding: "4px 0" } }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E20\u0E32\u0E23\u0E01\u0E34\u0E08..."))),
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg,#fff3c8,#ffd878)", border: "2px solid #d8a030", borderRadius: 13, padding: "9px 11px", marginBottom: 10, boxShadow: "0 3px 0 #b07a18" } },
-                        React.createElement("span", { style: { width: 46, height: 46, flex: "none", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, background: "radial-gradient(circle,#fff8e0,#e0a040 75%)", border: "2px solid #fff", boxShadow: (ui.ranch.pending || 0) > 0 ? "0 0 12px rgba(255,200,60,0.8)" : "none" } }, (ui.ranch.pending || 0) > 0 ? "💰" : "📦"),
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(135deg,rgba(255,210,51,0.22),rgba(255,196,51,0.22))", border: "2px solid rgba(230,179,76,0.40)", borderRadius: 13, padding: "9px 11px", marginBottom: 10, boxShadow: "0 3px 0 #b07a18" } },
+                        React.createElement("span", { style: { width: 46, height: 46, flex: "none", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, background: "radial-gradient(circle,rgba(255,209,51,0.13),rgba(234,169,72,0.22) 75%)", border: "2px solid rgba(255,255,255,0.22)", boxShadow: (ui.ranch.pending || 0) > 0 ? "0 0 12px rgba(255,200,60,0.8)" : "none" } }, (ui.ranch.pending || 0) > 0 ? "💰" : "📦"),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#8a5a18" } },
+                            React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#f2d2a6" } },
                                 "\u0E1C\u0E25\u0E1C\u0E25\u0E34\u0E15\u0E23\u0E2D\u0E40\u0E01\u0E47\u0E1A ",
-                                React.createElement("span", { style: { fontWeight: 700, color: "#a87a30" } }, "(\u0E2A\u0E30\u0E2A\u0E21\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E01\u0E21 \u00B7 \u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 8 \u0E0A\u0E21.)")),
-                            React.createElement("div", { style: { fontSize: 21, fontWeight: 900, color: "#8a4a08", textShadow: "0 1px 0 #fff" } },
+                                React.createElement("span", { style: { fontWeight: 700, color: "#ead3ae" } }, "(\u0E2A\u0E30\u0E2A\u0E21\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E01\u0E21 \u00B7 \u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 8 \u0E0A\u0E21.)")),
+                            React.createElement("div", { style: { fontSize: 21, fontWeight: 900, color: "#f2cda6", textShadow: "0 1px 0 #fff" } },
                                 (ui.ranch.pending || 0).toLocaleString(),
                                 " ",
                                 React.createElement("span", { style: { fontSize: 12 } }, "\u0E17\u0E2D\u0E07"))),
                         React.createElement("button", { onClick: () => G.claimRanch && G.claimRanch(), disabled: (ui.ranch.pending || 0) <= 0, style: {
                                 padding: "10px 14px", borderRadius: 12, border: "none", cursor: (ui.ranch.pending || 0) > 0 ? "pointer" : "default", fontFamily: font,
-                                fontSize: 13, fontWeight: 900, color: "#fff", background: (ui.ranch.pending || 0) > 0 ? "linear-gradient(180deg,#6ad05a,#3a9a2e)" : "#c8c0b0", boxShadow: (ui.ranch.pending || 0) > 0 ? "0 4px 0 #1f5a18" : "none",
+                                fontSize: 13, fontWeight: 900, color: "#fff", background: (ui.ranch.pending || 0) > 0 ? "linear-gradient(180deg,#6ad05a,#3a9a2e)" : "rgba(255,255,255,0.11)", boxShadow: (ui.ranch.pending || 0) > 0 ? "0 4px 0 #1f5a18" : "none",
                                 animation: (ui.ranch.pending || 0) > 0 ? "todoPop 1.1s ease-in-out infinite" : "none", textShadow: "0 1px 1px rgba(0,0,0,0.3)",
                             } }, "\uD83E\uDDFA \u0E40\u0E01\u0E47\u0E1A")),
                     React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, rowGap: 14, flexShrink: 0, paddingTop: 4 } },
                         ui.ranch.slots.every(Boolean) && (React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ranchTab: "market" })), style: {
-                                gridColumn: "1 / -1", padding: "10px", borderRadius: 12, border: "2px dashed #e0c8a8", cursor: "pointer",
-                                fontFamily: font, background: "#fdf7ee", color: "#b08a5a", fontSize: 11.5, fontWeight: 800, lineHeight: 1.5,
+                                gridColumn: "1 / -1", padding: "10px", borderRadius: 12, border: "2px dashed rgba(206,161,100,0.40)", cursor: "pointer",
+                                fontFamily: font, background: "rgba(242,171,64,0.12)", color: "#b08a5a", fontSize: 11.5, fontWeight: 800, lineHeight: 1.5,
                             } },
                             "\uD83D\uDC04 \u0E04\u0E2D\u0E01\u0E40\u0E15\u0E47\u0E21\u0E41\u0E25\u0E49\u0E27 (",
                             ui.ranch.slots.length,
@@ -110019,22 +109997,22 @@ function CherryAdventure() {
                             " \u0E0A\u0E48\u0E2D\u0E07)",
                             React.createElement("br", null),
                             React.createElement("span", { style: { fontSize: 10, color: "#c0a080" } }, "\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E44\u0E1B\u0E41\u0E17\u0E47\u0E1A \uD83D\uDED2 \u0E15\u0E25\u0E32\u0E14 \u0E0B\u0E37\u0E49\u0E2D\u0E04\u0E2D\u0E01\u0E40\u0E1E\u0E34\u0E48\u0E21 \u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E14 \"\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01\" \u0E17\u0E35\u0E48\u0E15\u0E31\u0E27\u0E43\u0E14\u0E15\u0E31\u0E27\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E01\u0E48\u0E2D\u0E19"))),
-                        ui.ranch.slots.map((s, k) => s ? (React.createElement("div", { key: k, style: { position: "relative", background: "linear-gradient(180deg,#d8f4c0 0%,#a8dc80 100%)", border: "3px solid #a0682a", borderRadius: 13, padding: "8px 9px", boxShadow: "0 3px 0 #6a3e14, inset 0 0 0 2px rgba(255,255,255,0.35)" } },
-                            React.createElement("span", { style: { position: "absolute", top: -9, left: 10, fontSize: 9, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#b07a42,#8a5424)", border: "1.5px solid #fff", borderRadius: 6, padding: "0 6px" } },
+                        ui.ranch.slots.map((s, k) => s ? (React.createElement("div", { key: k, style: { position: "relative", background: "linear-gradient(180deg,rgba(147,232,74,0.22) 0%,rgba(145,217,89,0.22) 100%)", border: "3px solid #a0682a", borderRadius: 13, padding: "8px 9px", boxShadow: "0 3px 0 #6a3e14, inset 0 0 0 2px rgba(255,255,255,0.35)" } },
+                            React.createElement("span", { style: { position: "absolute", top: -9, left: 10, fontSize: 9, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#b07a42,#8a5424)", border: "1.5px solid rgba(255,255,255,0.22)", borderRadius: 6, padding: "0 6px" } },
                                 "\u0E04\u0E2D\u0E01 ",
                                 k + 1),
                             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7 } },
-                                React.createElement("div", { style: { width: 44, height: 44, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 27, background: "radial-gradient(circle at 50% 40%, #fff, #e8f8d8 70%)", border: "2px solid #fff", boxShadow: "0 2px 6px rgba(40,90,20,0.35)", animation: s.happy >= 60 ? "pulse 1.4s ease-in-out infinite alternate" : "none" } }, s.emoji),
+                                React.createElement("div", { style: { width: 44, height: 44, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 27, background: "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.12), rgba(153,231,75,0.13) 70%)", border: "2px solid rgba(255,255,255,0.22)", boxShadow: "0 2px 6px rgba(40,90,20,0.35)", animation: s.happy >= 60 ? "pulse 1.4s ease-in-out infinite alternate" : "none" } }, s.emoji),
                                 React.createElement("div", { style: { minWidth: 0, flex: 1 } },
-                                    React.createElement("div", { style: { fontSize: 12, fontWeight: 900, color: "#2a5a18", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, s.name),
-                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#4a7a30" } },
+                                    React.createElement("div", { style: { fontSize: 12, fontWeight: 900, color: "#beebad", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } }, s.name),
+                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#c5e3b5" } },
                                         "Lv.",
                                         s.lv,
                                         s.plus ? ` +${s.plus}` : "",
                                         " \u00B7 \u0E23\u0E48\u0E32\u0E07 ",
                                         s.stage))),
                             React.createElement("div", { style: { marginTop: 7, marginBottom: 6 } },
-                                React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 9, fontWeight: 900, color: "#6a4a10", marginBottom: 2 } },
+                                React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 9, fontWeight: 900, color: "#f2d7a6", marginBottom: 2 } },
                                     React.createElement("span", null,
                                         s.happy >= 60 ? "😊" : s.happy >= 30 ? "😐" : "😢",
                                         " \u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02"),
@@ -110053,23 +110031,23 @@ function CherryAdventure() {
                                     s.expHr,
                                     "/\u0E0A\u0E21.")),
                             React.createElement("div", { style: { display: "flex", gap: 5 } },
-                                React.createElement("button", { onClick: () => G.feedBest && G.feedBest(s.i), disabled: (ui.ranch.food || 0) <= 0, style: { flex: 1, padding: "6px 0", borderRadius: 9, border: "none", cursor: (ui.ranch.food || 0) > 0 ? "pointer" : "default", fontFamily: font, fontSize: 10.5, fontWeight: 900, color: "#fff", background: (ui.ranch.food || 0) > 0 ? "linear-gradient(180deg,#f0b050,#c8782a)" : "#b8b0a0", boxShadow: (ui.ranch.food || 0) > 0 ? "0 2px 0 #7a4410" : "none" } }, (ui.ranch.food || 0) > 0 ? `🌾 ให้อาหาร (${ui.ranch.food})` : `🌾 ไม่มีอาหาร`),
+                                React.createElement("button", { onClick: () => G.feedBest && G.feedBest(s.i), disabled: (ui.ranch.food || 0) <= 0, style: { flex: 1, padding: "6px 0", borderRadius: 9, border: "none", cursor: (ui.ranch.food || 0) > 0 ? "pointer" : "default", fontFamily: font, fontSize: 10.5, fontWeight: 900, color: "#fff", background: (ui.ranch.food || 0) > 0 ? "linear-gradient(180deg,#f0b050,#c8782a)" : "rgba(255,255,255,0.11)", boxShadow: (ui.ranch.food || 0) > 0 ? "0 2px 0 #7a4410" : "none" } }, (ui.ranch.food || 0) > 0 ? `🌾 ให้อาหาร (${ui.ranch.food})` : `🌾 ไม่มีอาหาร`),
                                 React.createElement("button", { onClick: () => G.ranchRemove && G.ranchRemove(k), style: { padding: "6px 8px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: font, fontSize: 10.5, fontWeight: 900, color: "#8a3a3a", background: "rgba(255,255,255,0.75)", boxShadow: "0 2px 0 rgba(0,0,0,0.15)" } }, "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01")))) : (React.createElement("button", { key: k, onClick: () => setUi((u) => ({ ...u, ranchPick: k })), style: {
                                 minHeight: 118, borderRadius: 13, border: "3px dashed #b08a50", cursor: "pointer", fontFamily: font,
-                                background: "linear-gradient(180deg,#eef8e0,#d4ecb8)", color: "#6a8a3a", fontSize: 12.5, fontWeight: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4,
+                                background: "linear-gradient(180deg,rgba(165,224,82,0.13),rgba(158,218,88,0.22))", color: "#d0e2b6", fontSize: 12.5, fontWeight: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4,
                             } },
                             React.createElement("span", { style: { fontSize: 24 } }, "\uFF0B"),
                             "\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E40\u0E1E\u0E47\u0E15\u0E25\u0E07\u0E04\u0E2D\u0E01")))),
-                    React.createElement("div", { style: { fontSize: 10, color: "#a99", marginTop: 10, lineHeight: 1.5, background: "#faf6ef", borderRadius: 10, padding: "8px 10px" } }, "\uD83D\uDC3E \u0E40\u0E1E\u0E47\u0E15\u0E43\u0E19\u0E04\u0E2D\u0E01\u0E08\u0E30\u0E2B\u0E32\u0E17\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E44\u0E14\u0E49 EXP \u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07\u0E15\u0E25\u0E2D\u0E14\u0E40\u0E27\u0E25\u0E32 \u00B7 \u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02 \u2192 \u0E1C\u0E25\u0E1C\u0E25\u0E34\u0E15\u0E44\u0E27\u0E02\u0E36\u0E49\u0E19 \u00B7 \u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02\u0E08\u0E30\u0E04\u0E48\u0E2D\u0E22\u0E46 \u0E25\u0E14\u0E16\u0E49\u0E32\u0E44\u0E21\u0E48\u0E14\u0E39\u0E41\u0E25"))),
+                    React.createElement("div", { style: { fontSize: 10, color: "#a99", marginTop: 10, lineHeight: 1.5, background: "rgba(212,169,94,0.12)", borderRadius: 10, padding: "8px 10px" } }, "\uD83D\uDC3E \u0E40\u0E1E\u0E47\u0E15\u0E43\u0E19\u0E04\u0E2D\u0E01\u0E08\u0E30\u0E2B\u0E32\u0E17\u0E2D\u0E07\u0E41\u0E25\u0E30\u0E44\u0E14\u0E49 EXP \u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07\u0E15\u0E25\u0E2D\u0E14\u0E40\u0E27\u0E25\u0E32 \u00B7 \u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02 \u2192 \u0E1C\u0E25\u0E1C\u0E25\u0E34\u0E15\u0E44\u0E27\u0E02\u0E36\u0E49\u0E19 \u00B7 \u0E04\u0E27\u0E32\u0E21\u0E2A\u0E38\u0E02\u0E08\u0E30\u0E04\u0E48\u0E2D\u0E22\u0E46 \u0E25\u0E14\u0E16\u0E49\u0E32\u0E44\u0E21\u0E48\u0E14\u0E39\u0E41\u0E25"))),
                 ui.ranchTab === "breed" && (React.createElement(React.Fragment, null,
                     React.createElement("div", { style: { paddingTop: 2 } },
-                        React.createElement("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#a06ac0", marginBottom: 2 } }, "\uD83E\uDD5A \u0E40\u0E1E\u0E32\u0E30\u0E1E\u0E31\u0E19\u0E18\u0E38\u0E4C (\u0E2A\u0E37\u0E1A\u0E17\u0E2D\u0E14 IV)"),
+                        React.createElement("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#d2b6e2", marginBottom: 2 } }, "\uD83E\uDD5A \u0E40\u0E1E\u0E32\u0E30\u0E1E\u0E31\u0E19\u0E18\u0E38\u0E4C (\u0E2A\u0E37\u0E1A\u0E17\u0E2D\u0E14 IV)"),
                         React.createElement("div", { style: { fontSize: 10, color: "#a99", marginBottom: 8 } }, "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E1E\u0E48\u0E2D\u0E41\u0E21\u0E48 \u2192 \u0E44\u0E14\u0E49\u0E44\u0E02\u0E48\u0E17\u0E35\u0E48\u0E2A\u0E37\u0E1A\u0E17\u0E2D\u0E14 IV \u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E02\u0E2D\u0E07\u0E17\u0E31\u0E49\u0E07\u0E04\u0E39\u0E48 (\u0E21\u0E31\u0E01\u0E14\u0E35\u0E02\u0E36\u0E49\u0E19\u0E17\u0E38\u0E01\u0E23\u0E38\u0E48\u0E19) \u0E41\u0E25\u0E49\u0E27\u0E1F\u0E31\u0E01\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32 (\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E01\u0E21)"),
-                        ui.ranch.lastBred && (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(90deg,#eafbe8,#dff5da)", border: "1px solid #bfe3b4", borderRadius: 12, padding: "9px 11px", marginBottom: 9 } },
+                        ui.ranch.lastBred && (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(90deg,rgba(91,232,74,0.13),rgba(112,217,89,0.13))", border: "1px solid rgba(126,204,102,0.40)", borderRadius: 12, padding: "9px 11px", marginBottom: 9 } },
                             React.createElement("div", { style: { fontSize: 30 } }, ui.ranch.lastBred.emoji),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                                 React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#5a9a4a" } }, "\uD83D\uDC23 \u0E40\u0E1E\u0E32\u0E30\u0E1E\u0E31\u0E19\u0E18\u0E38\u0E4C\u0E44\u0E14\u0E49\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14"),
-                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 900, color: "#3f7a34" } },
+                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 900, color: "#bde2b6" } },
                                     ui.ranch.lastBred.name,
                                     " ",
                                     React.createElement("span", { style: { fontSize: 10.5, fontWeight: 700, color: "#6a9a5a" } },
@@ -110077,27 +110055,27 @@ function CherryAdventure() {
                                         ui.ranch.lastBred.lv,
                                         " \u00B7 \u0E1E\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C ",
                                         ui.ranch.lastBred.total))),
-                            React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, color: "#5a9a4a", background: "#d2eecb", borderRadius: 8, padding: "3px 8px", textAlign: "center", lineHeight: 1.4 } },
+                            React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, color: "#5a9a4a", background: "rgba(119,210,96,0.20)", borderRadius: 8, padding: "3px 8px", textAlign: "center", lineHeight: 1.4 } },
                                 "\u0E40\u0E01\u0E47\u0E1A\u0E43\u0E19",
                                 React.createElement("br", null),
                                 "\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E41\u0E25\u0E49\u0E27"))),
-                        ui.ranch.egg ? (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(90deg,#f6ecfb,#efe0fa)", border: "1px solid #e3d0f2", borderRadius: 12, padding: "10px 12px" } },
+                        ui.ranch.egg ? (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: "linear-gradient(90deg,rgba(177,80,226,0.13),rgba(165,72,234,0.13))", border: "1px solid rgba(160,89,217,0.40)", borderRadius: 12, padding: "10px 12px" } },
                             React.createElement("div", { style: { fontSize: 30, animation: ui.ranch.egg.ready ? "pulse 0.7s ease-in-out infinite alternate" : "none" } }, ui.ranch.egg.ready ? "🥚" : "❓"),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#7a4a9a" } }, "\uD83E\uDD5A \u0E44\u0E02\u0E48\u0E1B\u0E23\u0E34\u0E28\u0E19\u0E32"),
+                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#d0b9df" } }, "\uD83E\uDD5A \u0E44\u0E02\u0E48\u0E1B\u0E23\u0E34\u0E28\u0E19\u0E32"),
                                 React.createElement("div", { style: { fontSize: 10, fontWeight: 700, color: "#a07ac0" } }, ui.ranch.egg.ready ? "🐣 พร้อมฟักแล้ว — กดฟักเพื่อลุ้นชนิด!" : `⏳ อีก ${ui.ranch.egg.remainMin} นาที · รอลุ้นตอนฟัก 🤫`)),
                             React.createElement("button", { onClick: () => G.claimEgg && G.claimEgg(), disabled: !ui.ranch.egg.ready, style: {
                                     padding: "9px 15px", borderRadius: 999, border: "none", cursor: ui.ranch.egg.ready ? "pointer" : "default", fontFamily: font,
-                                    fontSize: 12.5, fontWeight: 900, color: "#fff", background: ui.ranch.egg.ready ? "linear-gradient(90deg,#b06ad0,#8a4ac0)" : "#cdc3d3", boxShadow: ui.ranch.egg.ready ? "0 4px 12px rgba(138,74,192,0.45)" : "none",
+                                    fontSize: 12.5, fontWeight: 900, color: "#fff", background: ui.ranch.egg.ready ? "linear-gradient(90deg,#b06ad0,#8a4ac0)" : "rgba(255,255,255,0.11)", boxShadow: ui.ranch.egg.ready ? "0 4px 12px rgba(138,74,192,0.45)" : "none",
                                 } }, "\uD83D\uDC23 \u0E1F\u0E31\u0E01\u0E44\u0E02\u0E48"))) : (() => {
                             const pa = ui.breedA != null ? (ui.petBox || []).find((p) => p.i === ui.breedA) : null;
                             const pb = ui.breedB != null ? (ui.petBox || []).find((p) => p.i === ui.breedB) : null;
                             const cell = (p, which) => (React.createElement("button", { onClick: () => setUi((u) => ({ ...u, breedPick: which })), style: {
-                                    flex: 1, minHeight: 74, borderRadius: 11, border: "2px dashed " + (p ? "#d6c0ea" : "#e0d4c4"), cursor: "pointer", fontFamily: font,
-                                    background: p ? "#f6ecfb" : "#fcfaf3", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                                    flex: 1, minHeight: 74, borderRadius: 11, border: "2px dashed " + (p ? "rgba(156,97,209,0.40)" : "rgba(188,158,118,0.40)"), cursor: "pointer", fontFamily: font,
+                                    background: p ? "rgba(177,80,226,0.12)" : "rgba(220,190,86,0.12)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
                                 } }, p ? (React.createElement(React.Fragment, null,
                                 React.createElement("span", { style: { fontSize: 22 } }, (SPECIES[p.sp] || {}).emoji),
-                                React.createElement("span", { style: { fontSize: 10, fontWeight: 800, color: "#7a4a9a" } },
+                                React.createElement("span", { style: { fontSize: 10, fontWeight: 800, color: "#d0b9df" } },
                                     (SPECIES[p.sp] || {}).name,
                                     " Lv.",
                                     p.lv),
@@ -110116,7 +110094,7 @@ function CherryAdventure() {
                                     cell(pb, "b")),
                                 React.createElement("button", { onClick: () => canBreed && G.breedPets && G.breedPets(ui.breedA, ui.breedB), disabled: !canBreed, style: {
                                         width: "100%", padding: "9px 0", borderRadius: 999, border: "none", cursor: canBreed ? "pointer" : "default", fontFamily: font,
-                                        fontSize: 12.5, fontWeight: 900, color: "#fff", background: canBreed ? "linear-gradient(90deg,#b06ad0,#8a4ac0)" : "#cdc3d3", boxShadow: canBreed ? "0 4px 12px rgba(138,74,192,0.4)" : "none",
+                                        fontSize: 12.5, fontWeight: 900, color: "#fff", background: canBreed ? "linear-gradient(90deg,#b06ad0,#8a4ac0)" : "rgba(255,255,255,0.11)", boxShadow: canBreed ? "0 4px 12px rgba(138,74,192,0.4)" : "none",
                                     } },
                                     "\uD83E\uDD5A \u0E40\u0E1E\u0E32\u0E30\u0E1E\u0E31\u0E19\u0E18\u0E38\u0E4C (",
                                     ui.ranch.breedCost,
@@ -110127,26 +110105,26 @@ function CherryAdventure() {
                         React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 2 } },
                             React.createElement("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#5a9a4a" } }, "\uD83C\uDF3E \u0E2A\u0E27\u0E19\u0E1E\u0E37\u0E0A (\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E2A\u0E31\u0E15\u0E27\u0E4C)"),
                             React.createElement("div", { style: { flex: 1 } }),
-                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#5a9a4a", background: "#eef7e4", borderRadius: 999, padding: "3px 10px" } },
+                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#5a9a4a", background: "rgba(156,214,92,0.12)", borderRadius: 999, padding: "3px 10px" } },
                                 "\uD83C\uDF3E \u0E04\u0E25\u0E31\u0E07\u0E2D\u0E32\u0E2B\u0E32\u0E23 ",
                                 ui.ranch.food || 0)),
                         React.createElement("div", { style: { fontSize: 10, color: "#a99", marginBottom: 8 } }, "\u0E1B\u0E25\u0E39\u0E01\u0E1E\u0E37\u0E0A \u2192 \u0E42\u0E15\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32 (\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E01\u0E21) \u2192 \u0E40\u0E01\u0E47\u0E1A\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E40\u0E02\u0E49\u0E32\u0E04\u0E25\u0E31\u0E07 \uD83D\uDCE6 \u2192 \u0E19\u0E33\u0E44\u0E1B\u0E02\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E2D\u0E07 \u0E2B\u0E23\u0E37\u0E2D\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07\u0E40\u0E1E\u0E47\u0E15\u0E1F\u0E23\u0E35"),
-                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 7 } }, ui.ranch.garden.map((g, k) => g ? (React.createElement("div", { key: k, style: { background: g.ready ? "#eef7e4" : "#f6f9f0", border: "1px solid " + (g.ready ? "#bfe0a0" : "#e0ead0"), borderRadius: 11, padding: "8px 4px", textAlign: "center" } },
+                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 7 } }, ui.ranch.garden.map((g, k) => g ? (React.createElement("div", { key: k, style: { background: g.ready ? "rgba(156,214,92,0.12)" : "rgba(169,201,105,0.12)", border: "1px solid " + (g.ready ? "rgba(151,210,96,0.40)" : "rgba(163,196,110,0.40)"), borderRadius: 11, padding: "8px 4px", textAlign: "center" } },
                             React.createElement("div", { style: { fontSize: 26, animation: g.ready ? "pulse 0.7s ease-in-out infinite alternate" : "none" } }, g.ready ? g.emoji : "🌱"),
                             g.ready ? (React.createElement("button", { onClick: () => G.harvestPlot && G.harvestPlot(k), style: { marginTop: 4, width: "100%", padding: "5px 0", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: font, fontSize: 9.5, fontWeight: 800, color: "#fff", background: "#5aa06a" } }, "\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27")) : (React.createElement("div", { style: { marginTop: 4, fontSize: 9, fontWeight: 700, color: "#9ab080" } },
                                 "\u23F3 ",
                                 g.remainMin,
-                                " \u0E19\u0E32\u0E17\u0E35")))) : (React.createElement("button", { key: k, onClick: () => setUi((u) => ({ ...u, plotPick: k })), style: { minHeight: 74, borderRadius: 11, border: "2px dashed #d4e0bc", cursor: "pointer", fontFamily: font, background: "#fbfcf5", color: "#a8b890", fontSize: 10, fontWeight: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 } },
+                                " \u0E19\u0E32\u0E17\u0E35")))) : (React.createElement("button", { key: k, onClick: () => setUi((u) => ({ ...u, plotPick: k })), style: { minHeight: 74, borderRadius: 11, border: "2px dashed rgba(167,194,112,0.40)", cursor: "pointer", fontFamily: font, background: "rgba(196,213,93,0.12)", color: "#a8b890", fontSize: 10, fontWeight: 800, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 } },
                             React.createElement("span", { style: { fontSize: 20 } }, "\uFF0B"),
                             "\u0E1B\u0E25\u0E39\u0E01")))),
-                        (React.createElement("div", { style: { marginTop: 8, background: "#f8fbf2", border: "1px solid #e4ecd6", borderRadius: 11, padding: "8px 9px" } },
+                        (React.createElement("div", { style: { marginTop: 8, background: "rgba(173,212,94,0.12)", border: "1px solid rgba(164,194,112,0.40)", borderRadius: 11, padding: "8px 9px" } },
                             React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 6 } },
-                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#5a7a3a" } }, ui.plotPick != null ? `เลือกเมล็ดปลูกในแปลง ${ui.plotPick + 1}` : "🌱 แตะผักที่ต้องการ → ลงแปลงว่างอัตโนมัติ"),
+                                React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ccdfb9" } }, ui.plotPick != null ? `เลือกเมล็ดปลูกในแปลง ${ui.plotPick + 1}` : "🌱 แตะผักที่ต้องการ → ลงแปลงว่างอัตโนมัติ"),
                                 React.createElement("div", { style: { flex: 1 } }),
-                                ui.plotPick != null && React.createElement("button", { onClick: () => setUi((u) => ({ ...u, plotPick: null })), style: { padding: "3px 9px", borderRadius: 7, border: "none", cursor: "pointer", fontFamily: font, fontSize: 10.5, fontWeight: 800, color: "#a06a6a", background: "#f0e6e0" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E41\u0E1B\u0E25\u0E07")),
-                            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 } }, ui.ranch.crops.map((c) => (React.createElement("button", { key: c.id, onClick: () => G.plantCrop && G.plantCrop(ui.plotPick, c.id), disabled: (ui.gold || 0) < c.seed, style: { padding: "7px 3px", borderRadius: 9, border: "1px solid #dce6c8", cursor: (ui.gold || 0) < c.seed ? "default" : "pointer", fontFamily: font, background: (ui.gold || 0) < c.seed ? "#f0f0e8" : "#fff", opacity: (ui.gold || 0) < c.seed ? 0.55 : 1, textAlign: "center" } },
+                                ui.plotPick != null && React.createElement("button", { onClick: () => setUi((u) => ({ ...u, plotPick: null })), style: { padding: "3px 9px", borderRadius: 7, border: "none", cursor: "pointer", fontFamily: font, fontSize: 10.5, fontWeight: 800, color: "#d8c0c0", background: "rgba(192,143,114,0.12)" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E41\u0E1B\u0E25\u0E07")),
+                            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 } }, ui.ranch.crops.map((c) => (React.createElement("button", { key: c.id, onClick: () => G.plantCrop && G.plantCrop(ui.plotPick, c.id), disabled: (ui.gold || 0) < c.seed, style: { padding: "7px 3px", borderRadius: 9, border: "1px solid rgba(167,195,111,0.40)", cursor: (ui.gold || 0) < c.seed ? "default" : "pointer", fontFamily: font, background: (ui.gold || 0) < c.seed ? "rgba(177,177,129,0.12)" : "rgba(255,255,255,0.11)", opacity: (ui.gold || 0) < c.seed ? 0.55 : 1, textAlign: "center" } },
                                 React.createElement("div", { style: { fontSize: 20 } }, c.emoji),
-                                React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, color: "#5a7a3a" } }, c.name),
+                                React.createElement("div", { style: { fontSize: 9.5, fontWeight: 800, color: "#ccdfb9" } }, c.name),
                                 React.createElement("div", { style: { fontSize: 8.5, color: "#8a9a6a" } },
                                     "\uD83D\uDCB0",
                                     c.seed,
@@ -110164,10 +110142,10 @@ function CherryAdventure() {
                                 ui.ranch.treesMax || 6,
                                 " \u0E15\u0E49\u0E19)")),
                         React.createElement("div", { style: { fontSize: 9.5, color: "#a99", marginBottom: 6 } }, "\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E08\u0E30\u0E40\u0E02\u0E49\u0E32\u0E04\u0E25\u0E31\u0E07\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E40\u0E2D\u0E07 (\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E1B\u0E34\u0E14\u0E40\u0E01\u0E21 \u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14 8 \u0E1C\u0E25/\u0E15\u0E49\u0E19) \u2192 \u0E02\u0E32\u0E22\u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A \uD83D\uDCE6 \u0E04\u0E25\u0E31\u0E07"),
-                        (ui.ranch.treeOpts || []).map((t) => (React.createElement("div", { key: t.id, style: { display: "flex", alignItems: "center", gap: 9, background: "#f2f8ec", border: "1px solid #d8ecc4", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
+                        (ui.ranch.treeOpts || []).map((t) => (React.createElement("div", { key: t.id, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(153,205,101,0.12)", border: "1px solid rgba(153,211,95,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
                             React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, t.emoji),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#4f7a3a" } },
+                                React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#c5dfb9" } },
                                     t.name,
                                     " ",
                                     t.owned > 0 && React.createElement("span", { style: { color: "#8aa070" } },
@@ -110179,7 +110157,7 @@ function CherryAdventure() {
                                     " \u0E19\u0E32\u0E17\u0E35 \u00B7 \u0E1C\u0E25\u0E02\u0E32\u0E22\u0E44\u0E14\u0E49 ",
                                     t.sell,
                                     "\uD83D\uDCB0")),
-                            React.createElement("button", { onClick: () => G.buyTree && G.buyTree(t.id), disabled: (ui.gold || 0) < t.cost || (ui.ranch.treeCount || 0) >= (ui.ranch.treesMax || 6), style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: ((ui.gold || 0) >= t.cost && (ui.ranch.treeCount || 0) < (ui.ranch.treesMax || 6)) ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: ((ui.gold || 0) >= t.cost && (ui.ranch.treeCount || 0) < (ui.ranch.treesMax || 6)) ? "linear-gradient(90deg,#7ac06a,#4f9a3f)" : "#cdd3c8" } },
+                            React.createElement("button", { onClick: () => G.buyTree && G.buyTree(t.id), disabled: (ui.gold || 0) < t.cost || (ui.ranch.treeCount || 0) >= (ui.ranch.treesMax || 6), style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: ((ui.gold || 0) >= t.cost && (ui.ranch.treeCount || 0) < (ui.ranch.treesMax || 6)) ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: ((ui.gold || 0) >= t.cost && (ui.ranch.treeCount || 0) < (ui.ranch.treesMax || 6)) ? "linear-gradient(90deg,#7ac06a,#4f9a3f)" : "rgba(255,255,255,0.11)" } },
                                 "\uD83C\uDF33 ",
                                 t.cost.toLocaleString()))))))),
                 ui.ranchTab === "market" && (React.createElement("div", { style: { paddingTop: 2 } },
@@ -110204,21 +110182,21 @@ function CherryAdventure() {
                     ].map((it) => {
                         const poor = !it.max && (ui.gold || 0) < it.cost;
                         const dis = it.max || poor;
-                        return (React.createElement("div", { key: it.id, style: { display: "flex", alignItems: "center", gap: 9, background: "#fdf7ee", border: "1px solid #f0e0c8", borderRadius: 11, padding: "8px 10px", marginBottom: 7 } },
+                        return (React.createElement("div", { key: it.id, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(242,171,64,0.12)", border: "1px solid rgba(217,166,89,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 7 } },
                             React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, it.emoji),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#8a5a2a" } }, it.name),
+                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#e9ccaf" } }, it.name),
                                 React.createElement("div", { style: { fontSize: 9.5, color: "#b09a80", fontWeight: 600, lineHeight: 1.4 } }, it.desc)),
-                            React.createElement("button", { onClick: () => G.buyMarket && G.buyMarket(it.id), disabled: dis, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: dis ? "default" : "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: "#fff", background: dis ? "#cdd3c8" : "linear-gradient(90deg,#e0a86a,#c9843e)" } }, it.max ? "เต็ม" : "💰 " + it.cost)));
+                            React.createElement("button", { onClick: () => G.buyMarket && G.buyMarket(it.id), disabled: dis, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: dis ? "default" : "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: "#fff", background: dis ? "rgba(255,255,255,0.11)" : "linear-gradient(90deg,#e0a86a,#c9843e)" } }, it.max ? "เต็ม" : "💰 " + it.cost)));
                     }))),
                 ui.ranchTab === "storage" && (React.createElement("div", { style: { paddingTop: 2 } },
-                    React.createElement("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#5f7088", marginBottom: 2 } }, "\uD83D\uDCE6 \u0E04\u0E25\u0E31\u0E07\u0E02\u0E2D\u0E07\u0E1F\u0E32\u0E23\u0E4C\u0E21"),
+                    React.createElement("div", { style: { fontSize: 13.5, fontWeight: 900, color: "#c2cad6", marginBottom: 2 } }, "\uD83D\uDCE6 \u0E04\u0E25\u0E31\u0E07\u0E02\u0E2D\u0E07\u0E1F\u0E32\u0E23\u0E4C\u0E21"),
                     React.createElement("div", { style: { fontSize: 10, color: "#a99", marginBottom: 9 } }, "\u0E40\u0E01\u0E47\u0E1A\u0E1E\u0E37\u0E0A\u0E1C\u0E25\u0E17\u0E35\u0E48\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27 + \u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E0B\u0E37\u0E49\u0E2D\u0E08\u0E32\u0E01\u0E15\u0E25\u0E32\u0E14 \u00B7 \u0E19\u0E33\u0E44\u0E1B\u0E02\u0E32\u0E22\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E2D\u0E07 \u0E2B\u0E23\u0E37\u0E2D\u0E41\u0E1B\u0E25\u0E07\u0E1E\u0E37\u0E0A\u0E1C\u0E25\u0E40\u0E1B\u0E47\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E44\u0E14\u0E49"),
                     React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#5a9a4a", marginBottom: 6 } }, "\uD83E\uDD55 \u0E1E\u0E37\u0E0A\u0E1C\u0E25\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07"),
-                    (ui.ranch.produce || []).some((p) => p.n > 0) ? ((ui.ranch.produce || []).filter((p) => p.n > 0).map((p) => (React.createElement("div", { key: p.id, style: { display: "flex", alignItems: "center", gap: 9, background: "#f4f9ee", border: "1px solid #dcecc8", borderRadius: 11, padding: "8px 10px", marginBottom: 7 } },
+                    (ui.ranch.produce || []).some((p) => p.n > 0) ? ((ui.ranch.produce || []).filter((p) => p.n > 0).map((p) => (React.createElement("div", { key: p.id, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(158,207,99,0.12)", border: "1px solid rgba(159,208,98,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 7 } },
                         React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, p.emoji),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#4f7a3a" } },
+                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#c5dfb9" } },
                                 p.name,
                                 " ",
                                 React.createElement("span", { style: { color: "#8aa070" } },
@@ -110231,16 +110209,16 @@ function CherryAdventure() {
                                 (p.n * p.sell).toLocaleString(),
                                 "\uD83D\uDCB0")),
                         React.createElement("button", { onClick: () => G.produceToFood && G.produceToFood(p.id), style: { flexShrink: 0, padding: "7px 9px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: font, fontSize: 10.5, fontWeight: 800, color: "#fff", background: "#5aa06a" } }, "\uD83D\uDC3E \u0E43\u0E2B\u0E49\u0E2A\u0E31\u0E15\u0E27\u0E4C"),
-                        React.createElement("button", { onClick: () => G.sellProduce && G.sellProduce(p.id), style: { flexShrink: 0, padding: "7px 11px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: "linear-gradient(90deg,#e0a86a,#c9843e)" } }, "\uD83D\uDCB0 \u0E02\u0E32\u0E22"))))) : (React.createElement("div", { style: { fontSize: 10.5, color: "#a99", textAlign: "center", padding: "10px 0", background: "#f6f8f2", borderRadius: 10, marginBottom: 8 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1E\u0E37\u0E0A\u0E1C\u0E25 \u2014 \u0E44\u0E1B\u0E1B\u0E25\u0E39\u0E01\u0E41\u0E25\u0E49\u0E27\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E43\u0E19\u0E2A\u0E27\u0E19 \uD83C\uDF3E")),
+                        React.createElement("button", { onClick: () => G.sellProduce && G.sellProduce(p.id), style: { flexShrink: 0, padding: "7px 11px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: "linear-gradient(90deg,#e0a86a,#c9843e)" } }, "\uD83D\uDCB0 \u0E02\u0E32\u0E22"))))) : (React.createElement("div", { style: { fontSize: 10.5, color: "#a99", textAlign: "center", padding: "10px 0", background: "rgba(164,187,119,0.12)", borderRadius: 10, marginBottom: 8 } }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1E\u0E37\u0E0A\u0E1C\u0E25 \u2014 \u0E44\u0E1B\u0E1B\u0E25\u0E39\u0E01\u0E41\u0E25\u0E49\u0E27\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E43\u0E19\u0E2A\u0E27\u0E19 \uD83C\uDF3E")),
                     React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#a08040", margin: "10px 0 6px" } }, "\uD83D\uDED2 \u0E02\u0E2D\u0E07\u0E08\u0E32\u0E01\u0E15\u0E25\u0E32\u0E14"),
                     [
                         { kind: "seeds", emoji: "🌱", name: "เมล็ดพืชผัก", n: ui.ranch.seeds || 0, sell: (ui.ranch.stockSell || {}).seeds || 0 },
                         { kind: "food", emoji: "🌾", name: "อาหารสัตว์", n: ui.ranch.food || 0, sell: (ui.ranch.stockSell || {}).food || 0 },
                         { kind: "decorCount", emoji: "🌻", name: "ของตกแต่งสวน", n: ui.ranch.decorCount || 0, sell: (ui.ranch.stockSell || {}).decorCount || 0 },
-                    ].map((it) => (React.createElement("div", { key: it.kind, style: { display: "flex", alignItems: "center", gap: 9, background: "#f6f4ef", border: "1px solid #e6e0d4", borderRadius: 11, padding: "8px 10px", marginBottom: 7, opacity: it.n > 0 ? 1 : 0.55 } },
+                    ].map((it) => (React.createElement("div", { key: it.kind, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(184,166,122,0.12)", border: "1px solid rgba(183,163,123,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 7, opacity: it.n > 0 ? 1 : 0.55 } },
                         React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, it.emoji),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#7a6a4a" } },
+                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#d9d0bf" } },
                                 it.name,
                                 " ",
                                 React.createElement("span", { style: { color: "#a89a80" } },
@@ -110250,34 +110228,34 @@ function CherryAdventure() {
                                 "\u0E02\u0E32\u0E22\u0E04\u0E37\u0E19\u0E0A\u0E34\u0E49\u0E19\u0E25\u0E30 ",
                                 it.sell,
                                 "\uD83D\uDCB0")),
-                        React.createElement("button", { onClick: () => G.sellStock && G.sellStock(it.kind), disabled: it.n <= 0, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: it.n > 0 ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: it.n > 0 ? "linear-gradient(90deg,#e0a86a,#c9843e)" : "#cdd3c8" } }, "\uD83D\uDCB0 \u0E02\u0E32\u0E22 1")))),
-                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#6a7688", margin: "10px 0 6px" } }, "\uD83E\uDDF0 \u0E44\u0E2D\u0E40\u0E17\u0E21\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19"),
+                        React.createElement("button", { onClick: () => G.sellStock && G.sellStock(it.kind), disabled: it.n <= 0, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: it.n > 0 ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: it.n > 0 ? "linear-gradient(90deg,#e0a86a,#c9843e)" : "rgba(255,255,255,0.11)" } }, "\uD83D\uDCB0 \u0E02\u0E32\u0E22 1")))),
+                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#c5cbd3", margin: "10px 0 6px" } }, "\uD83E\uDDF0 \u0E44\u0E2D\u0E40\u0E17\u0E21\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19"),
                     [
                         { kind: "fert", emoji: "💩", name: "ปุ๋ย", n: ui.ranch.fert || 0, desc: "พืชที่กำลังโตพร้อมเก็บทันที" },
                         { kind: "eggb", emoji: "⚡", name: "ตัวเร่งฟักไข่", n: ui.ranch.eggb || 0, desc: "ไข่ที่กำลังฟัก → พร้อมฟักทันที" },
                         { kind: "lvlf", emoji: "⭐", name: "อาหารเร่งเลเวล", n: ui.ranch.lvlf || 0, desc: "เพ็ตในคอกทุกตัว +60 EXP" },
-                    ].map((it) => (React.createElement("div", { key: it.kind, style: { display: "flex", alignItems: "center", gap: 9, background: "#f2f4f7", border: "1px solid #dde2e8", borderRadius: 11, padding: "8px 10px", marginBottom: 7, opacity: it.n > 0 ? 1 : 0.55 } },
+                    ].map((it) => (React.createElement("div", { key: it.kind, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(126,148,180,0.12)", border: "1px solid rgba(131,151,175,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 7, opacity: it.n > 0 ? 1 : 0.55 } },
                         React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, it.emoji),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#5a6678" } },
+                            React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#c4cad4" } },
                                 it.name,
                                 " ",
                                 React.createElement("span", { style: { color: "#95a0b0" } },
                                     "\u00D7",
                                     it.n)),
                             React.createElement("div", { style: { fontSize: 9.5, color: "#a0aab8", fontWeight: 600, lineHeight: 1.4 } }, it.desc)),
-                        React.createElement("button", { onClick: () => G.useRanchItem && G.useRanchItem(it.kind), disabled: it.n <= 0, style: { flexShrink: 0, padding: "8px 14px", borderRadius: 999, border: "none", cursor: it.n > 0 ? "pointer" : "default", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: "#fff", background: it.n > 0 ? "linear-gradient(90deg,#5ab0a0,#2f8f9a)" : "#cdd3d0" } }, "\u0E43\u0E0A\u0E49")))),
-                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#a06a4a", margin: "10px 0 5px" } }, "\uD83C\uDFED \u0E42\u0E23\u0E07\u0E07\u0E32\u0E19\u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B"),
+                        React.createElement("button", { onClick: () => G.useRanchItem && G.useRanchItem(it.kind), disabled: it.n <= 0, style: { flexShrink: 0, padding: "8px 14px", borderRadius: 999, border: "none", cursor: it.n > 0 ? "pointer" : "default", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: "#fff", background: it.n > 0 ? "linear-gradient(90deg,#5ab0a0,#2f8f9a)" : "rgba(255,255,255,0.11)" } }, "\u0E43\u0E0A\u0E49")))),
+                    React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#e0c7b8", margin: "10px 0 5px" } }, "\uD83C\uDFED \u0E42\u0E23\u0E07\u0E07\u0E32\u0E19\u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B"),
                     React.createElement("div", { style: { fontSize: 9, color: "#a99", marginBottom: 6 } },
                         "\u0E43\u0E0A\u0E49\u0E1E\u0E37\u0E0A\u0E1C\u0E25\u0E43\u0E19\u0E04\u0E25\u0E31\u0E07 \u2192 \u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B\u0E40\u0E1B\u0E47\u0E19\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E23\u0E32\u0E04\u0E32\u0E2A\u0E39\u0E07\u0E01\u0E27\u0E48\u0E32 (\u0E21\u0E35 ",
                         (ui.ranch.craft || []).filter(Boolean).length,
                         "/3 \u0E0A\u0E48\u0E2D\u0E07\u0E01\u0E33\u0E25\u0E31\u0E07\u0E1C\u0E25\u0E34\u0E15 \u00B7 \u0E40\u0E01\u0E47\u0E1A\u0E40\u0E02\u0E49\u0E32\u0E04\u0E25\u0E31\u0E07\u0E40\u0E2D\u0E07\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E2A\u0E23\u0E47\u0E08)"),
                     (ui.ranch.processOpts || []).map((p) => {
                         const slotFree = (ui.ranch.craft || []).filter(Boolean).length < 3;
-                        return (React.createElement("div", { key: p.id, style: { display: "flex", alignItems: "center", gap: 9, background: "#fbf3ee", border: "1px solid #ecd9c8", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
+                        return (React.createElement("div", { key: p.id, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(222,137,84,0.12)", border: "1px solid rgba(208,150,98,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
                             React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, p.emoji),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#8a5a3a" } }, p.name),
+                                React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#e2c8b6" } }, p.name),
                                 React.createElement("div", { style: { fontSize: 9, color: "#b09a80", fontWeight: 600 } },
                                     "\u0E43\u0E0A\u0E49 ",
                                     p.fromEmoji,
@@ -110292,17 +110270,17 @@ function CherryAdventure() {
                                     " \u0E19\u0E32\u0E17\u0E35 \u00B7 \u0E02\u0E32\u0E22 ",
                                     p.sell,
                                     "\uD83D\uDCB0")),
-                            React.createElement("button", { onClick: () => G.startProcess && G.startProcess(p.id), disabled: p.have < p.need || !slotFree, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: (p.have >= p.need && slotFree) ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: (p.have >= p.need && slotFree) ? "linear-gradient(90deg,#e0a86a,#c9843e)" : "#cdd3c8" } }, "\u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B")));
+                            React.createElement("button", { onClick: () => G.startProcess && G.startProcess(p.id), disabled: p.have < p.need || !slotFree, style: { flexShrink: 0, padding: "8px 12px", borderRadius: 999, border: "none", cursor: (p.have >= p.need && slotFree) ? "pointer" : "default", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: (p.have >= p.need && slotFree) ? "linear-gradient(90deg,#e0a86a,#c9843e)" : "rgba(255,255,255,0.11)" } }, "\u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B")));
                     }),
-                    (ui.ranch.craft || []).some((c) => c) && (React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 2, marginBottom: 4 } }, (ui.ranch.craft || []).map((c, i) => (React.createElement("div", { key: i, style: { flex: 1, textAlign: "center", background: c ? (c.ready ? "#eef7e4" : "#fbf3ee") : "#f4f2ee", border: "1px dashed #e0d0bc", borderRadius: 9, padding: "5px 2px" } },
+                    (ui.ranch.craft || []).some((c) => c) && (React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 2, marginBottom: 4 } }, (ui.ranch.craft || []).map((c, i) => (React.createElement("div", { key: i, style: { flex: 1, textAlign: "center", background: c ? (c.ready ? "rgba(156,214,92,0.12)" : "rgba(222,137,84,0.12)") : "rgba(177,161,129,0.12)", border: "1px dashed rgba(194,158,112,0.40)", borderRadius: 9, padding: "5px 2px" } },
                         React.createElement("div", { style: { fontSize: 18 } }, c ? c.emoji : "·"),
                         React.createElement("div", { style: { fontSize: 8, fontWeight: 700, color: c ? (c.ready ? "#5aa06a" : "#b09a80") : "#c0b8a8" } }, c ? (c.ready ? "เสร็จ!" : c.remainMin + " น.") : "ว่าง")))))),
                     (ui.ranch.goods || []).length > 0 && (React.createElement(React.Fragment, null,
                         React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#c9843e", margin: "10px 0 5px" } }, "\uD83C\uDFED \u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E41\u0E1B\u0E23\u0E23\u0E39\u0E1B / \u0E1C\u0E25\u0E44\u0E21\u0E49"),
-                        (ui.ranch.goods || []).map((g) => (React.createElement("div", { key: g.id, style: { display: "flex", alignItems: "center", gap: 9, background: "#fff6ea", border: "1px solid #f0dcc0", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
+                        (ui.ranch.goods || []).map((g) => (React.createElement("div", { key: g.id, style: { display: "flex", alignItems: "center", gap: 9, background: "rgba(255,168,51,0.12)", border: "1px solid rgba(222,165,84,0.40)", borderRadius: 11, padding: "8px 10px", marginBottom: 6 } },
                             React.createElement("div", { style: { fontSize: 24, flexShrink: 0 } }, g.emoji),
                             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#a06a2a" } },
+                                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#ebcfad" } },
                                     g.name,
                                     " ",
                                     React.createElement("span", { style: { color: "#c0a880" } },
@@ -110318,18 +110296,18 @@ function CherryAdventure() {
                 ui.ranchTab === "breed" && ui.breedPick != null && (() => {
                     const other = ui.breedPick === "a" ? ui.breedB : ui.breedA;
                     const avail = (ui.petBox || []).filter((p) => p.i !== other && !(G.petInUse && G.petInUse(p.i)));
-                    return (React.createElement("div", { style: { marginTop: 10, borderTop: "1px solid #eee", paddingTop: 10 } },
+                    return (React.createElement("div", { style: { marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.22)", paddingTop: 10 } },
                         React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 6 } },
-                            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#7a4a9a" } },
+                            React.createElement("div", { style: { fontSize: 12, fontWeight: 800, color: "#d0b9df" } },
                                 "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E1E\u0E48\u0E2D\u0E41\u0E21\u0E48 ",
                                 ui.breedPick === "a" ? "①" : "②"),
                             React.createElement("div", { style: { flex: 1 } }),
-                            React.createElement("button", { onClick: () => setUi((u) => ({ ...u, breedPick: null })), style: { padding: "4px 10px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#a06a6a", background: "#f0e6e0" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01")),
+                            React.createElement("button", { onClick: () => setUi((u) => ({ ...u, breedPick: null })), style: { padding: "4px 10px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#d8c0c0", background: "rgba(192,143,114,0.12)" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01")),
                         avail.length ? (React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, maxHeight: "calc(34vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto" } }, avail.map((p) => {
                             const sp = SPECIES[p.sp] || {};
-                            return (React.createElement("button", { key: p.i, onClick: () => setUi((u) => ({ ...u, [u.breedPick === "a" ? "breedA" : "breedB"]: p.i, breedPick: null })), style: { padding: "7px 4px", borderRadius: 10, border: "1px solid #e3d0f2", cursor: "pointer", fontFamily: font, background: "#f8f2fb", textAlign: "center" } },
+                            return (React.createElement("button", { key: p.i, onClick: () => setUi((u) => ({ ...u, [u.breedPick === "a" ? "breedA" : "breedB"]: p.i, breedPick: null })), style: { padding: "7px 4px", borderRadius: 10, border: "1px solid rgba(160,89,217,0.40)", cursor: "pointer", fontFamily: font, background: "rgba(173,94,212,0.12)", textAlign: "center" } },
                                 React.createElement("div", { style: { fontSize: 22 } }, sp.emoji),
-                                React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#7a4a9a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, sp.name),
+                                React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#d0b9df", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } }, sp.name),
                                 React.createElement("div", { style: { fontSize: 9, fontWeight: 700, color: "#a07ac0" } },
                                     "Lv.",
                                     p.lv,
@@ -110375,7 +110353,7 @@ function CherryAdventure() {
                             return (React.createElement("button", { key: p.i, onClick: () => setUi((u) => { const cur = u.ranchSel || []; return { ...u, ranchSel: cur.indexOf(p.i) >= 0 ? cur.filter((x) => x !== p.i) : cur.concat([p.i]) }; }), style: { position: "relative", padding: "8px 4px", borderRadius: 11, border: ((ui.ranchSel || []).indexOf(p.i) >= 0 ? "3px solid #4a8a3a" : "2px solid " + rc), cursor: "pointer", fontFamily: font, background: ((ui.ranchSel || []).indexOf(p.i) >= 0 ? "#e6f6dc" : "#fbfdf6"), textAlign: "center" } },
                                 (ui.ranchSel || []).indexOf(p.i) >= 0 && React.createElement("span", { style: { position: "absolute", top: 3, right: 4, fontSize: 12, fontWeight: 900, color: "#3a7a2a" } }, "\u2713"),
                                 React.createElement("div", { style: { fontSize: 24 } }, sp.emoji),
-                                React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#5a7a4a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, sp.name),
+                                React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#5a7a4a", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } }, sp.name),
                                 React.createElement("div", { style: { fontSize: 8.5, fontWeight: 900, color: rc } }, RARN[t] || ""),
                                 React.createElement("div", { style: { fontSize: 9, fontWeight: 700, color: "#8aa070" } },
                                     "Lv.",
@@ -110401,7 +110379,7 @@ function CherryAdventure() {
                                 const sp = SPECIES[p.sp] || {};
                                 return (React.createElement("div", { key: p.i, style: { padding: "8px 4px", borderRadius: 11, border: "2px dashed #ddd2c4", background: "#f7f4ee", textAlign: "center", opacity: 0.85 } },
                                     React.createElement("div", { style: { fontSize: 24, filter: "grayscale(0.7)" } }, sp.emoji),
-                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#a09080", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, sp.name),
+                                    React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#a09080", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } }, sp.name),
                                     React.createElement("div", { style: { fontSize: 9, fontWeight: 900, color: "#c08a5a" } },
                                         why.emoji,
                                         " ",
@@ -110767,23 +110745,21 @@ function CherryAdventure() {
             ui.panelOpen && (React.createElement("div", { style: {
                     position: "absolute", ...MODAL_POS, zIndex: 50, width: "96%", maxWidth: 460,
                     maxHeight: "calc(84vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", display: "flex", flexDirection: "column",
-                    borderRadius: 18, padding: 12, fontFamily: font,
-                    background: "radial-gradient(120% 45% at 50% 0%, #2f7a5a 0%, #184a38 48%, #0c241c 100%)",
-                    border: "2px solid #123a2c", boxShadow: "0 0 0 2px #f5c542, 0 10px 28px rgba(0,0,0,0.5)",
+                    fontFamily: font, ...G9("frame", "20px"), padding: "0 7px 8px", boxSizing: "border-box", overflowX: "hidden", overscrollBehavior: "contain", animation: UI_POP, boxShadow: MODAL_SHADOW,
                 } },
-                closeBtn("panelOpen"),
-                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexShrink: 0 } },
-                    React.createElement("span", { style: { width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#e8fff0,#4ac08a 72%)", boxShadow: "0 0 14px #5ae0a0", border: "2px solid rgba(255,255,255,0.85)" } }, "\uD83D\uDC3E"),
+                closeBtn("panelOpen", true),
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "4px 0 6px", marginBottom: 8, flexShrink: 0, borderBottom: "1px solid rgba(245,197,66,0.28)" } },
+                    React.createElement(GIco, { n: "m_pet", size: 46, style: { margin: "-4px 0" } }),
                     React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                        React.createElement("div", { style: { fontSize: 16, fontWeight: 900, color: "#eafff2", textShadow: "0 0 10px rgba(120,240,170,0.6), 0 2px 0 rgba(0,0,0,0.4)" } }, "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07"),
-                        React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#a8dcc0" } },
+                        React.createElement("div", { style: { fontSize: 16, fontWeight: 900, ...GTXT } }, "\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07"),
+                        React.createElement("div", { style: { fontSize: 10, fontWeight: 800, color: "#e0c890" } },
                             "\u26A1 \u0E41\u0E15\u0E49\u0E21\u0E2A\u0E01\u0E34\u0E25\u0E40\u0E1E\u0E47\u0E15 ",
                             ui.petSp || 0,
                             " \u00B7 \uD83D\uDC65 \u0E17\u0E35\u0E21 ",
                             (ui.team || []).length,
                             "/3")),
-                    React.createElement("div", { style: { textAlign: "center", padding: "4px 11px", borderRadius: 12, background: "rgba(0,0,0,0.35)", marginRight: 30 } },
-                        React.createElement("div", { style: { fontSize: 8.5, fontWeight: 900, color: "#a8dcc0" } }, "\u0E01\u0E25\u0E48\u0E2D\u0E07"),
+                    React.createElement("div", { style: { flexShrink: 0, textAlign: "center", padding: "4px 9px", borderRadius: 12, background: "rgba(0,0,0,0.4)", border: "1px solid rgba(245,197,66,0.45)", marginRight: 44 } },
+                        React.createElement("div", { style: { fontSize: 8.5, fontWeight: 900, color: "#e0c890" } }, "\u0E01\u0E25\u0E48\u0E2D\u0E07"),
                         React.createElement("div", { style: { fontSize: 16, fontWeight: 900, color: "#fff", lineHeight: 1.05 } },
                             G.petBagUsed(),
                             "/",
@@ -110791,22 +110767,17 @@ function CherryAdventure() {
                 React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 8, flexShrink: 0 } }, [[false, "📦", "กล่องสัตว์"], [true, "📖", "สมุดภาพ"]].map(([k, ic, nm]) => {
                     const on = !!ui.dexTab === k;
                     return (React.createElement("button", { key: nm, onClick: () => setUi((u) => ({ ...u, dexTab: k })), style: {
-                            flex: 1, padding: "8px 0", borderRadius: 12, cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 900,
-                            border: on ? "2px solid #fff4c0" : "2px solid rgba(255,255,255,0.12)",
-                            color: on ? "#3a2408" : "#cfe8da",
-                            background: on ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(0,0,0,0.3)",
-                            boxShadow: on ? "0 3px 0 #9a6a10" : "none",
+                            flex: 1, minHeight: 40, padding: 0, fontSize: 12.5, ...GTAB(on, "7px 8px"),
                         } },
                         ic,
                         " ",
                         nm));
                 })),
                 React.createElement("button", { onClick: () => G.openRanch && G.openRanch(), style: {
-                        position: "relative", flexShrink: 0, width: "100%", padding: "9px 12px", marginBottom: 8, borderRadius: 12, cursor: "pointer", fontFamily: font,
-                        display: "flex", alignItems: "center", gap: 9, textAlign: "left",
-                        border: "2px solid #ffd79a", color: "#fff", background: "linear-gradient(180deg,#d8a060,#a8682c)", boxShadow: "0 3px 0 #6a3e14",
+                        position: "relative", flexShrink: 0, width: "100%", minHeight: 54, padding: "0 2px", marginBottom: 8, cursor: "pointer", fontFamily: font,
+                        display: "flex", alignItems: "center", gap: 8, textAlign: "left", ...GBTN("btn_gold", true, "10px 12px"),
                     } },
-                    React.createElement("span", { style: { fontSize: 24 } }, "\uD83D\uDC04"),
+                    React.createElement(GIco, { n: "h_ranch", size: 36, style: { margin: "-6px 0" } }),
                     React.createElement("span", { style: { flex: 1 } },
                         React.createElement("b", { style: { fontSize: 12.5, display: "block" } }, "\u0E1F\u0E32\u0E23\u0E4C\u0E21\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E40\u0E25\u0E35\u0E49\u0E22\u0E07"),
                         React.createElement("span", { style: { fontSize: 9.5, fontWeight: 700, opacity: 0.92 } }, "\u0E1B\u0E25\u0E48\u0E2D\u0E22\u0E40\u0E1E\u0E47\u0E15\u0E2B\u0E32\u0E17\u0E2D\u0E07/EXP \u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34")),
@@ -110816,7 +110787,7 @@ function CherryAdventure() {
                     const allIds = Object.keys(SPECIES);
                     const caughtCount = allIds.filter((id) => ui.col[id] || (ui.dexSeen && ui.dexSeen[id])).length;
                     return (React.createElement(React.Fragment, null,
-                        React.createElement("div", { style: { padding: "7px 10px", borderRadius: 12, background: "rgba(0,0,0,0.3)", marginBottom: 8 } },
+                        React.createElement("div", { style: GPAN("9px", { padding: "0 2px", marginBottom: 8 }) },
                             React.createElement("div", { style: { display: "flex", fontSize: 11, fontWeight: 900, color: "#ffe98a", marginBottom: 4 } },
                                 React.createElement("span", { style: { flex: 1 } },
                                     "\uD83D\uDCD6 \u0E2A\u0E30\u0E2A\u0E21\u0E41\u0E25\u0E49\u0E27 ",
@@ -110830,7 +110801,7 @@ function CherryAdventure() {
                                     "%")),
                             React.createElement("div", { style: { height: 7, borderRadius: 4, background: "rgba(0,0,0,0.4)", overflow: "hidden" } },
                                 React.createElement("div", { style: { width: `${(caughtCount / allIds.length) * 100}%`, height: "100%", background: "linear-gradient(90deg,#ffe98a,#f0a82a)" } }))),
-                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 } }, allIds.map((id) => {
+                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 } }, allIds.map((id) => {
                             const sp = SPECIES[id];
                             const got = !!ui.col[id] || !!(ui.dexSeen && ui.dexSeen[id]);
                             const rr = petRarity(id);
@@ -110852,9 +110823,9 @@ function CherryAdventure() {
                                     ui.col[id] || 0)));
                         }))));
                 })())) : (React.createElement("div", { style: { overflowY: "auto", flex: 1, margin: "0 -4px", padding: "0 4px" } },
-                    (ui.petBox || []).length === 0 && (React.createElement("div", { style: { fontSize: 12.5, color: "#a8dcc0", textAlign: "center", padding: "18px 0" } }, "\uD83E\uDD5A \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E25\u0E22 \u0E44\u0E1B\u0E08\u0E31\u0E1A\u0E01\u0E31\u0E19\u0E40\u0E16\u0E2D\u0E30!")),
-                    (ui.petBox || []).length > 0 && (React.createElement("div", { style: { borderRadius: 14, padding: "9px 10px", marginBottom: 8, background: "linear-gradient(170deg, rgba(255,255,255,0.07), rgba(0,0,0,0.28))", border: "1px solid rgba(255,255,255,0.12)" } },
-                        React.createElement("div", { style: { fontSize: 11, fontWeight: 900, color: "#ffe98a", marginBottom: 7 } },
+                    (ui.petBox || []).length === 0 && (React.createElement("div", { style: { fontSize: 12.5, color: "#e0c890", textAlign: "center", padding: "18px 0" } }, "\uD83E\uDD5A \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E40\u0E25\u0E22 \u0E44\u0E1B\u0E08\u0E31\u0E1A\u0E01\u0E31\u0E19\u0E40\u0E16\u0E2D\u0E30!")),
+                    (ui.petBox || []).length > 0 && (React.createElement("div", { style: GPAN("10px", { padding: "0 2px 1px", marginBottom: 8 }) },
+                        React.createElement("div", { style: { fontSize: 12, fontWeight: 900, ...GTXT, marginBottom: 7 } },
                             "\uD83D\uDC65 \u0E17\u0E35\u0E21\u0E2A\u0E39\u0E49 (",
                             (ui.team || []).length,
                             "/3)"),
@@ -110864,24 +110835,23 @@ function CherryAdventure() {
                             const rr = tp ? petRarity(tp.sp) : null;
                             return (React.createElement("div", { key: k, style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 } },
                                 React.createElement("div", { style: { position: "relative", width: 58, height: 58, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30,
-                                        background: tp ? `radial-gradient(circle at 50% 35%, ${rr.color}66, #0e2a20 72%)` : "rgba(0,0,0,0.3)",
+                                        background: tp ? `radial-gradient(circle at 50% 35%, ${rr.color}66, #1a0f2e 72%)` : "rgba(0,0,0,0.3)",
                                         border: tp ? `2.5px solid ${rr.color}` : "2px dashed rgba(255,255,255,0.25)",
                                         boxShadow: tp ? `0 0 12px ${rr.color}99` : "none" } },
                                     tp ? SPECIES[tp.sp].emoji : React.createElement("span", { style: { fontSize: 18, color: "rgba(255,255,255,0.35)" } }, "\uFF0B"),
                                     tp && ui.buddy === tp.i && React.createElement("span", { style: { position: "absolute", top: -9, fontSize: 14 } }, "\uD83D\uDC51"),
-                                    tp && React.createElement("span", { style: { position: "absolute", bottom: -6, fontSize: 8.5, fontWeight: 900, color: "#fff", background: "#1a3a2c", border: `1px solid ${rr.color}`, borderRadius: 7, padding: "0 5px" } },
+                                    tp && React.createElement("span", { style: { position: "absolute", bottom: -6, fontSize: 8.5, fontWeight: 900, color: "#fff", background: "#1a0f2e", border: `1px solid ${rr.color}`, borderRadius: 7, padding: "0 5px" } },
                                         "Lv.",
                                         tp.lv)),
-                                React.createElement("span", { style: { fontSize: 9, fontWeight: 800, color: tp ? "#eafff2" : "#7a9a88", marginTop: 3, maxWidth: 80, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, tp ? SPECIES[tp.sp].name : "ว่าง — กด ➕ ทีม")));
+                                React.createElement("span", { style: { fontSize: 9, fontWeight: 800, color: tp ? "#fff" : "#b8a8d8", marginTop: 3, maxWidth: 90, textAlign: "center", lineHeight: 1.2, whiteSpace: "normal", overflowWrap: "break-word" } }, tp ? SPECIES[tp.sp].name : "ว่าง — กด ➕ ทีม")));
                         })),
-                        React.createElement("div", { style: { fontSize: 9, color: "#9ac8b0", fontWeight: 700, marginTop: 6, textAlign: "center" } }, "\u0E17\u0E38\u0E01\u0E15\u0E31\u0E27\u0E43\u0E19\u0E17\u0E35\u0E21\u0E0A\u0E48\u0E27\u0E22\u0E1A\u0E31\u0E1F \u00B7 \uD83D\uDC51 \u0E1A\u0E31\u0E14\u0E14\u0E35\u0E49\u0E40\u0E14\u0E34\u0E19\u0E15\u0E32\u0E21 \u00B7 \u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E21\u0E35 \"\u0E1E\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\" \u0E44\u0E21\u0E48\u0E0B\u0E49\u0E33\u0E01\u0E31\u0E19"))),
+                        React.createElement("div", { style: { fontSize: 9, color: "#e0c890", fontWeight: 700, marginTop: 6, textAlign: "center" } }, "\u0E17\u0E38\u0E01\u0E15\u0E31\u0E27\u0E43\u0E19\u0E17\u0E35\u0E21\u0E0A\u0E48\u0E27\u0E22\u0E1A\u0E31\u0E1F \u00B7 \uD83D\uDC51 \u0E1A\u0E31\u0E14\u0E14\u0E35\u0E49\u0E40\u0E14\u0E34\u0E19\u0E15\u0E32\u0E21 \u00B7 \u0E41\u0E15\u0E48\u0E25\u0E30\u0E15\u0E31\u0E27\u0E21\u0E35 \"\u0E1E\u0E23\u0E2A\u0E27\u0E23\u0E23\u0E04\u0E4C\" \u0E44\u0E21\u0E48\u0E0B\u0E49\u0E33\u0E01\u0E31\u0E19"))),
                     (() => {
                         const c = G.petSlotCost();
                         const afford = c.kind === "gold" ? (ui.gold || 0) >= c.amount : (ui.diamonds || 0) >= c.amount;
                         return (React.createElement("button", { onClick: () => G.buyPetSlot(), disabled: !afford, style: {
-                                width: "100%", marginBottom: 8, padding: "8px 10px", borderRadius: 10, border: "none",
-                                cursor: afford ? "pointer" : "not-allowed", fontFamily: font, fontSize: 11.5, fontWeight: 800, color: "#fff",
-                                background: afford ? (c.kind === "gold" ? "linear-gradient(90deg,#e0a84a,#f5c542)" : "linear-gradient(90deg,#4a90c0,#6ac0e0)") : "#cfcfc6",
+                                width: "100%", marginBottom: 8, minHeight: 44, padding: "0 2px",
+                                cursor: afford ? "pointer" : "not-allowed", fontFamily: font, fontSize: 11.5, fontWeight: 900, ...GBTN(c.kind === "gold" ? "btn_gold" : "btn_blue", afford, "8px 10px"),
                             } },
                             "\u2795\uD83D\uDCE6 \u0E0B\u0E37\u0E49\u0E2D\u0E0A\u0E48\u0E2D\u0E07\u0E40\u0E1E\u0E34\u0E48\u0E21 \u2014 ",
                             c.kind === "gold" ? `${c.amount.toLocaleString()} 💰` : `${c.amount} 💎`,
@@ -110889,7 +110859,7 @@ function CherryAdventure() {
                                 " ",
                                 (ui.petSlotsBought || 0) < 5 ? `(เหลืออีก ${5 - (ui.petSlotsBought || 0)} ช่องราคาทอง)` : "(ช่องละ 10 เพชร)")));
                     })(),
-                    Object.keys(ui.mountsOwned || {}).length > 0 && (React.createElement("div", { style: { background: "rgba(40,80,140,0.35)", border: "1px solid rgba(140,190,255,0.3)", borderRadius: 12, padding: "6px 9px", marginBottom: 8 } },
+                    Object.keys(ui.mountsOwned || {}).length > 0 && (React.createElement("div", { style: GPAN("9px", { padding: "0 2px", marginBottom: 8 }) },
                         React.createElement("span", { style: { fontSize: 11, fontWeight: 800, color: "#b8d8ff" } }, "\uD83D\uDC0E \u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E02\u0E35\u0E48:"),
                         MOUNTS.filter((m) => (ui.mountsOwned || {})[m.id]).map((m) => (React.createElement("button", { key: m.id, onClick: () => G.setMount(ui.mountId === m.id ? null : m.id), style: { margin: "2px 3px", padding: "4px 10px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, color: ui.mountId === m.id ? "#fff" : "#4a6a9a", background: ui.mountId === m.id ? "linear-gradient(90deg,#5a8ad0,#7b6ad0)" : "#fff" } },
                             m.emoji,
@@ -110906,8 +110876,8 @@ function CherryAdventure() {
                             setUi((u) => ({ ...u, fuseAsk: true }));
                         else
                             G.fuseBatch(); };
-                        return (React.createElement("div", { style: { background: "#f0e8f8", borderRadius: 10, padding: "7px 9px", marginBottom: 8, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" } },
-                            React.createElement("span", { style: { fontSize: 11, color: "#6a4a8a", fontWeight: 700, flex: "1 1 100%" } },
+                        return (React.createElement("div", { style: GPAN("9px", { padding: "0 2px", marginBottom: 8, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }) },
+                            React.createElement("span", { style: { fontSize: 11, color: "#f0dcff", fontWeight: 700, flex: "1 1 100%" } },
                                 "\uD83D\uDD2E \u0E40\u0E25\u0E37\u0E2D\u0E01 ",
                                 selPets.length,
                                 " \u0E15\u0E31\u0E27 \u2192 \u0E1C\u0E2A\u0E21\u0E44\u0E14\u0E49 ",
@@ -110923,8 +110893,8 @@ function CherryAdventure() {
                                 " \u0E04\u0E39\u0E48"),
                             React.createElement("button", { onClick: () => G.clearFuse(), style: { padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, fontFamily: font, color: "#8a7a9a", background: "#eee" } }, "\u0E25\u0E49\u0E32\u0E07")));
                     })(),
-                    ui.fuseAsk && (React.createElement("div", { style: { background: "#fdf0e0", border: "1.5px solid #e0a020", borderRadius: 10, padding: "8px 10px", marginBottom: 8 } },
-                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#a5762a" } }, "\u26A0\uFE0F \u0E21\u0E35\u0E15\u0E31\u0E27\u0E2B\u0E32\u0E22\u0E32\u0E01\u0E23\u0E48\u0E27\u0E21\u0E1C\u0E2A\u0E21 \u2014 \u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E19\u0E33\u0E21\u0E32\u0E1C\u0E2A\u0E21\u0E08\u0E30\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E16\u0E32\u0E27\u0E23 \u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E44\u0E2B\u0E21?"),
+                    ui.fuseAsk && (React.createElement("div", { style: { background: "rgba(60,36,0,0.75)", border: "1.5px solid #f5c542", borderRadius: 10, padding: "8px 10px", marginBottom: 8 } },
+                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffe08a" } }, "\u26A0\uFE0F \u0E21\u0E35\u0E15\u0E31\u0E27\u0E2B\u0E32\u0E22\u0E32\u0E01\u0E23\u0E48\u0E27\u0E21\u0E1C\u0E2A\u0E21 \u2014 \u0E15\u0E31\u0E27\u0E17\u0E35\u0E48\u0E19\u0E33\u0E21\u0E32\u0E1C\u0E2A\u0E21\u0E08\u0E30\u0E2B\u0E32\u0E22\u0E44\u0E1B\u0E16\u0E32\u0E27\u0E23 \u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E44\u0E2B\u0E21?"),
                         React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 6 } },
                             React.createElement("button", { onClick: () => G.fuseBatch(), style: { flex: 1, padding: "6px 0", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, fontFamily: font, color: "#fff", background: "linear-gradient(90deg,#9a6ad0,#d07ae0)" } }, "\u2705 \u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E1C\u0E2A\u0E21"),
                             React.createElement("button", { onClick: () => setUi((u) => ({ ...u, fuseAsk: null })), style: { flex: 1, padding: "6px 0", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, fontFamily: font, color: "#6a5a7a", background: "#eee" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01")))),
@@ -110932,8 +110902,8 @@ function CherryAdventure() {
                         const p = (ui.petBox || []).find((x) => x.i === ui.sellPetAsk);
                         if (!p)
                             return null;
-                        return (React.createElement("div", { style: { background: "#fdeaea", border: "1.5px solid #d9536b", borderRadius: 10, padding: "8px 10px", marginBottom: 8 } },
-                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#b04050" } },
+                        return (React.createElement("div", { style: { background: "rgba(70,10,24,0.75)", border: "1.5px solid #ff6a8a", borderRadius: 10, padding: "8px 10px", marginBottom: 8 } },
+                            React.createElement("div", { style: { fontSize: 11.5, fontWeight: 800, color: "#ffc0cc" } },
                                 "\uD83D\uDCB0 \u0E02\u0E32\u0E22 ",
                                 SPECIES[p.sp].emoji,
                                 " ",
@@ -110948,11 +110918,11 @@ function CherryAdventure() {
                                 React.createElement("button", { onClick: () => G.sellPet(ui.sellPetAsk), style: { flex: 1, padding: "6px 0", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, fontFamily: font, color: "#fff", background: "#d9536b" } }, "\u2705 \u0E02\u0E32\u0E22\u0E40\u0E25\u0E22"),
                                 React.createElement("button", { onClick: () => setUi((u) => ({ ...u, sellPetAsk: null })), style: { flex: 1, padding: "6px 0", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 800, fontFamily: font, color: "#6a5a7a", background: "#eee" } }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"))));
                     })(),
-                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } },
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 } },
                         (() => {
                             const inFarm = new Set(((G.ranch && G.ranch.slots) || []).filter((x) => x != null));
                             const farmN = (ui.petBox || []).filter((p) => inFarm.has(p.i)).length;
-                            return farmN > 0 ? (React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: "#cfe8da", background: "rgba(0,0,0,0.3)", borderRadius: 9, padding: "5px 9px", marginBottom: 6, gridColumn: "1 / -1" } },
+                            return farmN > 0 ? (React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: "#ffe9a8", background: "rgba(0,0,0,0.35)", border: "1px solid rgba(245,197,66,0.35)", borderRadius: 9, padding: "5px 9px", marginBottom: 6, gridColumn: "1 / -1" } },
                                 "\uD83C\uDFE1 \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E1F\u0E32\u0E23\u0E4C\u0E21 ",
                                 farmN,
                                 " \u0E15\u0E31\u0E27 \u2014 \u0E16\u0E39\u0E01\u0E1E\u0E31\u0E01\u0E08\u0E32\u0E01\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E0A\u0E31\u0E48\u0E27\u0E04\u0E23\u0E32\u0E27 \u0E08\u0E19\u0E01\u0E27\u0E48\u0E32\u0E08\u0E30\u0E19\u0E33\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E04\u0E2D\u0E01\u0E1F\u0E32\u0E23\u0E4C\u0E21")) : null;
@@ -110970,12 +110940,12 @@ function CherryAdventure() {
                             const buff = { atk: Math.round((sp.tier * 2 * p.stage + p.lv + (skLv - 1) * 2 + iv.a + (p.plus || 0) * 3) * _mm), hp: Math.round((3 * p.lv + 5 * (p.stage - 1) + (skLv - 1) * 4 + iv.h + (p.plus || 0) * 5) * _mm), def: Math.round(((p.stage - 1) + Math.floor(p.lv / 2) + iv.d + (p.plus || 0) * 2) * _mm) };
                             const dupes = (ui.petBox || []).filter((x) => x.sp === p.sp && x.i !== p.i && !(ui.team || []).includes(x.i) && ui.buddy !== x.i).length;
                             const selFuse = (ui.fuseSel || []).includes(p.i);
-                            return (React.createElement("div", { key: p.i, style: { position: "relative", padding: "7px 7px", borderRadius: 12, background: `linear-gradient(170deg, ${rr.color}2a, rgba(8,24,18,0.85) 60%)`, border: selFuse ? "2px solid #d07aff" : isBuddy ? "2px solid #ffe98a" : "2px solid " + rr.color + "88", boxShadow: selFuse ? "0 0 10px #b07aff" : sp.tier >= 5 ? "0 0 10px " + rr.color + "99" : "0 2px 6px rgba(0,0,0,0.35)", fontFamily: font } },
+                            return (React.createElement("div", { key: p.i, style: { position: "relative", padding: "7px 7px", borderRadius: 12, background: `linear-gradient(170deg, ${rr.color}33, rgba(22,12,42,0.92) 60%)`, border: selFuse ? "2px solid #d07aff" : isBuddy ? "2px solid #ffe98a" : "2px solid " + rr.color + "88", boxShadow: selFuse ? "0 0 10px #b07aff" : sp.tier >= 5 ? "0 0 10px " + rr.color + "99" : "0 2px 6px rgba(0,0,0,0.35)", fontFamily: font } },
                                 !!p.fresh && React.createElement("span", { style: { position: "absolute", top: -7, right: -4, background: "linear-gradient(90deg,#ff4a8a,#ff7a5a)", color: "#fff", fontSize: 8.5, fontWeight: 800, borderRadius: 999, padding: "1px 7px", boxShadow: "0 1px 5px rgba(255,74,138,0.55)", zIndex: 1 } }, "\u0E43\u0E2B\u0E21\u0E48 \u2728"),
                                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } },
                                     React.createElement("span", { style: { width: 36, height: 36, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: `radial-gradient(circle at 50% 35%, ${rr.color}77, rgba(0,0,0,0.4) 75%)`, border: `1.5px solid ${rr.color}` } }, sp.emoji),
                                     React.createElement("div", { style: { minWidth: 0, flex: 1 } },
-                                        React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: p.stage >= 2 ? "#ffe98a" : "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+                                        React.createElement("div", { style: { fontSize: 10.5, fontWeight: 800, color: p.stage >= 2 ? "#ffe98a" : "#fff", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" } },
                                             dispName,
                                             p.plus ? React.createElement("b", { style: { color: "#e0862f" } },
                                                 " +",
@@ -111800,34 +111770,42 @@ function CherryAdventure() {
             const T = TITLES.find((x) => x.id === p.titleId) || null;
             const editing = ui.profileNameEdit != null;
             const stat = (label, val, col) => (React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" } },
-                React.createElement("span", { style: { color: "#b8c0cf", fontWeight: 700 } }, label),
+                React.createElement("span", { style: { color: "#d8c8f0", fontWeight: 700, minWidth: 0 } }, label),
                 React.createElement("span", { style: { color: col || "#fff", fontWeight: 900 } }, val)));
             const expPct = Math.min(100, Math.round(p.exp / Math.max(1, p.expNeed) * 100));
+            const por = ["warrior", "aegis", "lancer", "samurai", "assassin", "boxer", "office", "archer", "mage", "coder", "tamer"].indexOf(G.cls) >= 0 ? GUI("por_" + G.cls) : null;
+            const SECT = (ico, t) => React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 900, marginBottom: 4, ...GTXT } },
+                ico && React.createElement(GIco, { n: ico, size: 22 }),
+                t);
             return (React.createElement("div", { onClick: () => setUi((u) => ({ ...u, profileOpen: false, profileNameEdit: null })), style: { position: "absolute", inset: 0, background: "rgba(12,14,22,0.82)", zIndex: 62, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font } },
-                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "88%", maxWidth: 370, background: "linear-gradient(180deg,#1e2740,#232a3e)", borderRadius: 18, padding: 18, border: "2px solid #5a78c0", boxShadow: "0 10px 40px rgba(0,0,0,0.6)", maxHeight: "90%", overflowY: "auto" } },
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
-                        React.createElement("div", { style: { fontSize: 16, fontWeight: 900, color: "#9ec0ff" } }, "\uD83D\uDC64 \u0E42\u0E1B\u0E23\u0E44\u0E1F\u0E25\u0E4C"),
-                        React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileOpen: false, profileNameEdit: null })), style: { width: 34, height: 34, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.35)", color: "#dfe6f5", fontSize: 15, cursor: "pointer" } }, "\u2715")),
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, marginTop: 12 } },
-                        React.createElement("div", { style: { width: 56, height: 56, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, background: "linear-gradient(135deg,#3a4a7a,#141a2c)", border: "2px solid #5a78c0" } }, p.classEmoji),
+                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: GWIN("min(92vw, 380px)", { maxHeight: "90%" }) },
+                    GHEAD("tab_status", "โปรไฟล์", () => setUi((u) => ({ ...u, profileOpen: false, profileNameEdit: null }))),
+                    React.createElement("div", { style: GPAN("10px", { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, padding: "0 2px" }) },
+                        React.createElement("div", { style: { position: "relative", width: 88, height: 87, flex: "none", margin: "-2px -4px -4px -4px" } },
+                            React.createElement("div", { style: { position: "absolute", left: 17, top: 18, width: 53, height: 53, borderRadius: "50%", overflow: "hidden", background: "radial-gradient(circle at 50% 35%, #8a6ad0, #1a1030)" } }, por ? React.createElement("img", { src: por, alt: "", draggable: false, style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })
+                                : React.createElement("div", { style: { width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 } }, p.classEmoji)),
+                            React.createElement("img", { src: GUI("pframe"), alt: "", draggable: false, style: { position: "absolute", left: 0, top: 0, width: 88, height: 87, pointerEvents: "none" } }),
+                            React.createElement("div", { style: { position: "absolute", left: 0, right: 2, top: 67, textAlign: "center", fontSize: 10, fontWeight: 900, color: "#4a2a04", textShadow: "0 1px 0 rgba(255,240,190,0.8)" } },
+                                "Lv.",
+                                p.level)),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                             editing ? (React.createElement("div", { style: { display: "flex", gap: 5, alignItems: "center" } },
-                                React.createElement("input", { value: ui.profileNameEdit, maxLength: 14, onChange: (e) => setUi((u) => ({ ...u, profileNameEdit: e.target.value })), style: { flex: 1, minWidth: 0, fontFamily: font, fontSize: 14, fontWeight: 800, padding: "6px 8px", borderRadius: 8, border: "1px solid #5a78c0", background: "#10152a", color: "#fff" } }),
+                                React.createElement("input", { value: ui.profileNameEdit, maxLength: 14, onChange: (e) => setUi((u) => ({ ...u, profileNameEdit: e.target.value })), style: { flex: 1, minWidth: 0, fontFamily: font, fontSize: 14, fontWeight: 800, padding: "6px 8px", borderRadius: 8, border: "1.5px solid rgba(245,197,66,0.6)", background: "rgba(10,5,25,0.6)", color: "#fff" } }),
                                 React.createElement("button", { onClick: () => { if (G.setPlayerName(ui.profileNameEdit))
-                                        setUi((u) => ({ ...u, profileNameEdit: null })); }, style: { border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 800, color: "#fff", background: "#5aa06a" } }, "\u2713"),
-                                React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileNameEdit: null })), style: { border: "none", borderRadius: 8, padding: "6px 9px", cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 800, color: "#e8d0c0", background: "rgba(255,255,255,0.12)" } }, "\u2715"))) : (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
-                                React.createElement("span", { style: { fontSize: 17, fontWeight: 900, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, p.name),
-                                React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileNameEdit: p.name })), title: "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E0A\u0E37\u0E48\u0E2D", style: { border: "none", borderRadius: 8, padding: "3px 8px", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 800, color: "#fff", background: "#5a78c0" } }, "\u270F\uFE0F \u0E41\u0E01\u0E49\u0E0A\u0E37\u0E48\u0E2D"))),
-                            React.createElement("div", { style: { fontSize: 11, color: "#a8b4cf", fontWeight: 700, marginTop: 3 } },
+                                        setUi((u) => ({ ...u, profileNameEdit: null })); }, style: { width: 36, height: 32, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 13, fontWeight: 900, ...GBTN("btn_green", true, "7px 8px") } }, "\u2713"),
+                                React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileNameEdit: null })), style: { width: 36, height: 32, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12, ...GTAB(false, "6px 7px") } }, "\u2715"))) : (React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 } },
+                                React.createElement("span", { style: { fontSize: 17, fontWeight: 900, ...GTXT, minWidth: 0, overflowWrap: "anywhere" } }, p.name),
+                                React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileNameEdit: p.name })), title: "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E0A\u0E37\u0E48\u0E2D", style: { minHeight: 28, padding: "0 2px", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 900, ...GBTN("btn_blue", true, "6px 8px") } }, "\u270F\uFE0F \u0E41\u0E01\u0E49\u0E0A\u0E37\u0E48\u0E2D"))),
+                            React.createElement("div", { style: { fontSize: 11, color: "#e0c890", fontWeight: 700, marginTop: 3 } },
                                 p.classEmoji,
                                 " ",
                                 p.className,
                                 p.path ? ` · ${p.pathEmoji || ""} ${p.path}` : ""))),
-                    T && (React.createElement("div", { style: { marginTop: 10, textAlign: "center", background: T.fancy ? "rgba(0,0,0,0.28)" : "transparent", borderRadius: 12, padding: T.fancy ? "10px 8px" : "0", border: T.fancy ? "1px solid rgba(255,255,255,0.12)" : "none", overflowX: "auto" } },
-                        React.createElement("div", { style: { fontSize: 9, color: "#8a94ad", fontWeight: 700, marginBottom: T.fancy ? 4 : 0 } }, "\uD83C\uDFC5 \u0E09\u0E32\u0E22\u0E32"),
+                    T && (React.createElement("div", { style: { marginTop: 8, textAlign: "center", overflowX: "hidden", ...(T.fancy ? GPAN("10px", { padding: "0 2px" }) : {}) } },
+                        React.createElement("div", { style: { fontSize: 9.5, color: "#e0c890", fontWeight: 800, marginBottom: T.fancy ? 4 : 0 } }, "\uD83C\uDFC5 \u0E09\u0E32\u0E22\u0E32"),
                         renderTitle(T, T.fancy ? 30 : 14))),
                     React.createElement("div", { style: { marginTop: 12 } },
-                        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, color: "#cfe0ff", marginBottom: 3 } },
+                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 4, fontSize: 11, fontWeight: 900, ...GTXT, marginBottom: 3 } },
                             React.createElement("span", null,
                                 "\u0E40\u0E25\u0E40\u0E27\u0E25 ",
                                 p.level,
@@ -111837,10 +111815,10 @@ function CherryAdventure() {
                                 p.exp.toLocaleString(),
                                 " / ",
                                 p.expNeed.toLocaleString())),
-                        React.createElement("div", { style: { height: 12, background: "#10152a", borderRadius: 999, overflow: "hidden", border: "1px solid #3a4a6a" } },
-                            React.createElement("div", { style: { width: expPct + "%", height: "100%", background: "linear-gradient(90deg,#5a78c0,#9ec0ff)" } }))),
-                    React.createElement("div", { style: { marginTop: 12, background: "rgba(0,0,0,0.25)", borderRadius: 12, padding: "8px 12px" } },
-                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#9ec0ff", marginBottom: 4 } }, "\u2694\uFE0F \u0E04\u0E48\u0E32\u0E1E\u0E25\u0E31\u0E07\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23"),
+                        React.createElement("div", { style: { height: 12, background: "rgba(10,5,25,0.7)", borderRadius: 999, overflow: "hidden", border: "1.5px solid rgba(245,197,66,0.7)", boxShadow: "inset 0 2px 3px rgba(0,0,0,0.6)" } },
+                            React.createElement("div", { style: { width: expPct + "%", height: "100%", background: "linear-gradient(180deg,#ffe98a,#e9a21a)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6)" } }))),
+                    React.createElement("div", { style: GPAN("10px", { marginTop: 10, padding: "0 3px" }) },
+                        SECT("st_atk", "ค่าพลังตัวละคร"),
                         stat("💪 พลังการต่อสู้รวม", p.power.toLocaleString(), "#ffd06a"),
                         p.ngPlus > 0 && stat("⚡ ขั้นการตื่น", "ตื่น " + p.ngPlus, "#ff9a6a"),
                         stat("❤️ พลังชีวิต (HP)", `${p.hp.toLocaleString()} / ${p.maxHp.toLocaleString()}`, "#8ae0a0"),
@@ -111851,23 +111829,22 @@ function CherryAdventure() {
                         stat("💨 หลบหลีก", p.eva + "%", "#8ae0d0"),
                         stat("🍀 โชค", p.luck + "%", "#c0f08a"),
                         stat("👟 ความเร็ว", p.spd, "#e0c0ff")),
-                    React.createElement("div", { style: { marginTop: 10, display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "space-between" } }, [["💰", p.gold.toLocaleString()], ["💎", p.diamonds.toLocaleString()], ["💠", p.gemDust.toLocaleString()], ["✨", p.stardust.toLocaleString()]].map(([e, v], i) => (React.createElement("div", { key: i, style: { flex: "1 1 44%", background: "rgba(0,0,0,0.25)", borderRadius: 9, padding: "6px 8px", fontSize: 12, fontWeight: 800, color: "#fff" } },
-                        e,
-                        " ",
+                    React.createElement("div", { style: { marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "space-between" } }, [["coin", p.gold.toLocaleString()], ["gem", p.diamonds.toLocaleString()], ["💠", p.gemDust.toLocaleString()], ["✨", p.stardust.toLocaleString()]].map(([e, v], i) => (React.createElement("div", { key: i, style: GPAN("7px", { flex: "1 1 40%", display: "flex", alignItems: "center", gap: 4, minHeight: 34, padding: "0 4px", fontSize: 12.5, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 #1a0f2e" }) },
+                        e.length > 2 ? React.createElement(GIco, { n: e, size: 20 }) : React.createElement("span", { style: { fontSize: 15 } }, e),
                         v)))),
-                    React.createElement("div", { style: { marginTop: 10, background: "rgba(0,0,0,0.25)", borderRadius: 12, padding: "8px 12px" } },
-                        React.createElement("div", { style: { fontSize: 11.5, fontWeight: 900, color: "#9ec0ff", marginBottom: 4 } }, "\uD83D\uDCCA \u0E2A\u0E16\u0E34\u0E15\u0E34 & \u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C"),
+                    React.createElement("div", { style: GPAN("10px", { marginTop: 8, padding: "0 3px" }) },
+                        SECT("tab_ach", "สถิติ & ออนไลน์"),
                         p.pid && (React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, fontSize: 12, padding: "3px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" } },
-                            React.createElement("span", { style: { color: "#b8c0cf", fontWeight: 700 } }, "\uD83E\uDEAA ID \u0E1C\u0E39\u0E49\u0E40\u0E25\u0E48\u0E19"),
+                            React.createElement("span", { style: { color: "#d8c8f0", fontWeight: 700 } }, "\uD83E\uDEAA ID \u0E1C\u0E39\u0E49\u0E40\u0E25\u0E48\u0E19"),
                             React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 6, minWidth: 0 } },
-                                React.createElement("span", { style: { color: "#9ec0ff", fontWeight: 900, fontFamily: "monospace", letterSpacing: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, p.pid),
+                                React.createElement("span", { style: { color: "#bfe4ff", fontWeight: 900, fontFamily: "monospace", letterSpacing: 1, overflowWrap: "anywhere" } }, p.pid),
                                 React.createElement("button", { onClick: () => { try {
                                         if (navigator.clipboard) {
                                             navigator.clipboard.writeText(p.pid);
                                             G.toast("📋 คัดลอก ID แล้ว! ส่งให้เพื่อนได้เลย");
                                         }
                                     }
-                                    catch (e) { } }, style: { border: "none", borderRadius: 7, padding: "2px 8px", cursor: "pointer", fontFamily: font, fontSize: 10, fontWeight: 800, color: "#fff", background: "#5a78c0", flexShrink: 0 } }, "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01")))),
+                                    catch (e) { } }, style: { minHeight: 26, padding: "0 1px", cursor: "pointer", fontFamily: font, fontSize: 10, fontWeight: 900, flexShrink: 0, ...GBTN("btn_blue", true, "5px 7px") } }, "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01")))),
                         stat("🏅 อันดับ PvP", `${p.pvpRank}${p.pvpTier ? ` (${p.pvpTier})` : ""}`, "#f5c542"),
                         stat("♾️ เอาชีวิตรอด (เวฟดีสุด)", p.endlessBest, "#c0f08a"),
                         stat("🏆 ชนะศึก", p.wins.toLocaleString()),
@@ -111877,8 +111854,8 @@ function CherryAdventure() {
                         stat("🎯 ออกคริรวม", p.crits.toLocaleString()),
                         stat("🐾 สัตว์เลี้ยง / สายพันธุ์", `${p.pets} / ${p.species}`),
                         stat("🎒 ไอเทมในกระเป๋า", p.items.toLocaleString())),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ...closeAllMenus(), homeOpen: true, achUnlocked: { ...G.achUnlocked } })), title: "\u0E1A\u0E49\u0E32\u0E19\u0E16\u0E49\u0E27\u0E22\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25", style: { width: "100%", marginTop: 12, padding: "10px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, fontSize: 13, fontWeight: 800, color: "#3a2a10", background: "linear-gradient(90deg,#ffd84a,#ffb020)" } }, "\uD83C\uDFE0 \u0E1A\u0E49\u0E32\u0E19\u0E16\u0E49\u0E27\u0E22\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25"),
-                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileOpen: false, profileNameEdit: null })), style: { width: "100%", marginTop: 8, padding: "10px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, fontSize: 13, fontWeight: 800, color: "#dfe6f5", background: "rgba(255,255,255,0.12)" } }, "\u0E1B\u0E34\u0E14"))));
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, ...closeAllMenus(), homeOpen: true, achUnlocked: { ...G.achUnlocked } })), title: "\u0E1A\u0E49\u0E32\u0E19\u0E16\u0E49\u0E27\u0E22\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25", style: { width: "100%", marginTop: 10, minHeight: 46, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 13.5, fontWeight: 900, ...GBTN("btn_gold", true, "10px 12px") } }, "\uD83C\uDFE0 \u0E1A\u0E49\u0E32\u0E19\u0E16\u0E49\u0E27\u0E22\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25"),
+                    React.createElement("button", { onClick: () => setUi((u) => ({ ...u, profileOpen: false, profileNameEdit: null })), style: { width: "100%", marginTop: 6, minHeight: 40, padding: 0, fontSize: 12.5, ...GTAB(false, "8px 10px") } }, "\u0E1B\u0E34\u0E14"))));
         })(),
         ui.mode === "fainted" && (React.createElement("div", { style: {
                 position: "absolute", inset: 0, display: "flex", flexDirection: "column",
