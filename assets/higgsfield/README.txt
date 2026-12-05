@@ -232,6 +232,9 @@ ui2/ (v771) — game-style UI kit for the skill/status window, generated with Hi
   (v773) same kit reused for the bag, shop and quest windows, plus 21 new icons in the same painted style:
   tab_quest / tab_daily / tab_ach (quest-window tabs) · shop · bag · coin · gem · pot_hp / pot_mp · expscroll · ball · warp · pick · dice
   cat_gear / cat_food / cat_herb / cat_mat / cat_fish / cat_farm / cat_fashion (bag category tabs)
+  (v775) 24 more icons in the same style for the main menu and the frequently used windows:
+  m_fboss · m_wboss · m_rush · m_pvp · m_pet · m_mount · m_ring · m_hero · m_collect · m_exped · m_market · m_goldmkt · m_gacha · m_wheel
+  m_guild · m_friends · m_chat · m_rep · m_save (main menu) · h_map · h_settings · h_ranch · h_anvil · h_smile (window headers)
 
 intro/ (v774) — 5-second game intro played over the loading screen (assets/intro/intro_port.* 540x960 · intro_land.* 960x540)
   Higgsfield Seedance 2.5 (omni reference, 720p, no audio): start frame = ui/load_port / ui/load_land,
