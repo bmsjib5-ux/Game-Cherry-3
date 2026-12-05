@@ -1,5 +1,5 @@
 // 🍒 Cherry Adventure — service worker (offline shell + fast loads)
-const CACHE = "cherry-adventure-v773";
+const CACHE = "cherry-adventure-v774";
 const SHELL = [
   "./",
   "./index.html",
@@ -90,8 +90,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   // never cache Supabase / API traffic — always go to network
   if (url.hostname.includes("supabase")) return;
-  // 🎵 ไฟล์เสียง/เพลง → ปล่อยให้เบราว์เซอร์โหลดเอง (Safari เล่น <audio> ต้องได้คำตอบแบบ range/206 · SW ส่งไฟล์เต็มจากแคชแล้วเล่นไม่ได้)
-  if (/\.(mp3|ogg|m4a|wav)$/.test(url.pathname)) return;
+  // 🎵 ไฟล์เสียง/เพลง/วิดีโอ → ปล่อยให้เบราว์เซอร์โหลดเอง (Safari เล่น <audio> ต้องได้คำตอบแบบ range/206 · SW ส่งไฟล์เต็มจากแคชแล้วเล่นไม่ได้)
+  if (/\.(mp3|ogg|m4a|wav|mp4|webm)$/.test(url.pathname)) return;   // 🎬 วิดีโอแนะนำเกมก็เช่นกัน (v774)
 
   // navigations → network-first (so game updates land), fall back to cached shell offline
   if (req.mode === "navigate") {

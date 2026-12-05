@@ -232,3 +232,9 @@ ui2/ (v771) — game-style UI kit for the skill/status window, generated with Hi
   (v773) same kit reused for the bag, shop and quest windows, plus 21 new icons in the same painted style:
   tab_quest / tab_daily / tab_ach (quest-window tabs) · shop · bag · coin · gem · pot_hp / pot_mp · expscroll · ball · warp · pick · dice
   cat_gear / cat_food / cat_herb / cat_mat / cat_fish / cat_farm / cat_fashion (bag category tabs)
+
+intro/ (v774) — 5-second game intro played over the loading screen (assets/intro/intro_port.* 540x960 · intro_land.* 960x540)
+  Higgsfield Seedance 2.5 (omni reference, 720p, no audio): start frame = ui/load_port / ui/load_land,
+  character references = ui2/por_warrior, por_mage, por_archer, por_tamer. Camera glides through the cherry valley,
+  then the four heroes and two pink slimes leap into frame. Re-encoded with ffmpeg: H.264 main (+faststart) and VP9 WebM,
+  muted, ~0.4-0.6 MB each. Title text is an HTML overlay (not in the video).

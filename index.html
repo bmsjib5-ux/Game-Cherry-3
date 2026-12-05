@@ -53,11 +53,11 @@
   #loading .ld-logo { position: relative; width: clamp(108px, 17vh, 168px); aspect-ratio: 1; margin: 0 auto; animation: ldFloat 3.2s ease-in-out infinite alternate; }
   #loading .ld-logo::before { content: ""; position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,170,0.85) 0%, rgba(255,200,150,0.35) 45%, rgba(255,190,200,0) 70%); animation: ldGlow 2.6s ease-in-out infinite alternate; }
   #loading .ld-logo img { position: relative; width: 100%; height: 100%; border-radius: 24%; box-shadow: 0 10px 26px rgba(150,30,70,0.35), 0 0 0 3px rgba(255,236,190,0.85); }
-  #loading .ttl { margin-top: clamp(8px, 1.6vh, 16px); font-size: clamp(22px, 3.6vh, 34px); font-weight: 800; line-height: 1.25; color: #fff;
+  #loading .ttl, #intro .ttl { margin-top: clamp(8px, 1.6vh, 16px); font-size: clamp(22px, 3.6vh, 34px); font-weight: 800; line-height: 1.25; color: #fff;
     -webkit-text-stroke: 5px #c8476b; paint-order: stroke fill; text-shadow: 0 3px 0 #9e2e50, 0 6px 14px rgba(120,30,60,0.35); letter-spacing: 0.3px; }
-  #loading .ttl span { white-space: nowrap; }
-  @media (max-width: 560px) { #loading .ttl span { display: block; } #loading .ttl { font-size: clamp(24px, 7.6vw, 34px); } }
-  #loading .ttl-en { display: inline-block; margin-top: 8px; padding: 3px 14px 3px 17px; border-radius: 999px; font-size: clamp(11px, 1.5vh, 13px); font-weight: 800; letter-spacing: 0.3em;
+  #loading .ttl span, #intro .ttl span { white-space: nowrap; }
+  @media (max-width: 560px) { #loading .ttl span, #intro .ttl span { display: block; } #loading .ttl, #intro .ttl { font-size: clamp(24px, 7.6vw, 34px); } }
+  #loading .ttl-en, #intro .ttl-en { display: inline-block; margin-top: 8px; padding: 3px 14px 3px 17px; border-radius: 999px; font-size: clamp(11px, 1.5vh, 13px); font-weight: 800; letter-spacing: 0.3em;
     color: #fff; background: linear-gradient(90deg, rgba(200,71,107,0.88), rgba(232,120,90,0.88)); box-shadow: 0 2px 8px rgba(150,40,70,0.3); }
   #loading .ld-card { width: min(88vw, 430px); box-sizing: border-box; padding: 14px 18px 12px; border-radius: 22px;
     background: rgba(255,250,248,0.62); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
@@ -81,6 +81,24 @@
   @keyframes ldFall { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 25% { transform: translate3d(28px, 28vh, 0) rotate(120deg); } 50% { transform: translate3d(-18px, 56vh, 0) rotate(220deg); } 75% { transform: translate3d(24px, 84vh, 0) rotate(320deg); } 100% { transform: translate3d(-8px, 112vh, 0) rotate(420deg); } }
   @media (prefers-reduced-motion: reduce) { #loading .ld-bg, #loading .ld-logo, #loading .ld-logo::before, #loading .fill::after, #loading .rider { animation: none; } #loading .ld-petals { display: none; } }
   @media (max-height: 560px) { #loading .tip { display: none; } #loading .ld-logo { width: 92px; } }
+  /* 🎬 v774 วิดีโอแนะนำเกม 5 วิ ตอนเปิดเกม (Higgsfield) — เล่นทับหน้าโหลด · แตะ "ข้าม" ได้ · เล่นไม่ได้ / เน็ตช้า / ประหยัดเน็ต = ข้ามเอง ไม่ขวางการเข้าเกม */
+  #intro { position: fixed; inset: 0; z-index: 100; overflow: hidden; transition: opacity 0.6s ease; font-family: 'Sarabun', system-ui, -apple-system, sans-serif;
+    background: #f6d9e6 url("./assets/higgsfield/ui/load_land.webp") center 42% / cover no-repeat; }
+  @media (orientation: portrait) { #intro { background-image: url("./assets/higgsfield/ui/load_port.webp"); background-position: center 30%; } }
+  #intro.in-out { opacity: 0; pointer-events: none; }
+  #intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #intro .in-ttl { position: absolute; left: 12px; right: 12px; top: max(8vh, calc(env(safe-area-inset-top) + 22px)); text-align: center; opacity: 0; pointer-events: none; }
+  /* ชื่อเกมโผล่ตอนกล้องเคลื่อนผ่านหุบเขา · จอแนวนอนเก็บชื่อก่อนเหล่าฮีโร่กระโดดเข้าเฟรม (ไม่ทับดาบ/หัว) */
+  #intro.in-play .in-ttl { animation: inPop 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.6s forwards; }
+  @media (orientation: landscape) { #intro.in-play .in-ttl { animation: inPop 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.6s forwards, inOff 0.45s ease 2.8s forwards; } }
+  #intro .in-skip { position: absolute; right: 14px; bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px)); padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid rgba(255, 236, 190, 0.9); background: rgba(70, 20, 45, 0.5); color: #fff; font: 800 13px 'Sarabun', system-ui, sans-serif;
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); }
+  #intro .in-load { position: absolute; left: 16px; bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px)); width: min(calc(100% - 140px), 280px); height: 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35); overflow: hidden; box-shadow: 0 0 0 1.5px rgba(243, 207, 125, 0.85); }
+  #intro .in-load i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ff7aa6, #ff9f8a 55%, #ffd36a); transition: width 0.25s ease; }
+  @keyframes inOff { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06) translateY(-12px); } }
+  @keyframes inPop { 0% { opacity: 0; transform: scale(0.8) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
 </style>
 </head>
 <body>
@@ -100,6 +118,45 @@
     <div class="tip" id="ldTip"></div>
   </div>
 </div>
+<div id="intro">
+  <video id="introV" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+  <div class="in-ttl" aria-hidden="true"><div class="ttl"><span>น้องเชอร์รี่ผจญภัย</span><span>แดนมอนสเตอร์</span></div><div class="ttl-en">CHERRY ADVENTURE</div></div>
+  <div class="in-load" aria-hidden="true"><i id="inFill"></i></div>
+  <button class="in-skip" id="inSkip" type="button">ข้าม ⏭</button>
+</div>
+<script>
+/* 🎬 วิดีโอแนะนำเกม (v774) — เริ่มเล่นทันทีขณะที่ตัวโหลดด้านล่างดาวน์โหลดเกมไปพร้อมกัน
+   จบ / กดข้าม → ค่อย ๆ จางหาย เผยหน้าโหลด (ถ้ายังโหลดไม่เสร็จ) หรือหน้าเริ่มเกม (ถ้าเสร็จแล้ว) */
+(function () {
+  var I = document.getElementById("intro"), V = document.getElementById("introV");
+  if (!I || !V) return;
+  var done = false, started = false, syncT = null;
+  function end() {
+    if (done) return; done = true; clearInterval(syncT);
+    I.classList.add("in-out"); try { V.pause(); } catch (e) {}
+    setTimeout(function () { try { V.removeAttribute("src"); V.load(); } catch (e) {} try { I.remove(); } catch (e) {} }, 700);
+  }
+  var c = navigator.connection || {}, reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (c.saveData || /(^|-)2g$/.test(c.effectiveType || "") || reduce) { I.remove(); return; }   // 📶 ประหยัดเน็ต / เน็ต 2G / ปิดภาพเคลื่อนไหว = ไม่เล่น
+  var port = window.innerHeight > window.innerWidth;
+  var mp4 = V.canPlayType && V.canPlayType('video/mp4; codecs="avc1.4D401F"');
+  V.src = "./assets/intro/intro_" + (port ? "port" : "land") + (mp4 ? ".mp4" : ".webm");
+  V.muted = true; V.defaultMuted = true; V.playsInline = true;
+  V.addEventListener("playing", function () { started = true; });
+  V.addEventListener("ended", function () { setTimeout(end, 350); });
+  V.addEventListener("error", end);
+  document.getElementById("inSkip").onclick = end;
+  try { var pr = V.play(); if (pr && pr.catch) pr.catch(end); } catch (e) { end(); }
+  I.classList.add("in-play");   // ชื่อเกมตั้งเวลาด้วย CSS ล้วน — เดินต่อได้แม้เครื่องกำลังเริ่มเกม (เธรดหลักไม่ว่าง)
+  setTimeout(function () { if (!started) end(); }, 3500);   // 🐢 เน็ตช้า วิดีโอยังไม่ขึ้น → ข้ามไปหน้าโหลดเลย ไม่ให้รอเปล่า
+  setTimeout(end, 9000);                                     // ⏱️ กันค้าง (บัฟเฟอร์สะดุดกลางคลิป)
+  syncT = setInterval(function () {                          // แถบโหลดเล็ก ๆ = ความคืบหน้าจริงของการดาวน์โหลดเกม
+    var f = document.getElementById("ldFill"), g = document.getElementById("inFill");
+    if (g) g.style.width = f ? f.style.width : "100%";
+  }, 250);
+})();
+</script>
 <div id="root"></div>
 <script>
 /* ⏬ ตัวโหลดเกม — หน้าแรกเล็กมาก (ขึ้นทันที) แล้วดาวน์โหลดไลบรารี + โค้ดเกมพร้อมแสดงความคืบหน้าจริง (MB / %)
@@ -109,8 +166,8 @@
   var LIBS = [["react@18.3.1/umd/react.production.min.js", 11], ["react-dom@18.3.1/umd/react-dom.production.min.js", 132], ["three@0.128.0/build/three.min.js", 604],
     ["three@0.128.0/examples/js/loaders/GLTFLoader.js", 97], ["three@0.128.0/examples/js/utils/SkeletonUtils.js", 12], ["@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js", 111],
     ["canvas-confetti@1.9.3/dist/confetti.browser.min.js", 11]];
-  var GAME_URL = "./game.js?v=2b26f8cf75", GAME_KB = 8340;
-  window.__GAME_VER = "2b26f8cf75";   // 🆕 ให้ตัวเช็กเวอร์ชันใหม่ (ท้ายหน้า) เทียบกับเซิร์ฟเวอร์
+  var GAME_URL = "./game.js?v=e3a0932bfa", GAME_KB = 8340;
+  window.__GAME_VER = "e3a0932bfa";   // 🆕 ให้ตัวเช็กเวอร์ชันใหม่ (ท้ายหน้า) เทียบกับเซิร์ฟเวอร์
   var TIPS = ["💡 แตะมอนสเตอร์เพื่อเดินเข้าไปตีอัตโนมัติ", "💡 กด 2 ครั้งติดกันเพื่อวิ่ง", "💡 ดันเจี้ยนเขาวงกตอยู่ด่าน 3 · 7 · 13", "💡 ตีบวกอาวุธได้ที่ช่างตีเหล็ก",
     "💡 เปิดออโต้แล้วตัวละครจะล่ามอนให้เอง", "💡 บอสบุกแมพดรอปอาวุธเทพ 1%", "💡 ติดตั้งเกมลงเครื่องเพื่อเปิดเร็วขึ้นครั้งถัดไป"];
   var $ = function (id) { return document.getElementById(id); };
