@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v770";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v771";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -1021,6 +1021,22 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
 const HUI_SET = { menu: 1, bag: 1, skills: 1, swords: 1, pvp: "swords", friends: 1, hp: 1, mp: 1, paw: 1, scroll: 1, gear: 1, profile: 1, robot: 1, gather: 1,
   dash: 1, jump: 1, run: 1, star: 1, crown: 1, bolt: 1, fire: 1, coins: 1, gem: 1, sword: 1, shield: 1 };
 const HUI = (n) => { const v = HUI_SET[n]; return v ? "assets/higgsfield/ui/" + (v === 1 ? n : v) + ".webp" : null; };
+// 🎮 v771 ชุด UI แบบเกม (Higgsfield · GPT Image 2.6 พื้นใส) — กรอบหน้าต่างทองฝังพลอย · แท็บ/ปุ่มอัญมณี · ไอคอนค่าสถานะวาดมือ · ภาพประจำอาชีพ
+//    G9 = กรอบ nine-slice จากภาพ (มุมลายทองไม่ยืด ขอบยืดตามขนาดกล่อง) · GIco = ไอคอนภาพวาด
+const GUI = (n) => "assets/higgsfield/ui2/" + n + ".webp";
+const G9_SLICE = { frame: 84, panel: 48, tab_on: 40, tab_off: 40, btn_blue: "40 44", btn_green: "38 44", btn_gold: "38 44", bar: "20 44", ribbon: "0 96" };
+const G9 = (n, w) => ({ borderStyle: "solid", borderColor: "transparent", borderWidth: w, background: "transparent", borderImage: `url("${GUI(n)}") ${G9_SLICE[n] || 40} fill / ${w} / 0 stretch` });
+const GIco = ({ n, size = 28, style }) => <img src={GUI(n)} alt="" draggable={false} width={size} height={size} style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))", ...(style || {}) }} />;
+const GUI_STAT = { atk: "st_atk", def: "st_def", crit: "st_crit", critdmg: "st_critdmg", luck: "st_luck", eva: "st_eva", spd: "st_spd", hp: "st_hp", mp: "st_mp" };
+const GUI_TAB_NAME = { skillBoardOpen: "สกิล", treeOpen: "ต้นไม้" };   // ชื่อสั้นบนแท็บ (ชื่อเต็มอยู่ใน title)
+const GUI_TAB = { skillPanel: "tab_status", skillBoardOpen: "tab_skills", treeOpen: "tab_tree", constOpen: "tab_const", masteryOpen: "tab_mastery", qingOpen: "tab_mastery", awakenOpen: "tab_awaken" };
+// ตัวหนังสือแบบเกม: ขาวขอบเข้ม · ตัวเลขทองไล่เฉด
+const GTXT = { color: "#fff", textShadow: "0 2px 0 #1a0f2e, 0 0 4px rgba(10,5,25,0.9)" };
+const GGOLD = { background: "linear-gradient(180deg,#fffbe0 0%,#ffe27a 45%,#e9a21a 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 2px 0 #3a1e05)" };
+// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~0.5MB) — เปิดหน้าสกิลครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
+try { setTimeout(() => { ["frame", "panel", "tab_on", "tab_off", "btn_blue", "btn_green", "btn_gold", "bar", "ribbon", "close", "pframe", "power", "pt_stat", "pt_skill", "auto",
+  "st_atk", "st_def", "st_crit", "st_critdmg", "st_luck", "st_eva", "st_spd", "st_hp", "st_mp", "tab_status", "tab_skills", "tab_tree", "tab_const", "tab_mastery", "tab_awaken",
+  "sec_title", "sec_path", "sec_ult", "sec_respec"].forEach((n) => { const i = new Image(); i.src = GUI(n); }); }, 9000); } catch (e) {}
 const HIco = ({ n, size = 22, dim, style }) => {
   const src = HUI(n); if (!src) return null;
   return <img src={src} alt="" draggable={false} width={size} height={size} style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none",
@@ -63468,6 +63484,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
     height: `min(calc((88vh - var(--sa-t, 0px) - var(--sa-b, 0px)) * ${_uiInv.toFixed(3)}), ${Math.round(Math.max(320, Math.min(900, Math.round(_vh * 0.88))) * _uiInv)}px)`, overflowY: "auto",
     padding: 10, boxSizing: "border-box", boxShadow: MODAL_SHADOW, fontFamily: font, ...CHIBI_FRAME,   // border-box: กว้าง 92% + padding ไม่ล้นขอบจอแคบ
   };
+  // 🎮 v771 กรอบหน้าต่างกลุ่มเมนูสกิลแบบเกม — กรอบทองฝังพลอย (Higgsfield) พื้นม่วงเข้ม แทนกรอบครีมขอบชมพูแบบหน้าเว็บ
+  //    ใช้เฉพาะแท็บในกลุ่มสกิล (ทุกแท็บมีแผงเนื้อหาสีเข้มของตัวเองอยู่แล้ว) · หน้าต่างอื่นที่ใช้ SKILL_SHELL ยังเป็นกรอบครีมเหมือนเดิม
+  const SKILL_SHELL_G = { ...SKILL_SHELL, ...G9("frame", "22px"), padding: "0 7px 8px", borderRadius: 0, animation: UI_POP, color: "#efe6ff" };
   // 🌑 กล่องเนื้อหาธีมเข้ม — ใช้กับแท็บที่ออกแบบมาบนพื้นเข้ม (วิชาสกิล · วิชาตัวเบา)
   //     ห่อไว้ข้างในกรอบขาวเดียวกัน ตัวหนังสือเลยยังอ่านออกเหมือนเดิม
   const SKILL_DARK = { borderRadius: 13, padding: "11px 12px 12px", color: "#e6f0e2" };
@@ -63526,24 +63545,25 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
     </div>
   );
   const skillTabs = (active, dark) => (
+    // 🎮 v771 แท็บแบบเกม — ป้ายแท็บภาพวาด (ทองชมพูเรืองแสง = แท็บที่เปิดอยู่ · ม่วงขอบทองแดง = แท็บอื่น) + ไอคอนวาดมือชุดเดียวกัน
     <div style={{
-      display: "flex", gap: 3, marginBottom: 9, padding: 3, borderRadius: 12, flexWrap: "wrap", boxSizing: "border-box",
-      paddingRight: 38,                      // ⛔ เว้นที่ให้ปุ่ม ✕ ที่ลอยอยู่มุมขวาบน แท็บสุดท้ายจะได้ไม่โดน (border-box ไม่งั้นแถบล้นขวา 5px)ทับ
+      display: "flex", gap: 2, marginBottom: 8, padding: "7px 0 5px", flexWrap: "nowrap", boxSizing: "border-box",
+      paddingRight: 33,                      // ⛔ เว้นที่ให้ปุ่ม ✕ ที่ลอยอยู่มุมขวาบน
       position: "sticky", top: 0, zIndex: 11,
-      background: dark ? "rgba(0,0,0,0.24)" : "#fff1f5", border: dark ? "1px solid rgba(255,255,255,0.10)" : "1px solid #f6cfdc",
+      background: "linear-gradient(180deg,#1d1433 82%,rgba(29,20,51,0))",
     }}>
       {(G.SKILL_TABS || []).map((t) => {
         const on = t.k === active || (t.k === "masteryOpen" && active === "qingOpen");
+        const gi = GUI_TAB[t.k];
         return (
           <button key={t.k} onClick={() => { if (!on && G.skillTab) G.skillTab(t.k); }} title={t.name} style={{
-            flex: "1 1 auto", minWidth: 0, padding: "5px 3px", borderRadius: 9, cursor: on ? "default" : "pointer",
-            border: "none", fontFamily: font, lineHeight: 1.15,
-            background: on ? "linear-gradient(135deg,#f08aa8,#e0608a)" : (dark ? "rgba(255,255,255,0.07)" : "#fff"),
-            color: on ? "#fff" : (dark ? "#cfe0d6" : "#9a6a8a"),
-            boxShadow: on ? "0 3px 10px rgba(224,96,138,0.4)" : "none",
+            flex: "1 1 auto", minWidth: 0, padding: "0 1px", cursor: on ? "default" : "pointer", fontFamily: font, lineHeight: 1.1,
+            ...G9(on ? "tab_on" : "tab_off", "7px"), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+            minHeight: 48, transform: on ? "translateY(-1px) scale(1.04)" : "none", filter: on ? "drop-shadow(0 0 6px rgba(255,120,200,0.55))" : "none",
           }}>
-            <div style={{ fontSize: 15 }}>{t.ic}</div>
-            <div style={{ fontSize: 7.5, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.name}</div>
+            {gi ? <GIco n={gi} size={on ? 26 : 22} style={{ margin: "-4px 0 0", filter: on ? "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" : "drop-shadow(0 2px 2px rgba(0,0,0,0.45)) saturate(0.75) brightness(0.9)" }} /> : <div style={{ fontSize: 15 }}>{t.ic}</div>}
+            <div style={{ fontSize: 8, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "clip", maxWidth: "100%", marginBottom: -2,
+              color: on ? "#fff" : "#cbb8e6", textShadow: on ? "0 1px 0 #7a1446, 0 0 4px rgba(120,10,70,0.8)" : "0 1px 0 #120a20" }}>{GUI_TAB_NAME[t.k] || t.name}</div>
           </button>
         );
       })}
@@ -63639,7 +63659,13 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
     }}>{n > 99 ? "99+" : n}</span>
   ) : null);
 
-  const closeBtn = (name) => (
+  const closeBtn = (name, game) => game ? (   // 🎮 v771 ปุ่มปิดแบบเกม — ทับทิมกรอบทอง (หน้าต่างกลุ่มสกิล)
+    <div style={{ position: "sticky", top: 0, height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 }}>
+      <button onClick={() => setUi((u) => ({ ...u, [name]: false }))} title="ปิด" style={{ marginRight: -6, marginTop: 4, width: 40, height: 40, padding: 0, border: "none", background: "transparent", cursor: "pointer", pointerEvents: "auto", flexShrink: 0 }}>
+        <GIco n="close" size={40} />
+      </button>
+    </div>
+  ) : (
     <div style={{ position: "sticky", top: "calc(env(safe-area-inset-top) + 6px)", height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 }}>
       <button onClick={() => setUi((u) => ({ ...u, [name]: false }))} style={{
         marginRight: -2, width: 34, height: 34, borderRadius: 999,
@@ -64313,8 +64339,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
             const D = pickId && G.skillDetail ? G.skillDetail(pickId) : null;
             const wide = _uiWideModal;   // อิงความกว้างของกรอบมาตรฐาน ไม่ใช่ความกว้างจอ
             return (
-            <div style={SKILL_SHELL}>
-              {closeBtn("skillBoardOpen")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("skillBoardOpen", true)}
               {skillTabs("skillBoardOpen")}
               <div style={{ ...SKILL_DARK, background: "radial-gradient(120% 50% at 50% 0%, #2e2466 0%, #17123a 55%, #0c0a22 100%)", border: "2px solid #3a2a6a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(20,10,50,0.45)" }}>
               {/* 📖 หัวกระดานแบบเกม — ไอคอนตำราเรืองแสง · ชื่อ · กล่องแต้มสกิล */}
@@ -65824,8 +65850,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         const prog = maxed ? 1 : Math.min(1, lvNow / need);
         return (
           <div onClick={() => setUi((u) => ({ ...u, awakenOpen: false }))} style={{ position: "absolute", inset: 0, zIndex: 57 }}>
-            <div onClick={(e) => e.stopPropagation()} style={SKILL_SHELL}>
-              {closeBtn("awakenOpen")}
+            <div onClick={(e) => e.stopPropagation()} style={SKILL_SHELL_G}>
+              {closeBtn("awakenOpen", true)}
               {skillTabs("awakenOpen")}
               <div style={{ ...SKILL_DARK,
                 background: "radial-gradient(120% 55% at 50% 0%, #6a3ab8 0%, #33186a 50%, #140828 100%)",
@@ -65943,8 +65969,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         };
         const sel = QI.list.find((x) => x.id === ui.qingSel) || QI.list.find((x) => !x.learned) || QI.list[QI.list.length - 1];
         return (
-          <div style={SKILL_SHELL}>
-            {closeBtn("qingOpen")}
+          <div style={SKILL_SHELL_G}>
+            {closeBtn("qingOpen", true)}
             {skillTabs("qingOpen")}
             {masterySub("qingOpen")}
             <div style={{ ...SKILL_DARK,
@@ -69253,111 +69279,127 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               ["⚔️", "โจมตี", P.atk], ["🛡️", "ป้องกัน", P.def], ["❤️", "เลือด", `${P.hp}/${P.maxHp}`], ["💧", "มานา", `${P.mp}/${P.maxMp}`],
               ["🎯", "คริ", `${P.crit}%`], ["💥", "ดาเมจคริ", critDmg != null ? `${critDmg}%` : "-"], ["🍀", "โชค", P.luck], ["💨", "หลบ", `${P.eva}%`], ["⚡", "ความเร็ว", P.spd],
             ];
+            // 🎮 v771 หัวข้อย่อยแบบเกม — ป้ายภาพวาด (ม่วงขอบทองแดง · เปิดอยู่ = ทองชมพูเรืองแสง) + ไอคอนวาดมือ
+            const SEC_GI = { title: "sec_title", path: "sec_path", ult: "sec_ult", respec: "sec_respec" };
             const secHead = (k, icon, label, value, col, bg) => (
               <button onClick={() => tog(k)} style={{
-                width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", borderRadius: 12, cursor: "pointer",
-                border: sec === k ? `2px solid ${col}` : "1.5px solid #ece4da", background: sec === k ? "#fff" : bg, fontFamily: font, textAlign: "left",
+                width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "0 3px", cursor: "pointer", fontFamily: font, textAlign: "left",
+                ...G9(sec === k ? "tab_on" : "tab_off", "10px"), minHeight: 50,
               }}>
-                <span style={{ fontSize: 18, lineHeight: 1 }}>{icon}</span>
+                {SEC_GI[k] ? <GIco n={SEC_GI[k]} size={32} style={{ margin: "-8px 0" }} /> : <span style={{ fontSize: 18, lineHeight: 1 }}>{icon}</span>}
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 900, color: col }}>{label}</span>
-                  <span style={{ display: "block", fontSize: 10, fontWeight: 700, color: "#8a8070", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</span>
+                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 900, ...GTXT, color: sec === k ? "#fff" : "#ffe08a" }}>{label}</span>
+                  <span style={{ display: "block", fontSize: 10, fontWeight: 700, color: sec === k ? "#ffe6f4" : "#c2b2dc", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</span>
                 </span>
-                <span style={{ fontSize: 11, color: col, fontWeight: 900 }}>{sec === k ? "▲" : "▼"}</span>
+                <span style={{ fontSize: 11, color: "#ffe08a", fontWeight: 900, textShadow: "0 1px 0 #1a0f2e" }}>{sec === k ? "▲" : "▼"}</span>
               </button>
             );
+            const POR_CLS = { warrior: 1, aegis: 1, lancer: 1, samurai: 1, assassin: 1, boxer: 1, office: 1, archer: 1, mage: 1, coder: 1, tamer: 1 };
             return (
-            <div style={SKILL_SHELL}>
-              {closeBtn("skillPanel")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("skillPanel", true)}
               {skillTabs("skillPanel")}
-              {/* 🪪 การ์ดฮีโร่แบบเกม — แบนเนอร์สีประจำอาชีพ · ป้ายเลเวลวงกลม · พลังรบเรืองแสง · ไทล์ค่าสถานะมีวงไอคอนสี */}
+              {/* 🎮 v771 การ์ดฮีโร่แบบเกม — กรอบทองภาพวาด · ภาพประจำอาชีพในวงปีกทอง · ป้ายพลังรบไขว้ดาบ · หลอดเลือด/มานากรอบทอง · ไทล์ค่าสถานะไอคอนวาดมือ */}
               {(() => {
-                const TILE = { "โจมตี": ["#ff7a5a", "#c0402a"], "ป้องกัน": ["#6ab0ff", "#2a6ac0"], "เลือด": ["#ff6a8a", "#c02a50"], "มานา": ["#5ac8ff", "#1a7ac0"],
-                  "คริ": ["#ffb03a", "#c0701a"], "ดาเมจคริ": ["#ff5a3a", "#b02a1a"], "โชค": ["#5ad07a", "#2a8a4a"], "หลบ": ["#9a8aff", "#5a4ac0"], "ความเร็ว": ["#ffd84a", "#b08a10"] };
                 const hpPct = P.maxHp ? Math.max(0, Math.min(100, (P.hp / P.maxHp) * 100)) : 100, mpPct = P.maxMp ? Math.max(0, Math.min(100, (P.mp / P.maxMp) * 100)) : 100;
+                const por = ui.cls && POR_CLS[ui.cls] ? GUI("por_" + ui.cls) : null;
+                const TILES = [["atk", "โจมตี", P.atk], ["def", "ป้องกัน", P.def], ["crit", "คริ", `${P.crit}%`], ["critdmg", "ดาเมจคริ", critDmg != null ? `${critDmg}%` : "-"], ["luck", "โชค", P.luck],
+                  ["eva", "หลบ", `${P.eva}%`], ["spd", "ความเร็ว", P.spd], ["hp", "เลือดสูงสุด", P.maxHp], ["mp", "มานาสูงสุด", P.maxMp]];
+                const bar = (gi, v, mx, pc, c1, c2) => (
+                  <div key={gi} style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
+                    <GIco n={gi} size={22} style={{ position: "relative", zIndex: 2, marginRight: -8 }} />
+                    <div style={{ position: "relative", flex: 1, height: 18, ...G9("bar", "6px 12px"), boxSizing: "border-box" }}>
+                      <div style={{ height: "100%", width: `${pc}%`, borderRadius: 3, background: `linear-gradient(180deg,${c1},${c2})`, boxShadow: `0 0 6px ${c1}` }} />
+                      <div style={{ position: "absolute", left: -12, right: -12, top: -6, bottom: -6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums" }}>{v}/{mx}</div>
+                    </div>
+                  </div>
+                );
                 return (
-                  <div style={{ borderRadius: 18, overflow: "hidden", marginBottom: 9, border: "2px solid #3a2a5a", boxShadow: `0 0 0 2px #f5c542, 0 8px 22px rgba(40,20,60,0.35)` }}>
-                    {/* แบนเนอร์หัวการ์ด */}
-                    <div style={{ position: "relative", padding: "12px 12px 10px", background: `radial-gradient(120% 140% at 0% 0%, ${hex}ee 0%, #3a2458 55%, #1c1230 100%)` }}>
-                      <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 6px, transparent 6px 14px)", pointerEvents: "none" }} />
-                      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10 }}>
-                        <div style={{ position: "relative", flex: "none" }}>
-                          <div style={{ width: 58, height: 58, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, background: `radial-gradient(circle, #fff 0%, ${hex}88 70%, ${hex}44 100%)`, boxShadow: `0 0 16px ${hex}, inset 0 -3px 6px rgba(0,0,0,0.2)`, border: "2px solid rgba(255,255,255,0.85)" }}>{P.classEmoji || "🧍"}</div>
-                          <div style={{ position: "absolute", left: "50%", bottom: -9, transform: "translateX(-50%)", minWidth: 40, padding: "1px 7px", borderRadius: 999, background: "linear-gradient(180deg,#ffe98a,#e8a020)", border: "2px solid #fff", color: "#5a3a08", fontSize: 10.5, fontWeight: 900, textAlign: "center", whiteSpace: "nowrap", boxShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>Lv.{P.level}</div>
+                  <div style={{ ...G9("panel", "11px"), marginBottom: 7, padding: "0 1px 2px" }}>
+                    <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 6, borderRadius: 10, background: `radial-gradient(130% 150% at 0% 0%, ${hex}77 0%, rgba(60,36,96,0.35) 55%, rgba(0,0,0,0) 100%)` }}>
+                      {/* ภาพประจำอาชีพในวงทองปีกนางฟ้า + เลเวลบนป้ายใต้วง */}
+                      <div style={{ position: "relative", width: 88, height: 87, flex: "none", margin: "-2px -4px -4px -6px" }}>
+                        <div style={{ position: "absolute", left: 17, top: 18, width: 53, height: 53, borderRadius: "50%", overflow: "hidden", background: `radial-gradient(circle at 50% 35%, ${hex}, #1a1030)` }}>
+                          {por ? <img src={por} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                            : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>{P.classEmoji || "🧍"}</div>}
                         </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 17, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 rgba(0,0,0,0.4)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{P.name}</div>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
-                            <span style={{ fontSize: 9.5, fontWeight: 900, color: "#fff", background: `${hex}cc`, border: "1px solid rgba(255,255,255,0.5)", borderRadius: 999, padding: "1px 8px" }}>{P.className}</span>
-                            {P.path && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "1px 8px", maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{P.pathEmoji} {P.path}</span>}
-                            {P.title && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "1px 8px", maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>🏅 {P.title}</span>}
-                          </div>
-                        </div>
-                        <div style={{ flex: "none", textAlign: "center", padding: "5px 10px", borderRadius: 12, background: "linear-gradient(180deg,rgba(0,0,0,0.45),rgba(0,0,0,0.25))", border: "1.5px solid #f5c54299", boxShadow: "0 0 12px rgba(245,197,66,0.35)", marginRight: 30 }}>
-                          <div style={{ fontSize: 8.5, fontWeight: 900, color: "#f5d88a", letterSpacing: "0.12em" }}>⚔️ พลังรบ</div>
-                          <div style={{ fontSize: 16, fontWeight: 900, color: "#ffd24a", textShadow: "0 0 8px rgba(255,200,60,0.8)", fontVariantNumeric: "tabular-nums" }}>{P.power != null ? P.power.toLocaleString() : "-"}</div>
+                        <img src={GUI("pframe")} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: 88, height: 87, pointerEvents: "none" }} />
+                        <div style={{ position: "absolute", left: 0, right: 2, top: 67, textAlign: "center", fontSize: 10, fontWeight: 900, color: "#4a2a04", textShadow: "0 1px 0 rgba(255,240,190,0.8)", fontVariantNumeric: "tabular-nums" }}>Lv.{P.level}</div>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 16, fontWeight: 900, ...GTXT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{P.name}</div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginTop: 3 }}>
+                          <span style={{ fontSize: 9.5, fontWeight: 900, color: "#fff", background: `linear-gradient(180deg,${hex},${hex}aa)`, border: "1px solid #f5c542", borderRadius: 6, padding: "1px 7px", textShadow: "0 1px 0 rgba(0,0,0,0.5)" }}>{P.className}</span>
+                          {P.path && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{P.pathEmoji} {P.path}</span>}
+                          {P.title && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>🏅 {P.title}</span>}
                         </div>
                       </div>
-                      {/* แถบเลือด / มานา */}
-                      <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginTop: 14 }}>
-                        {[["❤️", P.hp, P.maxHp, hpPct, "#ff5a7a", "#c02a4a"], ["💧", P.mp, P.maxMp, mpPct, "#4ac8ff", "#1a6ac0"]].map(([ic, v, mx, pc, c1, c2]) => (
-                          <div key={ic} style={{ position: "relative", height: 18, borderRadius: 999, background: "rgba(0,0,0,0.45)", border: "1.5px solid rgba(255,255,255,0.35)", overflow: "hidden" }}>
-                            <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${pc}%`, background: `linear-gradient(180deg,${c1},${c2})`, boxShadow: `0 0 8px ${c1}` }} />
-                            <div style={{ position: "relative", fontSize: 10, fontWeight: 900, color: "#fff", textAlign: "center", lineHeight: "15px", textShadow: "0 1px 2px rgba(0,0,0,0.7)", fontVariantNumeric: "tabular-nums" }}>{ic} {v}/{mx}</div>
-                          </div>
-                        ))}
+                      {/* ป้ายพลังรบ (ดาบไขว้) */}
+                      <div style={{ position: "relative", width: 92, height: 68, flex: "none", marginRight: 2 }}>
+                        <img src={GUI("power")} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }} />
+                        <div style={{ position: "absolute", left: 0, right: 0, top: 29, textAlign: "center", fontSize: 7.5, fontWeight: 900, color: "#f5d88a", letterSpacing: "0.08em", textShadow: "0 1px 0 #000" }}>พลังรบ</div>
+                        <div style={{ position: "absolute", left: 0, right: 0, top: 37, textAlign: "center", fontSize: 15, fontWeight: 900, ...GGOLD, fontVariantNumeric: "tabular-nums" }}>{P.power != null ? P.power.toLocaleString() : "-"}</div>
                       </div>
                     </div>
-                    {/* ไทล์ค่าสถานะ */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, padding: 9, background: "linear-gradient(180deg,#2a2040,#221a34)" }}>
-                      {STATS.filter(([, nm]) => nm !== "เลือด" && nm !== "มานา").concat([["❤️", "เลือดสูงสุด", P.maxHp], ["💧", "มานาสูงสุด", P.maxMp]]).map(([ic, nm, v]) => {
-                        const tc = TILE[nm] || TILE[nm.replace("สูงสุด", "")] || ["#c0a0ff", "#6a4ac0"];
-                        return (
-                          <div key={nm} style={{ position: "relative", display: "flex", alignItems: "center", gap: 6, padding: "6px 7px", borderRadius: 12, background: `linear-gradient(135deg, ${tc[1]}55, rgba(255,255,255,0.05))`, border: `1px solid ${tc[0]}66`, overflow: "hidden" }}>
-                            <span style={{ width: 26, height: 26, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, background: `radial-gradient(circle at 35% 30%, ${tc[0]}, ${tc[1]})`, boxShadow: `0 0 8px ${tc[0]}88, inset 0 -2px 3px rgba(0,0,0,0.25)` }}>{ic}</span>
-                            <span style={{ minWidth: 0 }}>
-                              <span style={{ display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nm}</span>
-                              <span style={{ display: "block", fontSize: 13, fontWeight: 900, color: "#fff", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", textShadow: `0 0 6px ${tc[0]}99` }}>{v}</span>
-                            </span>
-                          </div>
-                        );
-                      })}
+                    {/* หลอดเลือด / มานา */}
+                    <div style={{ display: "flex", gap: 8, margin: "4px 4px 6px" }}>
+                      {bar("st_hp", P.hp, P.maxHp, hpPct, "#ff6a8a", "#c0203e")}
+                      {bar("st_mp", P.mp, P.maxMp, mpPct, "#5ad0ff", "#1a6ac0")}
+                    </div>
+                    {/* ไทล์ค่าสถานะ — ไอคอนวาดมือ · ตัวเลขใหญ่ */}
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 4 }}>
+                      {TILES.map(([k, nm, v]) => (
+                        <div key={k} style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 5px", borderRadius: 9, background: "linear-gradient(180deg,rgba(255,255,255,0.07),rgba(0,0,0,0.28))", border: "1px solid rgba(245,197,66,0.28)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)", minWidth: 0 }}>
+                          <GIco n={GUI_STAT[k]} size={28} />
+                          <span style={{ minWidth: 0 }}>
+                            <span style={{ display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nm}</span>
+                            <span style={{ display: "block", fontSize: 13, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{v}</span>
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 );
               })()}
-              {/* ⚡ แต้มรอใช้ (ไอคอนแต้มเด้ง) + ปุ่มไปกระดานสกิล */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginBottom: 9 }}>
-                {[["💪", "แต้มสถานะ", ui.statPts || 0, "#ff8ac0", "#c0407a"], ["📖", "แต้มสกิล", ui.sp || 0, "#8ab0ff", "#4a5ac0"]].map(([ic, nm, n, c1, c2]) => (
-                  <div key={nm} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 14, background: n > 0 ? `linear-gradient(135deg,${c1},${c2})` : "linear-gradient(135deg,#d8d4e0,#b8b4c4)", boxShadow: n > 0 ? `0 3px 0 ${c2}, 0 0 12px ${c1}88` : "0 3px 0 #9a96a6", animation: n > 0 ? "todoPop 2.4s ease-in-out infinite" : "none" }}>
-                    <span style={{ fontSize: 22, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))" }}>{ic}</span>
+              {/* 🎮 แต้มรอใช้ — ป้ายกรอบทองพร้อมไอคอนวาดมือ (มีแต้ม = เรืองแสงเด้ง) */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 7 }}>
+                {[["pt_stat", "แต้มสถานะ", ui.statPts || 0, "#ff7ac0"], ["pt_skill", "แต้มสกิล", ui.sp || 0, "#8ab0ff"]].map(([gi, nm, n, c1]) => (
+                  <div key={nm} style={{ ...G9("panel", "10px"), display: "flex", alignItems: "center", gap: 6, padding: "0 2px", minHeight: 44, minWidth: 0,
+                    filter: n > 0 ? "none" : "saturate(0.6) brightness(0.85)" }}>
+                    <GIco n={gi} size={38} style={{ margin: "-6px 0", animation: n > 0 ? "todoPop 2.4s ease-in-out infinite" : "none", filter: n > 0 ? `drop-shadow(0 0 6px ${c1})` : "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" }} />
                     <span style={{ minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: 9.5, fontWeight: 900, color: "rgba(255,255,255,0.9)" }}>{nm}</span>
-                      <span style={{ display: "block", fontSize: 18, fontWeight: 900, color: "#fff", lineHeight: 1.05, textShadow: "0 2px 0 rgba(0,0,0,0.25)", fontVariantNumeric: "tabular-nums" }}>{n}</span>
+                      <span style={{ display: "block", fontSize: 10, fontWeight: 900, color: c1, textShadow: "0 1px 0 #120a20" }}>{nm}</span>
+                      <span style={{ display: "block", fontSize: 21, fontWeight: 900, lineHeight: 1, ...GGOLD, fontVariantNumeric: "tabular-nums" }}>{n}</span>
                     </span>
                   </div>
                 ))}
               </div>
               <button onClick={() => { setUi((u) => ({ ...u, skillPanel: false })); G.toggleSkillBoard(); }} style={{
-                width: "100%", marginBottom: 9, padding: "10px 12px", borderRadius: 14, border: "2px solid #4ad08a", cursor: "pointer", fontFamily: font, textAlign: "left",
-                display: "flex", alignItems: "center", gap: 9, background: "linear-gradient(135deg,#1d4a36,#0f2a20)", boxShadow: "0 4px 0 #0a1c14, 0 0 14px rgba(74,208,138,0.35)",
+                width: "100%", marginBottom: 8, padding: "0 2px", cursor: "pointer", fontFamily: font, textAlign: "left",
+                display: "flex", alignItems: "center", gap: 8, ...G9("btn_green", "12px 14px"), minHeight: 50,
               }}>
-                <span style={{ width: 34, height: 34, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, background: "radial-gradient(circle,#8affc0,#2a9a5a)", boxShadow: "0 0 10px #4ad08a" }}>📖</span>
+                <GIco n="tab_skills" size={34} style={{ margin: "-8px 0" }} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 13, fontWeight: 900, color: "#bfffd8", textShadow: "0 1px 0 rgba(0,0,0,0.5)" }}>อัพสกิล / ท่าไม้ตาย</span>
-                  <span style={{ display: "block", fontSize: 9.5, color: "#7fcea0" }}>เปิดกระดานวิชาสกิล · เพดาน Lv.{ui.skillCap || 1}</span>
+                  <span style={{ display: "block", fontSize: 13.5, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a4a1e, 0 0 4px rgba(0,40,10,0.8)" }}>อัพสกิล / ท่าไม้ตาย</span>
+                  <span style={{ display: "block", fontSize: 9.5, fontWeight: 800, color: "#e2ffe9", textShadow: "0 1px 0 #0a4a1e" }}>เปิดกระดานวิชาสกิล · เพดาน Lv.{ui.skillCap || 1}</span>
                 </span>
-                {(ui.sp || 0) > 0 && <span style={{ fontSize: 11, fontWeight: 900, color: "#3a2a08", background: "linear-gradient(180deg,#ffe98a,#f5b82a)", borderRadius: 999, padding: "3px 9px", boxShadow: "0 2px 0 #b07a10" }}>⚡ {ui.sp}</span>}
-                <span style={{ fontSize: 20, color: "#7fcea0", fontWeight: 900 }}>›</span>
+                {(ui.sp || 0) > 0 && <span style={{ fontSize: 11, fontWeight: 900, color: "#3a2a08", background: "linear-gradient(180deg,#ffe98a,#f5b82a)", border: "1.5px solid #fff3c0", borderRadius: 999, padding: "2px 8px", boxShadow: "0 2px 0 #8a5a08" }}>⚡ {ui.sp}</span>}
+                <span style={{ fontSize: 22, color: "#fff", fontWeight: 900, textShadow: "0 2px 0 #0a4a1e" }}>›</span>
               </button>
-              {/* 💪 อัพค่าสถานะ — แถวแบบเกม: วงไอคอนสี · เลเวล · แถบความคืบหน้าถึงขั้นแต้มถัดไป · ปุ่มนูน */}
-              <div style={{ borderRadius: 16, padding: "10px 10px 8px", marginBottom: 9, background: "linear-gradient(180deg,#2a2040,#1e1830)", border: "2px solid #4a3a6a", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-                  <div style={{ flex: 1, fontSize: 13, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,0.5)" }}>💪 อัพค่าสถานะ <span style={{ fontSize: 11, color: (ui.statPts || 0) > 0 ? "#ff9ad0" : "#9a8ab8" }}>· มี {ui.statPts || 0} แต้ม</span></div>
+              {/* 🎮 อัพค่าสถานะ — ริบบิ้นหัวข้อ · แถวไอคอนวาดมือ · ปุ่มอัญมณีสีฟ้า */}
+              <div style={{ ...G9("panel", "11px"), marginBottom: 8, padding: "0 2px 2px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 6px" }}>
+                  <div style={{ flex: 1, minWidth: 0, ...G9("ribbon", "0 26px"), height: 30, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginLeft: -4 }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #6a0a2a, 0 0 4px rgba(80,0,30,0.9)", whiteSpace: "nowrap" }}>อัพค่าสถานะ</span>
+                    <span style={{ fontSize: 10.5, fontWeight: 900, color: "#ffe9a8", textShadow: "0 1px 0 #6a0a2a", whiteSpace: "nowrap" }}>· {ui.statPts || 0} แต้ม</span>
+                  </div>
                   <button onClick={() => G.autoAllocStats()} disabled={(ui.statPts || 0) <= 0} title={ui.cls && G.STAT_RECO && G.STAT_RECO[ui.cls] ? G.STAT_RECO[ui.cls].desc : ""} style={{
-                    padding: "5px 11px", borderRadius: 999, border: "none", cursor: (ui.statPts || 0) > 0 ? "pointer" : "default", fontFamily: font,
-                    fontSize: 10.5, fontWeight: 900, color: "#fff", background: (ui.statPts || 0) > 0 ? "linear-gradient(180deg,#6ae08a,#2a9a4a)" : "#5a5470", boxShadow: (ui.statPts || 0) > 0 ? "0 2px 0 #1a6a30" : "none",
-                  }}>🎯 อัพอัตโนมัติ</button>
+                    flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "0 2px", minHeight: 34, cursor: (ui.statPts || 0) > 0 ? "pointer" : "default", fontFamily: font,
+                    ...G9("btn_gold", "10px 12px"), filter: (ui.statPts || 0) > 0 ? "none" : "grayscale(1) brightness(0.65)",
+                  }}>
+                    <GIco n="auto" size={22} style={{ margin: "-6px 0" }} />
+                    <span style={{ fontSize: 10.5, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 #7a3a00, 0 0 3px rgba(90,40,0,0.8)", whiteSpace: "nowrap" }}>อัพอัตโนมัติ</span>
+                  </button>
                 </div>
                 {Object.entries(G.STAT_INFO || {}).map(([k, inf]) => {
                   const rank = (ui.baseStats || {})[k] || 0;
@@ -69365,27 +69407,27 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   const can = (ui.statPts || 0) >= c2;
                   const pc = ((rank % 10) / 10) * 100;
                   return (
-                    <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, borderRadius: 12, padding: "6px 7px 6px 7px", marginBottom: 5, background: "linear-gradient(90deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))", border: "1px solid rgba(255,255,255,0.1)" }}>
-                      <span style={{ width: 32, height: 32, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, background: "radial-gradient(circle at 35% 30%, #fff, #d8cff0 70%)", boxShadow: "inset 0 -2px 3px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.3)" }}>{inf.emoji}</span>
+                    <div key={k} style={{ display: "flex", alignItems: "center", gap: 7, padding: "4px 3px 5px", borderBottom: "1px solid rgba(245,197,66,0.16)" }}>
+                      {GUI_STAT[k] ? <GIco n={GUI_STAT[k]} size={34} /> : <span style={{ width: 34, textAlign: "center", fontSize: 20 }}>{inf.emoji}</span>}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-                          <span style={{ fontSize: 12, fontWeight: 900, color: "#fff" }}>{inf.name}</span>
-                          <span style={{ fontSize: 10.5, fontWeight: 900, color: "#ffd76a" }}>Lv.{rank}</span>
-                          <span style={{ fontSize: 8.5, color: "#a89cc8", marginLeft: "auto", whiteSpace: "nowrap" }}>{inf.per}</span>
+                          <span style={{ fontSize: 12.5, fontWeight: 900, ...GTXT }}>{inf.name}</span>
+                          <span style={{ fontSize: 11, fontWeight: 900, ...GGOLD }}>Lv.{rank}</span>
+                          <span style={{ fontSize: 8.5, color: "#b4a6d0", marginLeft: "auto", whiteSpace: "nowrap" }}>{inf.per}</span>
                         </div>
-                        <div title="ความคืบหน้าถึงขั้นที่ใช้แต้มเพิ่ม" style={{ height: 5, borderRadius: 999, background: "rgba(0,0,0,0.4)", marginTop: 4, overflow: "hidden" }}>
-                          <div style={{ width: `${pc}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#8ab0ff,#ff8ac0)" }} />
+                        <div title="ความคืบหน้าถึงขั้นที่ใช้แต้มเพิ่ม" style={{ height: 6, borderRadius: 999, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(245,197,66,0.35)", marginTop: 4, overflow: "hidden" }}>
+                          <div style={{ width: `${pc}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#ffe27a,#ff8ac0)", boxShadow: "0 0 5px rgba(255,200,120,0.7)" }} />
                         </div>
                       </div>
                       <button onClick={() => G.allocStat(k)} disabled={!can} style={{
-                        minWidth: 52, height: 32, borderRadius: 10, border: "none", cursor: can ? "pointer" : "default", flex: "none", padding: "0 8px",
-                        fontSize: 13, fontWeight: 900, fontFamily: font, color: can ? "#fff" : "#8a849a",
-                        background: can ? "linear-gradient(180deg,#6ac0ff,#2a78d0)" : "#3e3852", boxShadow: can ? "0 3px 0 #1a4a90, 0 0 8px rgba(106,192,255,0.5)" : "inset 0 1px 0 rgba(255,255,255,0.05)", textShadow: can ? "0 1px 1px rgba(0,0,0,0.35)" : "none",
-                      }}>＋{c2 > 1 ? <span style={{ fontSize: 10, opacity: 0.9 }}> {c2}</span> : ""}</button>
+                        minWidth: 56, minHeight: 34, cursor: can ? "pointer" : "default", flex: "none", padding: "0 2px",
+                        fontSize: 15, fontWeight: 900, fontFamily: font, color: "#fff", textShadow: "0 2px 0 #0a2a6a, 0 0 3px rgba(0,20,60,0.9)",
+                        ...G9("btn_blue", "10px 12px"), filter: can ? "none" : "grayscale(1) brightness(0.6)",
+                      }}>＋{c2 > 1 ? <span style={{ fontSize: 11 }}> {c2}</span> : ""}</button>
                     </div>
                   );
                 })}
-                <div style={{ fontSize: 9, color: "#9a8eb8", marginTop: 4 }}>ได้ 3 แต้ม/เลเวล · ทุก 10 ระดับของค่านั้นใช้แต้มเพิ่ม 1 (เลขบนปุ่ม) · แถบใต้ชื่อ = ใกล้ขั้นถัดไป</div>
+                <div style={{ fontSize: 9, color: "#a89cc8", marginTop: 5, padding: "0 2px" }}>ได้ 3 แต้ม/เลเวล · ทุก 10 ระดับของค่านั้นใช้แต้มเพิ่ม 1 (เลขบนปุ่ม) · แถบใต้ชื่อ = ใกล้ขั้นถัดไป</div>
               </div>
               {/* 📂 หัวข้อย่อยพับได้ — ฉายา · สายอาชีพขั้นสูง · ท่าไม้ตาย · รีเซ็ตแต้ม */}
               <div style={{ display: "grid", gridTemplateColumns: wideS ? "1fr 1fr" : "1fr", gap: 6 }}>
@@ -70281,8 +70323,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
 
           {/* 🌳 SKILL TREE panel — passive nodes */}
           {ui.treeOpen && (
-            <div style={SKILL_SHELL}>
-              {closeBtn("treeOpen")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("treeOpen", true)}
               {skillTabs("treeOpen")}
               {/* 🌳 ต้นไม้ทักษะแบบเกม — พื้นป่ามืด · โหนดวงกลมเรืองแสงต่อกันด้วยกิ่ง · วงแหวนบอกเลเวล · สถานะ ล็อก/อัปได้/ปลดแล้ว/เต็ม */}
               <div style={{ borderRadius: 18, overflow: "hidden", border: "2px solid #2a5a3a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(10,40,20,0.4)", background: "radial-gradient(120% 60% at 50% 0%, #1f4a30 0%, #10261a 55%, #0a1810 100%)" }}>
@@ -70407,8 +70449,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
 
           {/* ✨ constellation board */}
           {ui.constOpen && (
-            <div style={SKILL_SHELL}>
-              {closeBtn("constOpen")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("constOpen", true)}
               {skillTabs("constOpen")}
               {(() => {
                 const cls = (G && G.cls) || ui.cls;
@@ -70519,8 +70561,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
 
           {/* ⚔️ weapon mastery panel */}
           {ui.masteryOpen && (
-            <div style={SKILL_SHELL}>
-              {closeBtn("masteryOpen")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("masteryOpen", true)}
               {skillTabs("masteryOpen")}
               {masterySub("masteryOpen")}
               {(() => {
