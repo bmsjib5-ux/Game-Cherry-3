@@ -250,3 +250,10 @@ items/ (v777) — painted equipment icons, one per weapon / off-hand / wearable 
 - Generated: Higgsfield (GPT Image 2.6, transparent background, 2k) as 10 sprite sheets of 16 (4x4) + 1 sheet of 9 (3x3)
 - Processed: split on the grid, slivers from neighbouring cells removed, alpha-trimmed, centred, 128px WebP
 - Used by ItIco in cherry-adventure.jsx (bag, equipped slots, item details, fashion, smith, tailor, shops, forge, market)
+
+held/ (v780) — the weapon picture actually held in the hand (106 files, 256px WebP), same art as items/
+- One per weapon / off-hand item, cut from the same 2k sprite sheets as the bag icons at 256px for a crisp in-hand look
+- Twin-dagger items (icon = a crossed pair) use a single-dagger version in the same design, generated as one extra
+  3x3 sheet (wfs, wis, wes, wws, wls, wDs, fg_dagger, lg_os, ohA2); ohAD = one fang cut from its pair
+- In game: a double-sided picture plane, grip placed from the handle→tip axis measured on each picture (HELD_AX),
+  turned around its long axis to face the camera; boxer gloves stay 3D (recoloured to match their icons)
