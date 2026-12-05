@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v771";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v772";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -63486,7 +63486,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
   };
   // 🎮 v771 กรอบหน้าต่างกลุ่มเมนูสกิลแบบเกม — กรอบทองฝังพลอย (Higgsfield) พื้นม่วงเข้ม แทนกรอบครีมขอบชมพูแบบหน้าเว็บ
   //    ใช้เฉพาะแท็บในกลุ่มสกิล (ทุกแท็บมีแผงเนื้อหาสีเข้มของตัวเองอยู่แล้ว) · หน้าต่างอื่นที่ใช้ SKILL_SHELL ยังเป็นกรอบครีมเหมือนเดิม
-  const SKILL_SHELL_G = { ...SKILL_SHELL, ...G9("frame", "22px"), padding: "0 7px 8px", borderRadius: 0, animation: UI_POP, color: "#efe6ff" };
+  const SKILL_SHELL_G = { ...SKILL_SHELL, ...G9("frame", "22px"), padding: "0 7px 8px", borderRadius: 0, animation: UI_POP, color: "#efe6ff",
+    overflowX: "hidden", overflowY: "auto", overflowWrap: "break-word", touchAction: "pan-y", overscrollBehavior: "contain" };   // ↕️ v772 เลื่อนขึ้นลงอย่างเดียว · ข้อความยาวตัดบรรทัด
   // 🌑 กล่องเนื้อหาธีมเข้ม — ใช้กับแท็บที่ออกแบบมาบนพื้นเข้ม (วิชาสกิล · วิชาตัวเบา)
   //     ห่อไว้ข้างในกรอบขาวเดียวกัน ตัวหนังสือเลยยังอ่านออกเหมือนเดิม
   const SKILL_DARK = { borderRadius: 13, padding: "11px 12px 12px", color: "#e6f0e2" };
@@ -63544,10 +63545,11 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
       })}
     </div>
   );
+  const _tabNarrow = typeof window !== "undefined" && window.innerWidth < 380 && !_uiWideModal;   // 📱 จอแคบ (iPhone SE/mini): แท็บ 2 แถว × 3 ชื่อจะไม่โดนตัด
   const skillTabs = (active, dark) => (
     // 🎮 v771 แท็บแบบเกม — ป้ายแท็บภาพวาด (ทองชมพูเรืองแสง = แท็บที่เปิดอยู่ · ม่วงขอบทองแดง = แท็บอื่น) + ไอคอนวาดมือชุดเดียวกัน
     <div style={{
-      display: "flex", gap: 2, marginBottom: 8, padding: "7px 0 5px", flexWrap: "nowrap", boxSizing: "border-box",
+      display: "flex", gap: 2, rowGap: 3, marginBottom: 8, padding: "7px 0 5px", flexWrap: _tabNarrow ? "wrap" : "nowrap", boxSizing: "border-box",
       paddingRight: 33,                      // ⛔ เว้นที่ให้ปุ่ม ✕ ที่ลอยอยู่มุมขวาบน
       position: "sticky", top: 0, zIndex: 11,
       background: "linear-gradient(180deg,#1d1433 82%,rgba(29,20,51,0))",
@@ -63557,12 +63559,12 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         const gi = GUI_TAB[t.k];
         return (
           <button key={t.k} onClick={() => { if (!on && G.skillTab) G.skillTab(t.k); }} title={t.name} style={{
-            flex: "1 1 auto", minWidth: 0, padding: "0 1px", cursor: on ? "default" : "pointer", fontFamily: font, lineHeight: 1.1,
+            flex: _tabNarrow ? "1 1 30%" : "1 1 auto", minWidth: 0, padding: "0 1px", cursor: on ? "default" : "pointer", fontFamily: font, lineHeight: 1.1,
             ...G9(on ? "tab_on" : "tab_off", "7px"), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
             minHeight: 48, transform: on ? "translateY(-1px) scale(1.04)" : "none", filter: on ? "drop-shadow(0 0 6px rgba(255,120,200,0.55))" : "none",
           }}>
             {gi ? <GIco n={gi} size={on ? 26 : 22} style={{ margin: "-4px 0 0", filter: on ? "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" : "drop-shadow(0 2px 2px rgba(0,0,0,0.45)) saturate(0.75) brightness(0.9)" }} /> : <div style={{ fontSize: 15 }}>{t.ic}</div>}
-            <div style={{ fontSize: 8, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "clip", maxWidth: "100%", marginBottom: -2,
+            <div style={{ fontSize: 8, fontWeight: 900, whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "center", maxWidth: "100%", marginBottom: -2,
               color: on ? "#fff" : "#cbb8e6", textShadow: on ? "0 1px 0 #7a1446, 0 0 4px rgba(120,10,70,0.8)" : "0 1px 0 #120a20" }}>{GUI_TAB_NAME[t.k] || t.name}</div>
           </button>
         );
@@ -64344,9 +64346,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               {skillTabs("skillBoardOpen")}
               <div style={{ ...SKILL_DARK, background: "radial-gradient(120% 50% at 50% 0%, #2e2466 0%, #17123a 55%, #0c0a22 100%)", border: "2px solid #3a2a6a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(20,10,50,0.45)" }}>
               {/* 📖 หัวกระดานแบบเกม — ไอคอนตำราเรืองแสง · ชื่อ · กล่องแต้มสกิล */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 6 }}>
                 <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#fff3c8,#e0a030 72%)", boxShadow: "0 0 14px #f5c542", border: "2px solid rgba(255,255,255,0.85)" }}>📖</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ flex: "1 1 100px", minWidth: 0 }}>
                   <div style={{ fontSize: 16, fontWeight: 900, color: "#fff4d0", textShadow: "0 0 10px rgba(255,210,120,0.6), 0 2px 0 rgba(0,0,0,0.4)" }}>วิชาสกิล</div>
                   <div style={{ fontSize: 9.5, color: "#b8b0e0", fontWeight: 700 }}>{((ui.skillMode || "basic") === "t4" && T4[ui.cls]) ? T4[ui.cls].label : (ui.skillMode || "basic") === "adv" ? "🌟 ชุดขั้นสูง" : "⚔️ ชุดพื้นฐาน"}</div>
                 </div>
@@ -64368,14 +64370,14 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     return (
                       <div key={row.tier} style={{ marginBottom: 12 }}>
                         {/* 🎀 ริบบิ้นหัวขั้น — สีประจำขั้น */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 6, padding: "5px 9px", borderRadius: 10, background: row.open ? `linear-gradient(90deg, ${TC[1]}, ${TC[0]}55 70%, transparent)` : "linear-gradient(90deg, rgba(255,255,255,0.08), transparent)", borderLeft: `4px solid ${row.open ? TC[0] : "#4a4666"}` }}>
-                          <span style={{ fontSize: 12, fontWeight: 900, color: row.open ? "#fff" : "#8a86a6", textShadow: row.open ? "0 1px 2px rgba(0,0,0,0.5)" : "none", whiteSpace: "nowrap" }}>{T.emoji} ขั้น {row.tier} · {T.name}</span>
-                          <span style={{ fontSize: 8.5, color: row.open ? "rgba(255,255,255,0.75)" : "#6a6688", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{T.desc}</span>
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 7, rowGap: 1, marginBottom: 6, padding: "5px 9px", borderRadius: 10, background: row.open ? `linear-gradient(90deg, ${TC[1]}, ${TC[0]}55 70%, transparent)` : "linear-gradient(90deg, rgba(255,255,255,0.08), transparent)", borderLeft: `4px solid ${row.open ? TC[0] : "#4a4666"}` }}>
+                          <span style={{ fontSize: 12, fontWeight: 900, color: row.open ? "#fff" : "#8a86a6", textShadow: row.open ? "0 1px 2px rgba(0,0,0,0.5)" : "none", whiteSpace: "nowrap", flex: "0 1 auto", minWidth: 0, overflowWrap: "break-word" }}>{T.emoji} ขั้น {row.tier} · {T.name}</span>
+                          <span style={{ flex: "1 1 140px", minWidth: 0, fontSize: 8.5, color: row.open ? "rgba(255,255,255,0.75)" : "#6a6688", whiteSpace: "normal", overflowWrap: "break-word" }}>{T.desc}</span>
                         </div>
                         {row.note && (
                           <div style={{ fontSize: 9.5, fontWeight: 800, color: "#e0a05a", background: "rgba(224,160,90,0.10)", border: "1px solid rgba(224,160,90,0.28)", borderRadius: 8, padding: "5px 8px", marginBottom: 5 }}>{row.note}</div>
                         )}
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
                           {row.cards.length === 0 && (
                             <div style={{ gridColumn: "1 / -1", fontSize: 9.5, color: "#5f7f6f", textAlign: "center", padding: "10px 0" }}>— ยังไม่มีท่าในขั้นนี้ —</div>
                           )}
@@ -64409,7 +64411,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                                   <div style={{ width: "100%", height: "100%", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22,
                                     background: c.open ? `radial-gradient(circle at 35% 30%, #fff, ${TC[0]}cc 70%)` : "radial-gradient(circle, #3a3656, #1c1a30)", filter: c.open ? "none" : "grayscale(1)" }}>{c.open ? <SkIco sk={c.sk} size={42} /> : <SkIco lock size={30} />}</div>
                                 </div>
-                                <div style={{ fontSize: 9.5, fontWeight: 900, color: c.open ? "#fff" : "#8a86a6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", padding: "0 2px", textShadow: c.open ? "0 1px 2px rgba(0,0,0,0.6)" : "none" }}>{c.sk.name}</div>
+                                <div style={{ fontSize: 9.5, fontWeight: 900, color: c.open ? "#fff" : "#8a86a6", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden", padding: "0 2px", textShadow: c.open ? "0 1px 2px rgba(0,0,0,0.6)" : "none" }}>{c.sk.name}</div>
                                 {/* 🔢 ปลดแล้วโชว์เลเวลท่า · ยังไม่ปลดโชว์เลเวลที่ต้องมี */}
                                 <div style={{ fontSize: 9, fontWeight: 900, color: c.open ? (DD && DD.maxed ? "#ffd76a" : "#c8f0ff") : "#ffb07a" }}>
                                   {c.open ? `Lv.${c.rank}`
@@ -65858,9 +65860,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 border: "2px solid #3a1a70", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(40,10,80,0.5)",
               }}>
                 {/* header */}
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 12 }}>
                   <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#f4e8ff,#9a5ae0 72%)", boxShadow: "0 0 14px #b07aff", border: "2px solid rgba(255,255,255,0.85)" }}>⚡</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ flex: "1 1 100px", minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 900, color: "#f6ecff", textShadow: "0 0 10px rgba(190,140,255,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>การตื่นพลัง</div>
                     <div style={{ fontSize: 10, fontWeight: 800, color: "#d8c0ff", marginTop: 2 }}>โบนัสถาวร +{cur * 5}% ทุกสเตตัส · +{cur * 2}% คริ</div>
                   </div>
@@ -65883,7 +65885,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     ) : (
                       <>
                         <div style={{ fontSize: 12.5, fontWeight: 900, color: "#fff", marginBottom: 6 }}>ครั้งที่ {cur + 1}</div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 6 }}>
                           <span style={{ padding: "3px 8px", borderRadius: 8, background: "rgba(0,0,0,0.35)", fontSize: 11, fontWeight: 900, color: "#ffe98a" }}>Lv.{m.at}</span>
                           <span style={{ color: "#c8a8ff", fontWeight: 900 }}>➜</span>
                           <span style={{ padding: "3px 8px", borderRadius: 8, background: "rgba(0,0,0,0.35)", fontSize: 11, fontWeight: 900, color: "#a8e0ff" }}>Lv.{m.to}</span>
@@ -65894,7 +65896,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   </div>
                 </div>
                 {/* tier track */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6, marginBottom: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(44px, 1fr))", gap: 6, marginBottom: 12 }}>
                   {tiers.map((tr, i) => {
                     const done = i < cur, now = i === cur;
                     return (
@@ -65903,7 +65905,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         border: now ? "2px solid #fff" : "1px solid rgba(255,255,255,0.12)",
                         boxShadow: done ? "0 2px 0 #9a6a10" : now ? "0 0 10px rgba(190,140,255,0.8)" : "none" }}>
                         <div style={{ fontSize: 9, fontWeight: 900, color: done ? "#5a3a08" : now ? "#fff" : "#8a78b0" }}>ขั้น {i + 1}</div>
-                        <div style={{ fontSize: 10.5, fontWeight: 900, color: done ? "#3a2408" : now ? "#ffe98a" : "#b0a0d0" }}>{done ? "✓" : `${tr.at}→${tr.to}`}</div>
+                        <div style={{ fontSize: 10.5, fontWeight: 900, color: done ? "#3a2408" : now ? "#ffe98a" : "#b0a0d0", overflowWrap: "break-word" }}>{done ? "✓" : `${tr.at}→\u200b${tr.to}`}</div>
                       </div>
                     );
                   })}
@@ -65943,11 +65945,11 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
           const sel = ui.qingSel === q.id;
           return (
             <button key={q.id} onClick={() => setUi((u) => ({ ...u, qingSel: u.qingSel === q.id ? null : q.id }))} style={{
-              position: "relative", width: wide ? 88 : 74, flexShrink: 0, padding: 0, cursor: "pointer", fontFamily: font,
+              position: "relative", flex: "1 1 0", maxWidth: wide ? 88 : 74, minWidth: 0, padding: 0, cursor: "pointer", fontFamily: font,
               background: "transparent", border: "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
             }}>
               <div style={{
-                width: wide ? 82 : 68, height: wide ? 82 : 68, borderRadius: 13, position: "relative",
+                width: "100%", maxWidth: wide ? 82 : 68, aspectRatio: "1 / 1", height: "auto", borderRadius: 13, position: "relative",
                 display: "flex", alignItems: "center", justifyContent: "center", fontSize: wide ? 36 : 30,
                 background: q.learned
                   ? "linear-gradient(155deg,#3f6a52,#1e3a2c)"
@@ -65977,9 +65979,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               background: "radial-gradient(120% 55% at 50% 0%, #2f6a4c 0%, #173a2a 50%, #0b1c14 100%)",
               border: "2px solid #1f4a34", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(10,40,25,0.45)",
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 6 }}>
                 <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#dfffe8,#3aa870 72%)", boxShadow: "0 0 14px #5ae0a0", border: "2px solid rgba(255,255,255,0.85)" }}>🍃</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ flex: "1 1 100px", minWidth: 0 }}>
                   <div style={{ fontSize: 16, fontWeight: 900, color: "#e8fff0", textShadow: "0 0 10px rgba(120,240,170,0.6), 0 2px 0 rgba(0,0,0,0.4)" }}>วิชาตัวเบา</div>
                   <div style={{ display: "flex", gap: 3, marginTop: 3 }}>{[1, 2, 3].map((i) => <span key={i} style={{ width: 22, height: 6, borderRadius: 3, background: i <= QI.step ? "linear-gradient(90deg,#ffe98a,#f0a82a)" : "rgba(255,255,255,0.15)", boxShadow: i <= QI.step ? "0 0 6px rgba(255,210,74,0.7)" : "none" }} />)}</div>
                 </div>
@@ -69316,7 +69318,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 );
                 return (
                   <div style={{ ...G9("panel", "11px"), marginBottom: 7, padding: "0 1px 2px" }}>
-                    <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 6, borderRadius: 10, background: `radial-gradient(130% 150% at 0% 0%, ${hex}77 0%, rgba(60,36,96,0.35) 55%, rgba(0,0,0,0) 100%)` }}>
+                    <div style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 10, background: `radial-gradient(130% 150% at 0% 0%, ${hex}77 0%, rgba(60,36,96,0.35) 55%, rgba(0,0,0,0) 100%)` }}>
                       {/* ภาพประจำอาชีพในวงทองปีกนางฟ้า + เลเวลบนป้ายใต้วง */}
                       <div style={{ position: "relative", width: 88, height: 87, flex: "none", margin: "-2px -4px -4px -6px" }}>
                         <div style={{ position: "absolute", left: 17, top: 18, width: 53, height: 53, borderRadius: "50%", overflow: "hidden", background: `radial-gradient(circle at 50% 35%, ${hex}, #1a1030)` }}>
@@ -69326,12 +69328,12 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         <img src={GUI("pframe")} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: 88, height: 87, pointerEvents: "none" }} />
                         <div style={{ position: "absolute", left: 0, right: 2, top: 67, textAlign: "center", fontSize: 10, fontWeight: 900, color: "#4a2a04", textShadow: "0 1px 0 rgba(255,240,190,0.8)", fontVariantNumeric: "tabular-nums" }}>Lv.{P.level}</div>
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 16, fontWeight: 900, ...GTXT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{P.name}</div>
+                      <div style={{ flex: "1 1 90px", minWidth: 0 }}>
+                        <div style={{ fontSize: 16, fontWeight: 900, ...GTXT, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{P.name}</div>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginTop: 3 }}>
                           <span style={{ fontSize: 9.5, fontWeight: 900, color: "#fff", background: `linear-gradient(180deg,${hex},${hex}aa)`, border: "1px solid #f5c542", borderRadius: 6, padding: "1px 7px", textShadow: "0 1px 0 rgba(0,0,0,0.5)" }}>{P.className}</span>
-                          {P.path && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{P.pathEmoji} {P.path}</span>}
-                          {P.title && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>🏅 {P.title}</span>}
+                          {P.path && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", whiteSpace: "normal", overflowWrap: "break-word" }}>{P.pathEmoji} {P.path}</span>}
+                          {P.title && <span style={{ fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", whiteSpace: "normal", overflowWrap: "break-word" }}>🏅 {P.title}</span>}
                         </div>
                       </div>
                       {/* ป้ายพลังรบ (ดาบไขว้) */}
@@ -69347,13 +69349,13 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       {bar("st_mp", P.mp, P.maxMp, mpPct, "#5ad0ff", "#1a6ac0")}
                     </div>
                     {/* ไทล์ค่าสถานะ — ไอคอนวาดมือ · ตัวเลขใหญ่ */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 4 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(84px, 1fr))", gap: 4 }}>
                       {TILES.map(([k, nm, v]) => (
                         <div key={k} style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 5px", borderRadius: 9, background: "linear-gradient(180deg,rgba(255,255,255,0.07),rgba(0,0,0,0.28))", border: "1px solid rgba(245,197,66,0.28)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)", minWidth: 0 }}>
                           <GIco n={GUI_STAT[k]} size={28} />
                           <span style={{ minWidth: 0 }}>
-                            <span style={{ display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nm}</span>
-                            <span style={{ display: "block", fontSize: 13, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{v}</span>
+                            <span style={{ display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{nm}</span>
+                            <span style={{ display: "block", fontSize: 13, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums", whiteSpace: "normal", overflowWrap: "anywhere" }}>{v}</span>
                           </span>
                         </div>
                       ))}
@@ -70329,9 +70331,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               {/* 🌳 ต้นไม้ทักษะแบบเกม — พื้นป่ามืด · โหนดวงกลมเรืองแสงต่อกันด้วยกิ่ง · วงแหวนบอกเลเวล · สถานะ ล็อก/อัปได้/ปลดแล้ว/เต็ม */}
               <div style={{ borderRadius: 18, overflow: "hidden", border: "2px solid #2a5a3a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(10,40,20,0.4)", background: "radial-gradient(120% 60% at 50% 0%, #1f4a30 0%, #10261a 55%, #0a1810 100%)" }}>
                 <div style={{ position: "relative", padding: "12px 12px 10px", background: "linear-gradient(180deg,rgba(90,200,120,0.18),rgba(0,0,0,0))", borderBottom: "1px solid rgba(120,220,150,0.18)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
                     <span style={{ width: 44, height: 44, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, background: "radial-gradient(circle,#c8ffd8,#3aa060 70%)", boxShadow: "0 0 14px #5ad08a", border: "2px solid rgba(255,255,255,0.8)" }}>🌳</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: "1 1 100px", minWidth: 0 }}>
                       <div style={{ fontSize: 16, fontWeight: 900, color: "#dfffe8", textShadow: "0 2px 0 rgba(0,0,0,0.45)" }}>ต้นไม้ทักษะ</div>
                       <div style={{ fontSize: 9.5, color: "#8fc8a0", fontWeight: 700 }}>พาสซีฟถาวร · แตะโหนดสีทองเพื่อปลด/อัป</div>
                     </div>
@@ -70380,7 +70382,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       {/* 📜 รายละเอียด */}
                       <div style={{ flex: 1, minWidth: 0, borderRadius: 12, padding: "7px 9px", background: rank > 0 ? "linear-gradient(90deg,rgba(90,224,138,0.18),rgba(255,255,255,0.03))" : "rgba(255,255,255,0.05)", border: `1px solid ${rank > 0 ? "rgba(90,224,138,0.35)" : can ? "rgba(255,210,74,0.45)" : "rgba(255,255,255,0.08)"}` }}>
                         <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 900, color: isClass ? "#ffcf7a" : locked ? "#8a9a90" : "#e8fff0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{node.name}</span>
+                          <span style={{ fontSize: 12.5, fontWeight: 900, color: isClass ? "#ffcf7a" : locked ? "#8a9a90" : "#e8fff0", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{node.name}</span>
                           <span style={{ fontSize: 10.5, fontWeight: 900, color: maxed ? "#ffd24a" : "#8fe8a8" }}>{maxed ? "MAX" : `Lv.${rank}/${max}`}</span>
                           <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 900, color: can ? "#ffd76a" : "#7a8a80", whiteSpace: "nowrap" }}>{maxed ? "" : `⚡${node.cost}`}</span>
                         </div>
@@ -70428,7 +70430,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                                   background: got ? `radial-gradient(circle at 50% 25%, ${b.col}88, rgba(0,0,0,0.3))` : can ? "radial-gradient(circle at 50% 25%, rgba(255,210,74,0.35), rgba(0,0,0,0.3))" : "rgba(0,0,0,0.3)",
                                   boxShadow: got ? `0 0 10px ${b.col}88` : can ? "0 0 12px rgba(255,210,74,0.7)" : "none", opacity: dim ? 0.5 : 1, animation: can ? "todoPop 2.2s ease-in-out infinite" : "none" }}>
                                   <span style={{ fontSize: 20, filter: got || can ? "none" : "grayscale(0.8)" }}>{n.emoji}</span>
-                                  <span style={{ fontSize: 9.5, fontWeight: 900, color: got ? "#fff" : "#d8e8dc", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.name}</span>
+                                  <span style={{ fontSize: 9.5, fontWeight: 900, color: got ? "#fff" : "#d8e8dc", maxWidth: "100%", overflow: "hidden", whiteSpace: "normal", overflowWrap: "break-word" }}>{n.name}</span>
                                   <span style={{ fontSize: 9, fontWeight: 900, color: got ? "#aaffc8" : !lvOk ? "#ff9a6a" : can ? "#ffd76a" : "#8a9a90" }}>{got ? "✓ ปลดแล้ว" : !lvOk ? `🔒 Lv.${n.reqLv}` : `⚡${n.cost}`}</span>
                                 </button>
                               </div>
@@ -70479,10 +70481,10 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 return (
                   <div style={{ borderRadius: 18, overflow: "hidden", border: "2px solid #3a2a6a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(20,10,50,0.45)", background: "linear-gradient(180deg,#140a2e 0%,#1e1244 55%,#0c0620 100%)" }}>
                     {/* หัวกระดาน */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px 8px" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "12px 12px 8px" }}>
                       <span style={{ width: 44, height: 44, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: TT.ic, boxShadow: `0 0 14px ${TT.glow}`, border: "2px solid rgba(255,255,255,0.8)" }}>{board.emoji}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 15.5, fontWeight: 900, color: "#f0e8ff", textShadow: "0 0 10px rgba(180,140,255,0.8)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{board.tierNames[tierSel - 1]}</div>
+                      <div style={{ flex: "1 1 100px", minWidth: 0 }}>
+                        <div style={{ fontSize: 15.5, fontWeight: 900, color: "#f0e8ff", textShadow: "0 0 10px rgba(180,140,255,0.8)", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{board.tierNames[tierSel - 1]}</div>
                         <div style={{ fontSize: 9.5, color: "#b8a8e0", fontWeight: 700 }}>หมู่ดาวขั้น {tierSel} · ปลดแล้ว {done}/{N.length} · รวม {doneAll}/{ALL.length}</div>
                       </div>
                       <div style={{ textAlign: "center", padding: "4px 11px", borderRadius: 12, background: "linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04))", border: "1.5px solid #c8a8ff88", boxShadow: "0 0 12px rgba(160,120,255,0.45)", marginRight: 30 }}>
@@ -70537,10 +70539,10 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     </div>
                     {/* 🔍 การ์ดดาวที่เลือก */}
                     <div style={{ margin: 10, borderRadius: 14, padding: "10px 11px", background: PS.unlocked ? "linear-gradient(135deg,rgba(255,210,74,0.22),rgba(255,255,255,0.04))" : "linear-gradient(135deg,rgba(150,110,255,0.22),rgba(255,255,255,0.04))", border: `1.5px solid ${PS.unlocked ? "#ffd24a88" : "#a88aff66"}` }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 9 }}>
                         <span style={{ width: 42, height: 42, borderRadius: "50%", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, background: PS.unlocked ? "radial-gradient(circle,#fffbe0,#ffd24a 70%)" : "radial-gradient(circle,#e8d8ff,#7a4ae0 72%)", boxShadow: PS.unlocked ? "0 0 12px #ffd24a" : "0 0 10px #9a6aff" }}>{P.emoji}</span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 900, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>C{(tierSel - 1) * 6 + pickIdx + 1} · {P.name}{pickIdx === N.length - 1 ? " 🌟" : ""}</div>
+                        <div style={{ flex: "1 1 100px", minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 900, color: "#fff", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>C{(tierSel - 1) * 6 + pickIdx + 1} · {P.name}{pickIdx === N.length - 1 ? " 🌟" : ""}</div>
                           <div style={{ fontSize: 10, color: "#d0c4f0", lineHeight: 1.4 }}>{P.desc}</div>
                         </div>
                       </div>
@@ -70628,7 +70630,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       {keys.length === 0 ? (
                         <div style={{ fontSize: 10.5, color: "#c8a878", background: "rgba(0,0,0,0.3)", borderRadius: 10, padding: "8px 10px", textAlign: "center" }}>ยังไม่มี — ชนะศึกด้วยอาวุธนี้เพื่อสะสมความชำนาญ</div>
                       ) : (
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 6 }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
                           {keys.map((k) => { const c = IC[k] || ["✨", "#ffc84a", "#9a6a10"]; return (
                             <div key={k} style={{ display: "flex", alignItems: "center", gap: 7, padding: "6px 8px", borderRadius: 12, background: `linear-gradient(135deg, ${c[2]}66, rgba(255,255,255,0.04))`, border: `1px solid ${c[1]}77` }}>
                               <span style={{ width: 26, height: 26, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, background: `radial-gradient(circle at 35% 30%, ${c[1]}, ${c[2]})`, boxShadow: `0 0 8px ${c[1]}88` }}>{c[0]}</span>
