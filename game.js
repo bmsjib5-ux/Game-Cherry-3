@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v775"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v776"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -2674,6 +2674,9 @@ const SK_ARCH = {
     x_grv_1: "vine", x_grv_2: "blessing", x_grv_3: "naturecata", x_grv_4: "rootcurse", x_grv_5: "summon", // 🌿🛡️ ผู้พิทักษ์พงไพร
     x_nov_1: "railgun", x_nov_2: "dronelock", x_nov_3: "blackhole", x_nov_4: "satellite", // 🛰️🔫 โนวาสไตรก์                            // 🤖 AI Mecha
 };
+// 🥷 v776 ท่าพื้นฐานนักฆ่าที่ใช้โค้ดท่าเดียวกับต่อสู้เดี่ยว — dur = ความยาวท่า (วิ · เท่าในสนาม) · hits = จังหวะลงดาเมจ (สัดส่วนของท่า)
+const ASN_BASE = { s_double: { dur: 1.2, hits: [0.48, 0.68] }, s_poison: { dur: 1.4, hits: [0.46, 0.60, 0.74] },
+    s_shadow: { dur: 2.2, hits: [0.875] }, s_evade: { dur: 1.5, hits: [0.30, 0.45, 0.60, 0.75], aoe: 2.4 } };
 // สายที่ "พุ่งเข้าหาเป้า" ก่อนออกท่า (ที่เหลือร่ายอยู่กับที่)
 // 🥊 ท่าตระกูลมวย — ใช้ฐานท่าเดียวกัน (ตั้งการ์ด → ย่อ → โยก → ออกอาวุธ)
 const BOX_ARCH = { jabcross: 1, roundkick: 1, flyknee: 1, comborush: 1, ironfist: 1, lightjab: 1, wallhook: 1, staruppercut: 1, koblow: 1, ironshin: 1, fireelbow: 1, tigertail: 1, hanumanknee: 1 };
@@ -20772,7 +20775,7 @@ function CherryAdventure() {
                 if (atkEdge || skEdge) { // 🎬 เลือกท่าตอนเริ่มตี: สกิล → ท่าหนักประจำอาชีพ · ตีปกติ → ไล่ท่าตามจังหวะคอมโบ 3 ไม้
                     const cmb = HERO_COMBO[G.cls];
                     const skId = G._skCast && G._stSk && performance.now() < G._stSk.until ? G._stSk.sk.id : null;
-                    const nm = G._skCast ? (HERO_SKILL_BY[skId] && H.acts[HERO_SKILL_BY[skId]] ? HERO_SKILL_BY[skId] : HERO_SKILL[G.cls]) || (G.cls === "archer" ? HERO_ATK.archer : "Spell_Simple_Shoot")
+                    const nm = (G._skCast && !G._skCast.asn) ? (HERO_SKILL_BY[skId] && H.acts[HERO_SKILL_BY[skId]] ? HERO_SKILL_BY[skId] : HERO_SKILL[G.cls]) || (G.cls === "archer" ? HERO_ATK.archer : "Spell_Simple_Shoot")
                         : cmb ? cmb[HERO_SWORD_CLS[G.cls] ? 0 : (G._combo3 || 0) % cmb.length] : HERO_ATK[G.cls]; // ⚔️ v763 สายดาบ: ท่าเดียวกับตีเดี่ยวเสมอ (ไม่สลับท่า B/C)
                     H.wSword = !G._skCast && !bat && !!HERO_SWORD_CLS[G.cls] && G.mode === "explore"; // 🌍 ตีธรรมดาในโลกกว้าง → ก้าวเข้า + ซิงก์เส้นแสงดาบกับจังหวะฟันจริง
                     H.atkClip = nm && H.acts[nm] ? nm : null;
@@ -71798,6 +71801,516 @@ function CherryAdventure() {
             worldSwing(true); // รีเซ็ตคอมโบ + แรงปลิวผ้า (ไม่ใช้ท่าฟันของมันแล้ว)
             G._worldSwingT = 0;
         };
+        // 🥷 v776 ท่าสกิลพื้นฐานของนักฆ่า 4 ท่า (รัวมีดคู่ · มีดอาบยาพิษ · ลอบสังหาร · ระบำเงา)
+        //    โค้ดท่าชุดเดียวใช้ทั้ง "ต่อสู้เดี่ยว" และ "โลกกว้าง" — ในโลกกว้างส่งเวทีจำลอง (แกน x = ทิศเข้าหาเป้า · เป้าอยู่ +1.3 · เราเริ่ม -1.3)
+        //    พร้อมตัวแทนตัวละคร/ศัตรู แล้วค่อยแปลงตำแหน่งกลับเป็นพิกัดโลก — ท่าจึงเหมือนตอนต่อสู้เดี่ยวทุกจังหวะ
+        const asnBaseAnim = (skId, p, t, A, X) => {
+            const { char, em, battleCenter, burst, fireSlash, magicCircle, scene } = X;
+            if (skId === "s_shadow") {
+                // 🌑💀 SHADOW ASSASSINATION — vanish in black smoke, blink behind, one strike, delayed detonation
+                const smoke = 0x1a0e28, purple = 0x8a3ad0, crimson = 0xc4102a;
+                const ex = battleCenter.x + (G.enemyX || 1.3);
+                // ─── Phase 1 (0 → 0.22): dissolve into black smoke, battlefield darkens, eyes glow ───
+                if (p < 0.22) {
+                    const vp = p / 0.22;
+                    char.position.x = battleCenter.x - 1.3;
+                    char.rotation.y = Math.PI / 2;
+                    char.traverse((o) => { if (o.isMesh && o.material) {
+                        o.material.transparent = true;
+                        o.material.opacity = Math.max(0.08, 1 - vp * 1.1);
+                    } });
+                    if (scene.fog)
+                        scene.fog.color.lerp(new THREE.Color(0x0a0614), 0.09); // darkness swallows the field
+                    // black smoke + purple energy swirling up
+                    if (Math.random() < 0.9) {
+                        const a = Math.random() * Math.PI * 2, r = 0.3 + vp * 0.9;
+                        burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.1 + Math.random() * 1.5, battleCenter.z + Math.sin(a) * r), Math.random() < 0.6 ? smoke : purple, 0.42);
+                    }
+                    // only the glowing eyes remain
+                    if (vp > 0.5 && Math.random() < 0.6)
+                        burst(new THREE.Vector3(char.position.x, 1.55, battleCenter.z), crimson, 0.16);
+                }
+                // ─── Phase 2 (0.22 → 0.34): shadow portal opens behind the target ───
+                else if (p < 0.34) {
+                    const pp = (p - 0.22) / 0.12;
+                    char.traverse((o) => { if (o.isMesh && o.material)
+                        o.material.opacity = 0.08; });
+                    char.position.x = ex + 0.95;
+                    char.rotation.y = -Math.PI / 2;
+                    // swirling shadow portal at the exit point
+                    magicCircle.visible = true;
+                    magicCircle.position.set(ex + 0.95, 1.0, battleCenter.z);
+                    magicCircle.rotation.x = 0;
+                    magicCircle.scale.setScalar(0.4 + pp * 0.8);
+                    magicCircle.userData.stars.forEach((st, si) => { st.rotation.z = t * (4 + si * 2) * (si % 2 ? -1 : 1); st.children.forEach((c) => { c.material.opacity = pp * 0.9; c.material.color.setHex(si === 0 ? purple : smoke); }); });
+                    if (Math.random() < 0.8)
+                        burst(new THREE.Vector3(ex + 0.95 + (Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 1.5, battleCenter.z + (Math.random() - 0.5) * 0.8), Math.random() < 0.5 ? purple : smoke, 0.38);
+                }
+                // ─── Phase 3 (0.34 → 0.62): slow-mo — step out and drive the dagger through ───
+                else if (p < 0.62) {
+                    const sp2 = (p - 0.34) / 0.28;
+                    magicCircle.visible = false;
+                    char.position.x = ex + 0.95;
+                    char.rotation.y = -Math.PI / 2; // facing the enemy's back
+                    char.traverse((o) => { if (o.isMesh && o.material)
+                        o.material.opacity = Math.min(1, sp2 * 3); }); // materialize
+                    // slow, heavy single stab (eased — reads as slow motion)
+                    const stab = sp2 < 0.55 ? (sp2 / 0.55) * (sp2 / 0.55) : 1; // slow wind-up, then commit
+                    armR.rotation.z = 0.12 + stab * 2.2;
+                    armL.rotation.z = -0.12 - stab * 0.8;
+                    char.rotation.z = stab * 0.12;
+                    if (sp2 > 0.5 && Math.random() < 0.4)
+                        burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 0.8, 0.8 + Math.random() * 0.8, em.position.z), purple, 0.3);
+                    // afterimages trailing the strike
+                    if (sp2 > 0.5 && Math.random() < 0.5)
+                        burst(new THREE.Vector3(ex + 0.6 + Math.random() * 0.4, 1.0, battleCenter.z), smoke, 0.28);
+                }
+                // ─── Phase 4 (0.62 → 0.82): giant crimson X hangs in the air, dagger sheathed ───
+                else if (p < 0.82) {
+                    const xp = (p - 0.62) / 0.2;
+                    char.position.x = ex + 0.95;
+                    char.rotation.y = -Math.PI / 2;
+                    char.rotation.z = 0;
+                    char.traverse((o) => { if (o.isMesh && o.material)
+                        o.material.opacity = 1; });
+                    armR.rotation.z = 2.32 - xp * 2.2;
+                    armL.rotation.z = -0.92 + xp * 0.8; // sheathe the dagger
+                    if (!A.sxBars) {
+                        A.sxBars = [];
+                        for (const rot of [0.7, -0.7]) {
+                            const bar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: crimson, transparent: true, opacity: 0, depthWrite: false }));
+                            bar.position.set(em.position.x, 1.15, em.position.z + 0.25);
+                            bar.rotation.z = rot;
+                            bar.renderOrder = 999;
+                            scene.add(bar);
+                            A.sxBars.push(bar);
+                        }
+                    }
+                    A.sxBars.forEach((b) => { b.material.opacity = Math.min(1, xp * 4); b.scale.x = Math.min(1, xp * 3); });
+                    if (scene.fog)
+                        scene.fog.color.lerp(new THREE.Color(0x080410), 0.1); // held in darkness
+                }
+                // ─── Phase 5 (0.82 → 1): one second later... the damage explodes ───
+                else {
+                    const bp2 = (p - 0.82) / 0.18;
+                    char.position.x = ex + 0.95;
+                    char.rotation.y = -Math.PI / 2;
+                    armR.rotation.z = 0.12;
+                    armL.rotation.z = -0.12;
+                    if (!A.shadowBoom && bp2 > 0.3) {
+                        A.shadowBoom = true;
+                        if (G.sfx) {
+                            G.sfx.crit && G.sfx.crit();
+                        }
+                        G._camShake = 0.65;
+                        for (let k = 0; k < 16; k++)
+                            setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.8, 0.3 + Math.random() * 2.4, em.position.z + (Math.random() - 0.5) * 2.8), k % 3 === 0 ? crimson : k % 3 === 1 ? purple : smoke, 0.9 + Math.random() * 0.7), k * 18);
+                        if (em.userData.body)
+                            em.userData._stagger = 0.7;
+                    }
+                    if (A.sxBars)
+                        A.sxBars.forEach((b) => { b.material.opacity = Math.max(0, 1 - bp2 * 1.5); b.scale.y = 1 + bp2 * 5; });
+                    if (scene.fog && G.biomeFog)
+                        scene.fog.color.lerp(G.biomeFog, 0.06); // light returns
+                }
+                if (p >= 1 && A.sxBars) {
+                    A.sxBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
+                    A.sxBars = null;
+                }
+            }
+            else if (skId === "s_double") {
+                // 🗡️🩸 TWIN BLADE RUSH — crouch, dash in, two rapid CROSS slashes with crimson trails
+                const crimson = 0xc4102a, blood = 0x8a0a1a;
+                const ex = battleCenter.x + (G.enemyX || 1.3);
+                // ─── stance: lower into a combat crouch, dark red energy wraps both daggers ───
+                if (p < 0.18) {
+                    const cp = p / 0.18;
+                    char.position.x = battleCenter.x - 1.3;
+                    char.position.y = -cp * 0.18; // crouch
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = cp * 0.8;
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = cp * 0.8;
+                    armR.rotation.z = 0.12 + cp * 1.1;
+                    armL.rotation.z = -0.12 - cp * 1.1; // daggers out wide
+                    armR.rotation.x = 0;
+                    armL.rotation.x = 0;
+                    // dark red energy swirling around the blades
+                    if (Math.random() < 0.8) {
+                        const s = Math.random() < 0.5 ? -1 : 1;
+                        burst(new THREE.Vector3(char.position.x + s * 0.42, 1.0 + Math.random() * 0.4, battleCenter.z), Math.random() < 0.5 ? crimson : blood, 0.28);
+                    }
+                }
+                // ─── dash: blink forward to the target ───
+                else if (p < 0.32) {
+                    const dp = (p - 0.18) / 0.14;
+                    const e = 1 - Math.pow(1 - dp, 3); // sharp ease-out = instant dash feel
+                    char.position.x = battleCenter.x - 1.3 + e * 1.85;
+                    char.position.y = -0.18 * (1 - dp);
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = 0.8 * (1 - dp);
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = 0.8 * (1 - dp);
+                    char.rotation.z = 0.12; // lean into the dash
+                    armR.rotation.z = 1.22;
+                    armL.rotation.z = -1.22;
+                    // motion-blur afterimages + dark smoke along the dash path
+                    for (let k = 0; k < 2; k++)
+                        burst(new THREE.Vector3(char.position.x - 0.3 - k * 0.35, 0.9 + Math.random() * 0.5, battleCenter.z), k ? 0x2a1a20 : crimson, 0.3);
+                }
+                // ─── two cross slashes: X pattern, one down-right then one down-left ───
+                else if (p < 0.78) {
+                    const sp = (p - 0.32) / 0.46; // 0→1 across both slashes
+                    char.position.x = battleCenter.x - 1.3 + 1.85;
+                    char.position.y = 0;
+                    char.rotation.z = 0;
+                    const slash1 = Math.min(1, sp / 0.45); // first slash
+                    const slash2 = Math.max(0, (sp - 0.5) / 0.45); // second slash
+                    // arms sweep across each other forming an X
+                    armR.rotation.z = 1.22 - slash1 * 2.5;
+                    armL.rotation.z = -1.22 + slash2 * 2.5;
+                    armR.rotation.x = slash1 * 0.5;
+                    armL.rotation.x = slash2 * 0.5;
+                    char.rotation.z = Math.sin(sp * Math.PI * 2) * 0.1;
+                    // 🩸 crimson slash trails hanging in the air (the X marks)
+                    if (!A.xBars) {
+                        A.xBars = [];
+                        for (const rot of [0.7, -0.7]) {
+                            const bar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: crimson, transparent: true, opacity: 0, depthWrite: false }));
+                            bar.position.set(em.position.x, 1.15, em.position.z + 0.25);
+                            bar.rotation.z = rot;
+                            bar.renderOrder = 999;
+                            scene.add(bar);
+                            A.xBars.push(bar);
+                        }
+                    }
+                    A.xBars[0].material.opacity = slash1 > 0.5 ? 0.9 * (1 - (sp - 0.22) * 0.8) : 0;
+                    A.xBars[0].scale.x = Math.min(1, slash1 * 1.5);
+                    A.xBars[1].material.opacity = slash2 > 0.3 ? 0.9 * (1 - (sp - 0.5) * 0.8) : 0;
+                    A.xBars[1].scale.x = Math.min(1, slash2 * 1.5);
+                    // blood sparks bursting on each slash
+                    if (Math.random() < 0.55)
+                        burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.3, 0.6 + Math.random() * 1.4, em.position.z + (Math.random() - 0.5) * 1.0), Math.random() < 0.6 ? crimson : blood, 0.4);
+                }
+                // ─── recover: hop back to the starting spot, X fades ───
+                else {
+                    const rp = (p - 0.78) / 0.22;
+                    char.position.x = battleCenter.x - 1.3 + 1.85 * (1 - rp);
+                    char.rotation.z = 0;
+                    armR.rotation.z = 0.12;
+                    armL.rotation.z = -0.12;
+                    armR.rotation.x = 0;
+                    armL.rotation.x = 0;
+                    if (A.xBars)
+                        A.xBars.forEach((b) => { b.material.opacity = Math.max(0, 0.5 * (1 - rp * 1.6)); b.scale.y = 1 + rp * 3; });
+                }
+                // clean up the X trails when the animation ends
+                if (p >= 1 && A.xBars) {
+                    A.xBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
+                    A.xBars = null;
+                }
+            }
+            else if (skId === "s_poison") {
+                // ☠️🟣 POISON DAGGER BARRAGE — hurl 3 spinning venom daggers, each bursts into poison mist
+                const venomP = 0x9a4ad0, venomG = 0x4ad04a, mist = 0x6ad08a;
+                char.position.x = battleCenter.x - 1.5;
+                char.position.y = 0;
+                char.rotation.z = 0;
+                // build the 3 throwing daggers once
+                if (!A.pDaggers) {
+                    A.pDaggers = [];
+                    for (let k = 0; k < 3; k++) {
+                        const dg = new THREE.Group();
+                        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.34, 4), new THREE.MeshStandardMaterial({ color: 0xc8d0dc, emissive: venomP, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.2 }));
+                        blade.position.y = 0.1;
+                        const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, 0.03), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 }));
+                        hilt.position.y = -0.08;
+                        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 6), new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
+                        grip.position.y = -0.14;
+                        dg.add(blade, hilt, grip);
+                        dg.visible = false;
+                        scene.add(dg);
+                        A.pDaggers.push(dg);
+                    }
+                }
+                // ☠️ poison runes circling the assassin while readying
+                if (p < 0.16) {
+                    const cp = p / 0.16;
+                    armR.rotation.z = 0.12 + cp * 2.0; // wind up overhand
+                    armL.rotation.z = -0.12 - cp * 0.5;
+                    if (Math.random() < 0.7) {
+                        const a = t * 4 + Math.random() * 6.28, r = 0.7;
+                        burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.7 + Math.random() * 1.0, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? venomP : venomG, 0.28);
+                    }
+                }
+                // 🗡️ three sequential throws, each dagger spins across with a purple trail
+                const launch = [0.16, 0.3, 0.44];
+                const travel = 0.3;
+                A.pDaggers.forEach((dg, k) => {
+                    const st = launch[k], en = st + travel;
+                    if (p >= st && p < en) {
+                        dg.visible = true;
+                        const fp = (p - st) / travel;
+                        dg.position.set(battleCenter.x - 1.15 + fp * 2.5, 1.35 + Math.sin(fp * Math.PI) * 0.22 + (k - 1) * 0.12, battleCenter.z + (k - 1) * 0.18);
+                        dg.rotation.z = -fp * Math.PI * 8; // spins rapidly
+                        // purple poison trail + venom smoke + droplets
+                        for (let j = 0; j < 2; j++)
+                            burst(new THREE.Vector3(dg.position.x - 0.18 - j * 0.2, dg.position.y + (Math.random() - 0.5) * 0.16, dg.position.z), j ? venomP : 0x3a1a4a, 0.24);
+                        if (Math.random() < 0.3)
+                            burst(new THREE.Vector3(dg.position.x, dg.position.y - 0.15, dg.position.z), venomG, 0.16); // dripping venom
+                        // throw motion per dagger
+                        if (fp < 0.2) {
+                            armR.rotation.z = 2.12 - fp * 8;
+                            char.rotation.z = 0.1;
+                        }
+                    }
+                    else if (p >= en) {
+                        if (dg.visible) {
+                            dg.visible = false;
+                            // 💥 poison explosion + green-purple mist bursting outward
+                            for (let j = 0; j < 7; j++)
+                                setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.6, em.position.z + (Math.random() - 0.5) * 1.6), j % 2 ? venomP : venomG, 0.5 + Math.random() * 0.4), j * 16);
+                            G._camShake = Math.max(G._camShake || 0, 0.18);
+                            if (G.sfx)
+                                G.sfx.hit && G.sfx.hit();
+                        }
+                        // lingering toxic particles floating around the target
+                        if (Math.random() < 0.25) {
+                            const a = t * 1.5 + Math.random() * 6.28, r = 0.8 + Math.random() * 0.7;
+                            burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.3 + Math.random() * 1.5, em.position.z + Math.sin(a) * r), mist, 0.3);
+                        }
+                    }
+                    else
+                        dg.visible = false;
+                });
+                if (p >= 0.5) {
+                    armR.rotation.z = 0.12;
+                    armL.rotation.z = -0.12;
+                    char.rotation.z = 0;
+                }
+                // clean up the daggers when the throw ends
+                if (p >= 1 && A.pDaggers) {
+                    A.pDaggers.forEach((d) => { scene.remove(d); disposeObj3D(d); });
+                    A.pDaggers = null;
+                }
+            }
+            else if (skId === "s_evade") {
+                // 🌪️🌑 SHADOW DANCE — spin at blinding speed while 4 phantom clones slash as one
+                const windBlue = 0x4a7ad0, shadowDk = 0x1a1a2e, phantom = 0x6a8ae8;
+                const ex = battleCenter.x + (G.enemyX || 1.3);
+                if (A.dHits == null)
+                    A.dHits = 0; // 🗡️ clone strike counter
+                // dance in close to the enemy
+                const approach = Math.min(1, p / 0.15);
+                char.position.x = battleCenter.x - 1.3 + approach * 1.5;
+                char.position.y = 0;
+                char.position.z = battleCenter.z;
+                char.rotation.z = 0;
+                // 🌀 spin at extremely high speed, daggers held out
+                char.rotation.y = Math.PI / 2 + p * Math.PI * 14;
+                armR.rotation.z = 1.5;
+                armL.rotation.z = -1.5;
+                armR.rotation.x = 0;
+                armL.rotation.x = 0;
+                // build 4 shadow clones that mirror the spin around the target
+                if (!A.dClones) {
+                    A.dClones = [];
+                    for (let k = 0; k < 4; k++) {
+                        const cl = new THREE.Group();
+                        const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: shadowDk, transparent: true, opacity: 0.5 }));
+                        body.scale.set(1, 1.5, 0.7);
+                        body.position.y = 0.85;
+                        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshBasicMaterial({ color: shadowDk, transparent: true, opacity: 0.55 }));
+                        head.position.y = 1.48;
+                        for (const s of [-1, 1]) {
+                            const dg = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.4, 4), new THREE.MeshBasicMaterial({ color: phantom, transparent: true, opacity: 0.8 }));
+                            dg.position.set(s * 0.3, 0.95, 0.08);
+                            dg.rotation.z = s * 1.5;
+                            cl.add(dg);
+                        }
+                        cl.add(body, head);
+                        cl.userData = { ang: (k / 4) * Math.PI * 2 };
+                        scene.add(cl);
+                        A.dClones.push(cl);
+                    }
+                }
+                // clones orbit the enemy, spinning in sync with the assassin
+                A.dClones.forEach((cl, k) => {
+                    const fade = p < 0.12 ? p / 0.12 : p > 0.82 ? Math.max(0, (1 - p) / 0.18) : 1; // fade in, hold, dissolve
+                    cl.visible = fade > 0.02;
+                    const ang = cl.userData.ang + p * Math.PI * 5; // circling fast
+                    const r = 1.25;
+                    cl.position.set(ex + Math.cos(ang) * r, 0, battleCenter.z + Math.sin(ang) * r);
+                    cl.rotation.y = -ang + Math.PI / 2 + p * Math.PI * 14; // each clone spins too
+                    cl.children.forEach((c) => { const base = c.material.color.getHex() === phantom ? 0.8 : 0.5; c.material.opacity = base * fade; });
+                    // 🌑 shadow blades striking continuously
+                    if (Math.random() < 0.28 * fade)
+                        burst(new THREE.Vector3(cl.position.x, 0.8 + Math.random() * 0.7, cl.position.z), Math.random() < 0.5 ? phantom : shadowDk, 0.3);
+                });
+                // 💨 blue-black wind vortex spiraling around the assassin
+                for (let k = 0; k < 2; k++) {
+                    const a = p * 22 + k * Math.PI;
+                    const r = 0.65 + Math.sin(p * 8 + k) * 0.15;
+                    burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.25 + ((p * 2.2 + k * 0.5) % 1) * 1.7, battleCenter.z + Math.sin(a) * r), k ? windBlue : shadowDk, 0.3);
+                }
+                // 🗡️ four simultaneous clone strikes land in sequence
+                [0.3, 0.45, 0.6, 0.75].forEach((hp2, i) => {
+                    if (p >= hp2 && A.dHits <= i) {
+                        A.dHits = i + 1;
+                        fireSlash(em.position, phantom);
+                        G._camShake = Math.max(G._camShake || 0, 0.18);
+                        for (let j = 0; j < 4; j++)
+                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.5, 0.5 + Math.random() * 1.5, em.position.z + (Math.random() - 0.5) * 1.5), j % 2 ? phantom : windBlue, 0.45);
+                        if (G.sfx)
+                            G.sfx.slash && G.sfx.slash();
+                    }
+                });
+                // clones vanish into smoke at the end
+                if (p > 0.82 && Math.random() < 0.5 && A.dClones) {
+                    const cl = A.dClones[Math.floor(Math.random() * 4)];
+                    burst(new THREE.Vector3(cl.position.x, 0.8, cl.position.z), shadowDk, 0.5);
+                }
+                if (p >= 1 && A.dClones) {
+                    A.dClones.forEach((c) => { scene.remove(c); disposeObj3D(c); });
+                    A.dClones = null;
+                }
+            }
+        };
+        const asnHit = (S, i, B) => {
+            const n = B.hits.length, tgt = wilds.indexOf(S.focus) >= 0 ? S.focus : null;
+            if (B.aoe) {
+                let g = wildsInRadius(S.tp.x, S.tp.z, B.aoe);
+                if (!g.length && tgt)
+                    g = [tgt];
+                g.forEach((m) => S.applyDmg(m, 1 / n));
+            }
+            else if (tgt)
+                S.applyDmg(tgt, 1 / n);
+            if (S.sk.id === "s_poison") {
+                try {
+                    spawnPoisonCloud(S.tp.x, S.tp.z, S.col, i === n - 1);
+                }
+                catch (e) { }
+            } // ☠️ หมอกพิษจริงของโลกกว้าง
+        };
+        const startAsnCast = (sk, focus, applyDmg, col) => {
+            const tp = focus.position.clone();
+            const dx = tp.x - char.position.x, dz = tp.z - char.position.z, d = Math.hypot(dx, dz) || 1;
+            const fx = dx / d, fz = dz / d, yaw0 = Math.atan2(dx, dz);
+            const frame = new THREE.Group(); // 🎭 เวทีจำลอง: ต้นทาง = จุดกลางสนาม (เป้า -1.3 ตามแนวพุ่ง)
+            frame.position.set(tp.x - fx * 1.3, 0, tp.z - fz * 1.3);
+            frame.rotation.y = yaw0 - Math.PI / 2;
+            scene.add(frame);
+            frame.updateMatrixWorld(true);
+            const toW = (v) => frame.localToWorld(new THREE.Vector3(v.x, v.y, v.z));
+            const mats = new Map();
+            char.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && !mats.has(o.material))
+                mats.set(o.material, { o: o.material.opacity, tr: o.material.transparent }); });
+            const S = { asn: true, sk, col, focus, applyDmg, tp, yaw0, frame, mats, t: 0, dur: ASN_BASE[sk.id].dur, hitN: 0, A: { skill: sk },
+                off: new THREE.Vector3(char.position.x - (tp.x - fx * 2.6), 0, char.position.z - (tp.z - fz * 2.6)), // ระยะจริงต่างจากในสนาม → ค่อย ๆ ชดเชยช่วงต้นท่า
+                fog0: scene.fog ? scene.fog.color.clone() : null, mcParent: magicCircle.parent };
+            S.vChar = { position: new THREE.Vector3(-1.3, 0, 0), rotation: { x: 0, y: Math.PI / 2, z: 0 }, traverse: (fn) => char.traverse(fn) };
+            S.vEm = { position: new THREE.Vector3(1.3, 0, 0), userData: focus.userData, traverse: (fn) => focus.traverse(fn) };
+            frame.add(magicCircle);
+            magicCircle.visible = false;
+            S.X = { char: S.vChar, em: S.vEm, battleCenter: new THREE.Vector3(0, 0, 0), magicCircle,
+                burst: (v, c, y) => burst(toW(v), c, y), fireSlash: (v, c) => fireSlash(toW(v), c),
+                scene: { add: (o) => frame.add(o), remove: (o) => frame.remove(o), fog: scene.fog } };
+            G._skCast = S;
+            G._asnLive = S;
+            G._worldSwingT = 0;
+        };
+        G._asnTick = (dt) => {
+            const S = G._skCast;
+            if (!S || !S.asn)
+                return;
+            S.t += dt;
+            const p = Math.min(1, S.t / S.dur);
+            const ex0 = G.enemyX;
+            G.enemyX = 1.3; // ตำแหน่งเป้าในเวทีจำลอง (ค่าจากศึกก่อนหน้าไม่ให้ปน)
+            try {
+                asnBaseAnim(S.sk.id, p, performance.now() / 1000, S.A, S.X);
+            }
+            catch (e) {
+                console.warn("asn anim", e);
+            }
+            G.enemyX = ex0;
+            if (p >= 1)
+                S.didFinal = true;
+            // 🎥 ป้ายรอยฟันกากบาท/ประตูเงา หันหาจอเสมอ (ในสนามต่อสู้กล้องมองตั้งฉากกับมันพอดี)
+            const camQ = camera.getWorldQuaternion(new THREE.Quaternion()), inv = S.frame.quaternion.clone().invert();
+            const bb = (o, roll) => { o.quaternion.copy(inv).multiply(camQ); if (roll)
+                o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll)); };
+            [S.A.xBars, S.A.sxBars].forEach((arr) => arr && arr.forEach((o) => { if (o.userData.roll == null)
+                o.userData.roll = o.rotation.z; bb(o, o.userData.roll); }));
+            if (magicCircle.visible && magicCircle.parent === S.frame)
+                bb(magicCircle, 0);
+            // 🧍 ย้ายตัวละครจริงตามตัวแทนบนเวที
+            const V = S.vChar, w = S.frame.localToWorld(new THREE.Vector3(V.position.x, 0, V.position.z));
+            const bl = 1 - smK(S.t / (S.dur * 0.2));
+            char.position.x = w.x + S.off.x * bl;
+            char.position.z = w.z + S.off.z * bl;
+            char.position.y = V.position.y || 0;
+            char.rotation.y = S.yaw0 + (V.rotation.y - Math.PI / 2);
+            char.rotation.z = V.rotation.z || 0;
+            yaw = char.rotation.y;
+            const B = ASN_BASE[S.sk.id];
+            while (S.hitN < B.hits.length && p >= B.hits[S.hitN]) {
+                asnHit(S, S.hitN, B);
+                S.hitN++;
+            }
+            if (S.t >= S.dur)
+                G._asnEnd(S);
+        };
+        G._asnEnd = (S) => {
+            if (!S || S._ended)
+                return;
+            S._ended = true;
+            if (!S.didFinal) {
+                const ex0 = G.enemyX;
+                G.enemyX = 1.3;
+                try {
+                    asnBaseAnim(S.sk.id, 1, performance.now() / 1000, S.A, S.X);
+                }
+                catch (e) { }
+                G.enemyX = ex0;
+            } // ให้ท่าเก็บกวาดของตัวเอง
+            try {
+                (S.mcParent || scene).add(magicCircle);
+                magicCircle.visible = false;
+                magicCircle.quaternion.identity();
+            }
+            catch (e) { }
+            S.frame.children.slice().forEach((o) => { S.frame.remove(o); try {
+                disposeObj3D(o);
+            }
+            catch (e) { } });
+            scene.remove(S.frame);
+            S.mats.forEach((st, m) => { m.opacity = st.o; m.transparent = st.tr; });
+            if (S.fog0 && scene.fog)
+                scene.fog.color.copy(S.fog0);
+            char.position.y = 0;
+            char.rotation.z = 0;
+            char.rotation.y = S.yaw0 + (S.vChar.rotation.y - Math.PI / 2);
+            yaw = char.rotation.y;
+            try {
+                pushOut(char, 0.35);
+            }
+            catch (e) { } // 🧱 จบท่าไม่ให้ค้างในหิน/ต้นไม้
+            armR.rotation.x = 0;
+            armR.rotation.z = 0.12;
+            armL.rotation.x = 0;
+            armL.rotation.z = -0.12;
+            if (legL.userData.knee)
+                legL.userData.knee.rotation.x = 0;
+            if (legR.userData.knee)
+                legR.userData.knee.rotation.x = 0;
+            if (G._skCast === S)
+                G._skCast = null;
+            if (G._asnLive === S)
+                G._asnLive = null;
+            G._worldSwingT = 0;
+        };
         G.worldSkill = (id) => {
             if (G.mode !== "explore" || G.banim)
                 return;
@@ -71888,6 +72401,13 @@ function CherryAdventure() {
                 d *= (crit ? G.critMul() : 1) * (scale || 1);
                 hurtWild(m, d, { crit, color: col });
             };
+            // 🥷 v776 นักฆ่า: ท่าสกิลพื้นฐานในโลกกว้าง = ท่าเดียวกับตอนต่อสู้เดี่ยว
+            if (G.cls === "assassin" && !G.heroId && ASN_BASE[sk.id]) {
+                G._stSk.until = performance.now() + ASN_BASE[sk.id].dur * 1000 + 600; // สถานะ (เลือดไหล/พิษ) ติดครบทุกจังหวะ
+                startAsnCast(sk, focus, applyDmg, col);
+                syncPlayer();
+                return;
+            }
             const fk = fk0, arch = arch0;
             // 🥷 ส่งเงาออกไปทีละร่าง — ดาเมจรวมเท่าเดิม หารเป็น 3 ครั้ง
             const shadowFire = arch !== "shadow3" ? null : (idx) => {
@@ -81119,6 +81639,8 @@ function CherryAdventure() {
                 //    ท่าฟันที่ตั้งไว้ 0.2 วิ กลายเป็นยืดหลายเท่า — ขยับเพดานขึ้นให้ช้าน้อยลง
                 const dtReal = Math.min(clock.getDelta(), 0.075);
                 let dt = dtForce != null ? dtForce : dtReal; // 🤖💤 forced dt while background-farming
+                if (G._asnLive && G._skCast !== G._asnLive && G._asnEnd)
+                    G._asnEnd(G._asnLive); // 🥷 ท่าถูกยกเลิกกลางคัน (เข้าศึก/ตาย) → เก็บเวทีจำลองทิ้ง
                 // ⏸️ HIT-STOP สไตล์อนิเมะ — แช่ภาพเสี้ยววินาทีตอนอาวุธกินเนื้อ (นับเวลาจริง ไม่ทำงานตอนซิมพื้นหลัง)
                 if (G._hitStopIn > 0 && dtForce == null) {
                     G._hitStopIn -= dtReal;
@@ -85155,7 +85677,10 @@ function CherryAdventure() {
                         }
                     }
                     // ✨🎬 ท่าร่ายสกิล — ② สะสมพลัง → ปล่อย → ④ ค้างท่าจบ → คืนท่า (ท่าต่างกันตามชนิดสกิล)
-                    if (G._skCast) {
+                    if (G._skCast && G._skCast.asn) {
+                        G._asnTick(dt); // 🥷 v776 ท่านักฆ่าแบบต่อสู้เดี่ยว
+                    }
+                    else if (G._skCast) {
                         const S = G._skCast;
                         S.t += dt;
                         const arch = S.arch;
@@ -92320,374 +92845,8 @@ function CherryAdventure() {
                             }
                             else if (cls === "assassin") {
                                 const skId = A.skill ? A.skill.id : null;
-                                if (skId === "s_shadow") {
-                                    // 🌑💀 SHADOW ASSASSINATION — vanish in black smoke, blink behind, one strike, delayed detonation
-                                    const smoke = 0x1a0e28, purple = 0x8a3ad0, crimson = 0xc4102a;
-                                    const ex = battleCenter.x + (G.enemyX || 1.3);
-                                    // ─── Phase 1 (0 → 0.22): dissolve into black smoke, battlefield darkens, eyes glow ───
-                                    if (p < 0.22) {
-                                        const vp = p / 0.22;
-                                        char.position.x = battleCenter.x - 1.3;
-                                        char.rotation.y = Math.PI / 2;
-                                        char.traverse((o) => { if (o.isMesh && o.material) {
-                                            o.material.transparent = true;
-                                            o.material.opacity = Math.max(0.08, 1 - vp * 1.1);
-                                        } });
-                                        if (scene.fog)
-                                            scene.fog.color.lerp(new THREE.Color(0x0a0614), 0.09); // darkness swallows the field
-                                        // black smoke + purple energy swirling up
-                                        if (Math.random() < 0.9) {
-                                            const a = Math.random() * Math.PI * 2, r = 0.3 + vp * 0.9;
-                                            burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.1 + Math.random() * 1.5, battleCenter.z + Math.sin(a) * r), Math.random() < 0.6 ? smoke : purple, 0.42);
-                                        }
-                                        // only the glowing eyes remain
-                                        if (vp > 0.5 && Math.random() < 0.6)
-                                            burst(new THREE.Vector3(char.position.x, 1.55, battleCenter.z), crimson, 0.16);
-                                    }
-                                    // ─── Phase 2 (0.22 → 0.34): shadow portal opens behind the target ───
-                                    else if (p < 0.34) {
-                                        const pp = (p - 0.22) / 0.12;
-                                        char.traverse((o) => { if (o.isMesh && o.material)
-                                            o.material.opacity = 0.08; });
-                                        char.position.x = ex + 0.95;
-                                        char.rotation.y = -Math.PI / 2;
-                                        // swirling shadow portal at the exit point
-                                        magicCircle.visible = true;
-                                        magicCircle.position.set(ex + 0.95, 1.0, battleCenter.z);
-                                        magicCircle.rotation.x = 0;
-                                        magicCircle.scale.setScalar(0.4 + pp * 0.8);
-                                        magicCircle.userData.stars.forEach((st, si) => { st.rotation.z = t * (4 + si * 2) * (si % 2 ? -1 : 1); st.children.forEach((c) => { c.material.opacity = pp * 0.9; c.material.color.setHex(si === 0 ? purple : smoke); }); });
-                                        if (Math.random() < 0.8)
-                                            burst(new THREE.Vector3(ex + 0.95 + (Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 1.5, battleCenter.z + (Math.random() - 0.5) * 0.8), Math.random() < 0.5 ? purple : smoke, 0.38);
-                                    }
-                                    // ─── Phase 3 (0.34 → 0.62): slow-mo — step out and drive the dagger through ───
-                                    else if (p < 0.62) {
-                                        const sp2 = (p - 0.34) / 0.28;
-                                        magicCircle.visible = false;
-                                        char.position.x = ex + 0.95;
-                                        char.rotation.y = -Math.PI / 2; // facing the enemy's back
-                                        char.traverse((o) => { if (o.isMesh && o.material)
-                                            o.material.opacity = Math.min(1, sp2 * 3); }); // materialize
-                                        // slow, heavy single stab (eased — reads as slow motion)
-                                        const stab = sp2 < 0.55 ? (sp2 / 0.55) * (sp2 / 0.55) : 1; // slow wind-up, then commit
-                                        armR.rotation.z = 0.12 + stab * 2.2;
-                                        armL.rotation.z = -0.12 - stab * 0.8;
-                                        char.rotation.z = stab * 0.12;
-                                        if (sp2 > 0.5 && Math.random() < 0.4)
-                                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 0.8, 0.8 + Math.random() * 0.8, em.position.z), purple, 0.3);
-                                        // afterimages trailing the strike
-                                        if (sp2 > 0.5 && Math.random() < 0.5)
-                                            burst(new THREE.Vector3(ex + 0.6 + Math.random() * 0.4, 1.0, battleCenter.z), smoke, 0.28);
-                                    }
-                                    // ─── Phase 4 (0.62 → 0.82): giant crimson X hangs in the air, dagger sheathed ───
-                                    else if (p < 0.82) {
-                                        const xp = (p - 0.62) / 0.2;
-                                        char.position.x = ex + 0.95;
-                                        char.rotation.y = -Math.PI / 2;
-                                        char.rotation.z = 0;
-                                        char.traverse((o) => { if (o.isMesh && o.material)
-                                            o.material.opacity = 1; });
-                                        armR.rotation.z = 2.32 - xp * 2.2;
-                                        armL.rotation.z = -0.92 + xp * 0.8; // sheathe the dagger
-                                        if (!A.sxBars) {
-                                            A.sxBars = [];
-                                            for (const rot of [0.7, -0.7]) {
-                                                const bar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: crimson, transparent: true, opacity: 0, depthWrite: false }));
-                                                bar.position.set(em.position.x, 1.15, em.position.z + 0.25);
-                                                bar.rotation.z = rot;
-                                                bar.renderOrder = 999;
-                                                scene.add(bar);
-                                                A.sxBars.push(bar);
-                                            }
-                                        }
-                                        A.sxBars.forEach((b) => { b.material.opacity = Math.min(1, xp * 4); b.scale.x = Math.min(1, xp * 3); });
-                                        if (scene.fog)
-                                            scene.fog.color.lerp(new THREE.Color(0x080410), 0.1); // held in darkness
-                                    }
-                                    // ─── Phase 5 (0.82 → 1): one second later... the damage explodes ───
-                                    else {
-                                        const bp2 = (p - 0.82) / 0.18;
-                                        char.position.x = ex + 0.95;
-                                        char.rotation.y = -Math.PI / 2;
-                                        armR.rotation.z = 0.12;
-                                        armL.rotation.z = -0.12;
-                                        if (!A.shadowBoom && bp2 > 0.3) {
-                                            A.shadowBoom = true;
-                                            if (G.sfx) {
-                                                G.sfx.crit && G.sfx.crit();
-                                            }
-                                            G._camShake = 0.65;
-                                            for (let k = 0; k < 16; k++)
-                                                setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.8, 0.3 + Math.random() * 2.4, em.position.z + (Math.random() - 0.5) * 2.8), k % 3 === 0 ? crimson : k % 3 === 1 ? purple : smoke, 0.9 + Math.random() * 0.7), k * 18);
-                                            if (em.userData.body)
-                                                em.userData._stagger = 0.7;
-                                        }
-                                        if (A.sxBars)
-                                            A.sxBars.forEach((b) => { b.material.opacity = Math.max(0, 1 - bp2 * 1.5); b.scale.y = 1 + bp2 * 5; });
-                                        if (scene.fog && G.biomeFog)
-                                            scene.fog.color.lerp(G.biomeFog, 0.06); // light returns
-                                    }
-                                    if (p >= 1 && A.sxBars) {
-                                        A.sxBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
-                                        A.sxBars = null;
-                                    }
-                                }
-                                else if (skId === "s_double") {
-                                    // 🗡️🩸 TWIN BLADE RUSH — crouch, dash in, two rapid CROSS slashes with crimson trails
-                                    const crimson = 0xc4102a, blood = 0x8a0a1a;
-                                    const ex = battleCenter.x + (G.enemyX || 1.3);
-                                    // ─── stance: lower into a combat crouch, dark red energy wraps both daggers ───
-                                    if (p < 0.18) {
-                                        const cp = p / 0.18;
-                                        char.position.x = battleCenter.x - 1.3;
-                                        char.position.y = -cp * 0.18; // crouch
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = cp * 0.8;
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = cp * 0.8;
-                                        armR.rotation.z = 0.12 + cp * 1.1;
-                                        armL.rotation.z = -0.12 - cp * 1.1; // daggers out wide
-                                        armR.rotation.x = 0;
-                                        armL.rotation.x = 0;
-                                        // dark red energy swirling around the blades
-                                        if (Math.random() < 0.8) {
-                                            const s = Math.random() < 0.5 ? -1 : 1;
-                                            burst(new THREE.Vector3(char.position.x + s * 0.42, 1.0 + Math.random() * 0.4, battleCenter.z), Math.random() < 0.5 ? crimson : blood, 0.28);
-                                        }
-                                    }
-                                    // ─── dash: blink forward to the target ───
-                                    else if (p < 0.32) {
-                                        const dp = (p - 0.18) / 0.14;
-                                        const e = 1 - Math.pow(1 - dp, 3); // sharp ease-out = instant dash feel
-                                        char.position.x = battleCenter.x - 1.3 + e * 1.85;
-                                        char.position.y = -0.18 * (1 - dp);
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = 0.8 * (1 - dp);
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = 0.8 * (1 - dp);
-                                        char.rotation.z = 0.12; // lean into the dash
-                                        armR.rotation.z = 1.22;
-                                        armL.rotation.z = -1.22;
-                                        // motion-blur afterimages + dark smoke along the dash path
-                                        for (let k = 0; k < 2; k++)
-                                            burst(new THREE.Vector3(char.position.x - 0.3 - k * 0.35, 0.9 + Math.random() * 0.5, battleCenter.z), k ? 0x2a1a20 : crimson, 0.3);
-                                    }
-                                    // ─── two cross slashes: X pattern, one down-right then one down-left ───
-                                    else if (p < 0.78) {
-                                        const sp = (p - 0.32) / 0.46; // 0→1 across both slashes
-                                        char.position.x = battleCenter.x - 1.3 + 1.85;
-                                        char.position.y = 0;
-                                        char.rotation.z = 0;
-                                        const slash1 = Math.min(1, sp / 0.45); // first slash
-                                        const slash2 = Math.max(0, (sp - 0.5) / 0.45); // second slash
-                                        // arms sweep across each other forming an X
-                                        armR.rotation.z = 1.22 - slash1 * 2.5;
-                                        armL.rotation.z = -1.22 + slash2 * 2.5;
-                                        armR.rotation.x = slash1 * 0.5;
-                                        armL.rotation.x = slash2 * 0.5;
-                                        char.rotation.z = Math.sin(sp * Math.PI * 2) * 0.1;
-                                        // 🩸 crimson slash trails hanging in the air (the X marks)
-                                        if (!A.xBars) {
-                                            A.xBars = [];
-                                            for (const rot of [0.7, -0.7]) {
-                                                const bar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: crimson, transparent: true, opacity: 0, depthWrite: false }));
-                                                bar.position.set(em.position.x, 1.15, em.position.z + 0.25);
-                                                bar.rotation.z = rot;
-                                                bar.renderOrder = 999;
-                                                scene.add(bar);
-                                                A.xBars.push(bar);
-                                            }
-                                        }
-                                        A.xBars[0].material.opacity = slash1 > 0.5 ? 0.9 * (1 - (sp - 0.22) * 0.8) : 0;
-                                        A.xBars[0].scale.x = Math.min(1, slash1 * 1.5);
-                                        A.xBars[1].material.opacity = slash2 > 0.3 ? 0.9 * (1 - (sp - 0.5) * 0.8) : 0;
-                                        A.xBars[1].scale.x = Math.min(1, slash2 * 1.5);
-                                        // blood sparks bursting on each slash
-                                        if (Math.random() < 0.55)
-                                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.3, 0.6 + Math.random() * 1.4, em.position.z + (Math.random() - 0.5) * 1.0), Math.random() < 0.6 ? crimson : blood, 0.4);
-                                    }
-                                    // ─── recover: hop back to the starting spot, X fades ───
-                                    else {
-                                        const rp = (p - 0.78) / 0.22;
-                                        char.position.x = battleCenter.x - 1.3 + 1.85 * (1 - rp);
-                                        char.rotation.z = 0;
-                                        armR.rotation.z = 0.12;
-                                        armL.rotation.z = -0.12;
-                                        armR.rotation.x = 0;
-                                        armL.rotation.x = 0;
-                                        if (A.xBars)
-                                            A.xBars.forEach((b) => { b.material.opacity = Math.max(0, 0.5 * (1 - rp * 1.6)); b.scale.y = 1 + rp * 3; });
-                                    }
-                                    // clean up the X trails when the animation ends
-                                    if (p >= 1 && A.xBars) {
-                                        A.xBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
-                                        A.xBars = null;
-                                    }
-                                }
-                                else if (skId === "s_poison") {
-                                    // ☠️🟣 POISON DAGGER BARRAGE — hurl 3 spinning venom daggers, each bursts into poison mist
-                                    const venomP = 0x9a4ad0, venomG = 0x4ad04a, mist = 0x6ad08a;
-                                    char.position.x = battleCenter.x - 1.5;
-                                    char.position.y = 0;
-                                    char.rotation.z = 0;
-                                    // build the 3 throwing daggers once
-                                    if (!A.pDaggers) {
-                                        A.pDaggers = [];
-                                        for (let k = 0; k < 3; k++) {
-                                            const dg = new THREE.Group();
-                                            const blade = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.34, 4), new THREE.MeshStandardMaterial({ color: 0xc8d0dc, emissive: venomP, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.2 }));
-                                            blade.position.y = 0.1;
-                                            const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, 0.03), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 }));
-                                            hilt.position.y = -0.08;
-                                            const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 6), new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
-                                            grip.position.y = -0.14;
-                                            dg.add(blade, hilt, grip);
-                                            dg.visible = false;
-                                            scene.add(dg);
-                                            A.pDaggers.push(dg);
-                                        }
-                                    }
-                                    // ☠️ poison runes circling the assassin while readying
-                                    if (p < 0.16) {
-                                        const cp = p / 0.16;
-                                        armR.rotation.z = 0.12 + cp * 2.0; // wind up overhand
-                                        armL.rotation.z = -0.12 - cp * 0.5;
-                                        if (Math.random() < 0.7) {
-                                            const a = t * 4 + Math.random() * 6.28, r = 0.7;
-                                            burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.7 + Math.random() * 1.0, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? venomP : venomG, 0.28);
-                                        }
-                                    }
-                                    // 🗡️ three sequential throws, each dagger spins across with a purple trail
-                                    const launch = [0.16, 0.3, 0.44];
-                                    const travel = 0.3;
-                                    A.pDaggers.forEach((dg, k) => {
-                                        const st = launch[k], en = st + travel;
-                                        if (p >= st && p < en) {
-                                            dg.visible = true;
-                                            const fp = (p - st) / travel;
-                                            dg.position.set(battleCenter.x - 1.15 + fp * 2.5, 1.35 + Math.sin(fp * Math.PI) * 0.22 + (k - 1) * 0.12, battleCenter.z + (k - 1) * 0.18);
-                                            dg.rotation.z = -fp * Math.PI * 8; // spins rapidly
-                                            // purple poison trail + venom smoke + droplets
-                                            for (let j = 0; j < 2; j++)
-                                                burst(new THREE.Vector3(dg.position.x - 0.18 - j * 0.2, dg.position.y + (Math.random() - 0.5) * 0.16, dg.position.z), j ? venomP : 0x3a1a4a, 0.24);
-                                            if (Math.random() < 0.3)
-                                                burst(new THREE.Vector3(dg.position.x, dg.position.y - 0.15, dg.position.z), venomG, 0.16); // dripping venom
-                                            // throw motion per dagger
-                                            if (fp < 0.2) {
-                                                armR.rotation.z = 2.12 - fp * 8;
-                                                char.rotation.z = 0.1;
-                                            }
-                                        }
-                                        else if (p >= en) {
-                                            if (dg.visible) {
-                                                dg.visible = false;
-                                                // 💥 poison explosion + green-purple mist bursting outward
-                                                for (let j = 0; j < 7; j++)
-                                                    setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.6, em.position.z + (Math.random() - 0.5) * 1.6), j % 2 ? venomP : venomG, 0.5 + Math.random() * 0.4), j * 16);
-                                                G._camShake = Math.max(G._camShake || 0, 0.18);
-                                                if (G.sfx)
-                                                    G.sfx.hit && G.sfx.hit();
-                                            }
-                                            // lingering toxic particles floating around the target
-                                            if (Math.random() < 0.25) {
-                                                const a = t * 1.5 + Math.random() * 6.28, r = 0.8 + Math.random() * 0.7;
-                                                burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.3 + Math.random() * 1.5, em.position.z + Math.sin(a) * r), mist, 0.3);
-                                            }
-                                        }
-                                        else
-                                            dg.visible = false;
-                                    });
-                                    if (p >= 0.5) {
-                                        armR.rotation.z = 0.12;
-                                        armL.rotation.z = -0.12;
-                                        char.rotation.z = 0;
-                                    }
-                                    // clean up the daggers when the throw ends
-                                    if (p >= 1 && A.pDaggers) {
-                                        A.pDaggers.forEach((d) => { scene.remove(d); disposeObj3D(d); });
-                                        A.pDaggers = null;
-                                    }
-                                }
-                                else if (skId === "s_evade") {
-                                    // 🌪️🌑 SHADOW DANCE — spin at blinding speed while 4 phantom clones slash as one
-                                    const windBlue = 0x4a7ad0, shadowDk = 0x1a1a2e, phantom = 0x6a8ae8;
-                                    const ex = battleCenter.x + (G.enemyX || 1.3);
-                                    if (A.dHits == null)
-                                        A.dHits = 0; // 🗡️ clone strike counter
-                                    // dance in close to the enemy
-                                    const approach = Math.min(1, p / 0.15);
-                                    char.position.x = battleCenter.x - 1.3 + approach * 1.5;
-                                    char.position.y = 0;
-                                    char.position.z = battleCenter.z;
-                                    char.rotation.z = 0;
-                                    // 🌀 spin at extremely high speed, daggers held out
-                                    char.rotation.y = Math.PI / 2 + p * Math.PI * 14;
-                                    armR.rotation.z = 1.5;
-                                    armL.rotation.z = -1.5;
-                                    armR.rotation.x = 0;
-                                    armL.rotation.x = 0;
-                                    // build 4 shadow clones that mirror the spin around the target
-                                    if (!A.dClones) {
-                                        A.dClones = [];
-                                        for (let k = 0; k < 4; k++) {
-                                            const cl = new THREE.Group();
-                                            const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: shadowDk, transparent: true, opacity: 0.5 }));
-                                            body.scale.set(1, 1.5, 0.7);
-                                            body.position.y = 0.85;
-                                            const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshBasicMaterial({ color: shadowDk, transparent: true, opacity: 0.55 }));
-                                            head.position.y = 1.48;
-                                            for (const s of [-1, 1]) {
-                                                const dg = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.4, 4), new THREE.MeshBasicMaterial({ color: phantom, transparent: true, opacity: 0.8 }));
-                                                dg.position.set(s * 0.3, 0.95, 0.08);
-                                                dg.rotation.z = s * 1.5;
-                                                cl.add(dg);
-                                            }
-                                            cl.add(body, head);
-                                            cl.userData = { ang: (k / 4) * Math.PI * 2 };
-                                            scene.add(cl);
-                                            A.dClones.push(cl);
-                                        }
-                                    }
-                                    // clones orbit the enemy, spinning in sync with the assassin
-                                    A.dClones.forEach((cl, k) => {
-                                        const fade = p < 0.12 ? p / 0.12 : p > 0.82 ? Math.max(0, (1 - p) / 0.18) : 1; // fade in, hold, dissolve
-                                        cl.visible = fade > 0.02;
-                                        const ang = cl.userData.ang + p * Math.PI * 5; // circling fast
-                                        const r = 1.25;
-                                        cl.position.set(ex + Math.cos(ang) * r, 0, battleCenter.z + Math.sin(ang) * r);
-                                        cl.rotation.y = -ang + Math.PI / 2 + p * Math.PI * 14; // each clone spins too
-                                        cl.children.forEach((c) => { const base = c.material.color.getHex() === phantom ? 0.8 : 0.5; c.material.opacity = base * fade; });
-                                        // 🌑 shadow blades striking continuously
-                                        if (Math.random() < 0.28 * fade)
-                                            burst(new THREE.Vector3(cl.position.x, 0.8 + Math.random() * 0.7, cl.position.z), Math.random() < 0.5 ? phantom : shadowDk, 0.3);
-                                    });
-                                    // 💨 blue-black wind vortex spiraling around the assassin
-                                    for (let k = 0; k < 2; k++) {
-                                        const a = p * 22 + k * Math.PI;
-                                        const r = 0.65 + Math.sin(p * 8 + k) * 0.15;
-                                        burst(new THREE.Vector3(char.position.x + Math.cos(a) * r, 0.25 + ((p * 2.2 + k * 0.5) % 1) * 1.7, battleCenter.z + Math.sin(a) * r), k ? windBlue : shadowDk, 0.3);
-                                    }
-                                    // 🗡️ four simultaneous clone strikes land in sequence
-                                    [0.3, 0.45, 0.6, 0.75].forEach((hp2, i) => {
-                                        if (p >= hp2 && A.dHits <= i) {
-                                            A.dHits = i + 1;
-                                            fireSlash(em.position, phantom);
-                                            G._camShake = Math.max(G._camShake || 0, 0.18);
-                                            for (let j = 0; j < 4; j++)
-                                                burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.5, 0.5 + Math.random() * 1.5, em.position.z + (Math.random() - 0.5) * 1.5), j % 2 ? phantom : windBlue, 0.45);
-                                            if (G.sfx)
-                                                G.sfx.slash && G.sfx.slash();
-                                        }
-                                    });
-                                    // clones vanish into smoke at the end
-                                    if (p > 0.82 && Math.random() < 0.5 && A.dClones) {
-                                        const cl = A.dClones[Math.floor(Math.random() * 4)];
-                                        burst(new THREE.Vector3(cl.position.x, 0.8, cl.position.z), shadowDk, 0.5);
-                                    }
-                                    if (p >= 1 && A.dClones) {
-                                        A.dClones.forEach((c) => { scene.remove(c); disposeObj3D(c); });
-                                        A.dClones = null;
-                                    }
+                                if (ASN_BASE[skId]) { // 🥷 v776 ท่าพื้นฐาน 4 ท่า — ย้ายไปไว้ asnBaseAnim (ใช้ร่วมกับโลกกว้าง)
+                                    asnBaseAnim(skId, p, t, A, { char, em, battleCenter, burst, fireSlash, magicCircle, scene });
                                 }
                                 else if (skId && skId.indexOf("x_shd") === 0) {
                                     // 🌑 SHADOW ASSASSIN ADVANCED — ท่าเฉพาะแต่ละสกิล (ไม่ซ้ำท่าพื้นฐาน)
