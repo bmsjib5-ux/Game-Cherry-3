@@ -229,3 +229,6 @@ ui2/ (v771) — game-style UI kit for the skill/status window, generated with Hi
   bar (HP/MP holder, 3-slice) · ribbon · close · pframe (winged portrait ring) · power (battle-power plaque)
   st_* stat icons · pt_stat / pt_skill · auto · tab_* (6 tab icons) · sec_* (title / path / ult / respec)
   por_<class> — painted class portraits, made from front renders of the hero_<class>.glb skins as image references
+  (v773) same kit reused for the bag, shop and quest windows, plus 21 new icons in the same painted style:
+  tab_quest / tab_daily / tab_ach (quest-window tabs) · shop · bag · coin · gem · pot_hp / pot_mp · expscroll · ball · warp · pick · dice
+  cat_gear / cat_food / cat_herb / cat_mat / cat_fish / cat_farm / cat_fashion (bag category tabs)
