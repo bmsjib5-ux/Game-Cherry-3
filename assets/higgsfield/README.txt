@@ -241,3 +241,12 @@ intro/ (v774) — 5-second game intro played over the loading screen (assets/int
   character references = ui2/por_warrior, por_mage, por_archer, por_tamer. Camera glides through the cherry valley,
   then the four heroes and two pink slimes leap into frame. Re-encoded with ffmpeg: H.264 main (+faststart) and VP9 WebM,
   muted, ~0.4-0.6 MB each. Title text is an HTML overlay (not in the video).
+
+items/ (v777) — painted equipment icons, one per weapon / off-hand / wearable piece (169 files, 128px WebP)
+- Keys = LOOT item ids (st_*, k*, bx*, tm*, w*, o*, h*, m*, g*, p*, s*, oh*, fg_*, sw_*, lego_*, tech_*, god_wpn, lg_*)
+  + ar_<slot letter>_<atk|def|agi> for the 54 generated archetype pieces (same picture for rare / epic / secret)
+- Trial weapons (tr_<class>) reuse the icon of their legendary look (lg_*)
+- Style: cute glossy 3D cartoon mobile RPG icons, dark plum outline, same family as skills/ and ui2/
+- Generated: Higgsfield (GPT Image 2.6, transparent background, 2k) as 10 sprite sheets of 16 (4x4) + 1 sheet of 9 (3x3)
+- Processed: split on the grid, slivers from neighbouring cells removed, alpha-trimmed, centred, 128px WebP
+- Used by ItIco in cherry-adventure.jsx (bag, equipped slots, item details, fashion, smith, tailor, shops, forge, market)

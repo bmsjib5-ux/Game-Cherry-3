@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v776";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v777";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -972,13 +972,13 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
         const owned = inv.map((id) => LOOT.find((x) => x.id === id)).filter((it) => it && it.slot === sl && !it.tech && it.id !== "lego_suit");
         const cur = cos[sl] || null, real = (G.equip || {})[sl], realIt = real && LOOT.find((x) => x.id === real);
         return (<div key={sl} style={card}>{title(`${SLOT_ICON[sl]} ${SLOT_NAMES[sl]}`, `${owned.length} ชิ้น`)}
-          {grid([tile("real", !cur, realIt ? realIt.emoji : "▫️", "ตามของที่สวม", () => G.setCostume(sl, null)),
-            ...owned.map((it) => tile(it.id, cur === it.id, it.emoji, it.name, () => G.setCostume(sl, cur === it.id ? null : it.id), (RARITY[it.rarity] || {}).color))])}
+          {grid([tile("real", !cur, realIt ? <ItIco it={realIt} size={30} /> : "▫️", "ตามของที่สวม", () => G.setCostume(sl, null)),
+            ...owned.map((it) => tile(it.id, cur === it.id, <ItIco it={it} size={30} />, it.name, () => G.setCostume(sl, cur === it.id ? null : it.id), (RARITY[it.rarity] || {}).color))])}
         </div>);
       })}
       {sec === "over" && (<div style={card}>{title("✨ ชุด/อาวุธสวมทับ", "ไม่เข้าช่องจริง — ทับรูปลักษณ์อย่างเดียว")}
         {(overItems.length || skinDef) ? grid((skinDef ? [tile("hfskin", skinOn, skinDef.emoji, "✨ " + skinDef.name, () => G.heroSkinToggle && G.heroSkinToggle(), "#7affe0", false, "ใหม่")] : []).concat(overItems.map((it) => { const on = it.id === "lego_suit" ? !!G.legoSkinOn : cos[it.slot] === it.id;
-          return tile(it.id, on, it.emoji, it.name, () => (it.id === "lego_suit" ? G.legoSkinToggle() : G.techSkinToggle(it.id)), (RARITY[it.rarity] || {}).color); })))
+          return tile(it.id, on, <ItIco it={it} size={30} />, it.name, () => (it.id === "lego_suit" ? G.legoSkinToggle() : G.techSkinToggle(it.id)), (RARITY[it.rarity] || {}).color); })))
           : <div style={{ fontSize: 11, color: "#c8b0c0" }}>ยังไม่มี — ซื้อได้ที่ 🧱 ร้านตัวต่อ (เมืองเลโก้) และ 🤖 ร้านไฮเทค (เมืองยุค AI)</div>}
       </div>)}
       {sec === "wing" && (<div style={card}>{title("🪽 ปีก", `${Object.keys(wingsOwned).length} แบบ`)}
@@ -1119,6 +1119,27 @@ const SkIco = ({ sk, size = 28, fb, dim, lock, style }) => {
     onError={(e) => { const t = e.currentTarget; if (t.dataset.fb) return; t.dataset.fb = 1; t.src = SKI_SRC("_fallback"); }}
     style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none",
       filter: dim ? "grayscale(0.85) brightness(0.8) opacity(0.75)" : "drop-shadow(0 1px 2px rgba(40,10,40,0.35))", ...(style || {}) }} />;
+};
+// 🗡️👗 v777 painted equipment icons (Higgsfield · assets/higgsfield/items/<key>.webp) — every weapon, off-hand and wearable piece in LOOT
+//   archetype pieces (เช่น oratk / hsdef) ใช้ภาพตามช่อง+สาย (ar_<ช่อง>_<สาย>) · อาวุธทดลองใช้ภาพอาวุธตำนานต้นแบบ (look)
+const ITI_SET = new Set("st_w st_a st_m st_s st_l st_k st_o st_c st_x st_b st_t kf ki kw kl kl2 kd bxr bxe bxw bxs bxs2 tmr tme tms wfw wiw wew wws www wlw wfa wia wea wwa wla wfm wim wtm wwm wlm wfs wis wes wls wDs wfo wio weo wwo wlo wfc wic wec wwc wlc wfl wil wel wwl wll god_wpn o1 o2 o3 oS h1 h2 hS m1 m2 g1 g2 gS p1 p2 s1 s2 wDw wDa wDm wDl wDo wDc wDx wDb wDt oD hD mD gD pD sD oh1 oh2 oh4 oh7 ohD ohA1 ohA2 ohA3 ohA4 ohAD ohM1 oh3 oh5 oh6 ohMD fg_sword fg_great fg_shield fg_bow fg_dagger fg_spear fg_mace fg_saber fg_katana fg_glove fg_whip fg_staff fg_book fg_orb sw_cloak sw_gown sw_beret sw_gloves sw_pants sw_boots lego_suit lego_sword lego_hammer tech_saber tech_spear tech_suit lg_ow lg_oa lg_os lg_ol lg_om lg_ok lg_oo lg_oc lg_ox lg_ob lg_ot lg_out lg_hat lg_msk lg_glv lg_pnt lg_sho ar_o_atk ar_o_def ar_o_agi ar_h_atk ar_h_def ar_h_agi ar_m_atk ar_m_def ar_m_agi ar_g_atk ar_g_def ar_g_agi ar_p_atk ar_p_def ar_p_agi ar_s_atk ar_s_def ar_s_agi".split(" "));
+let _lootById = null;
+const lootById = (id) => { if (!_lootById) { _lootById = new Map(); LOOT.forEach((x) => _lootById.set(x.id, x)); } return _lootById.get(id); };
+const itIcoKey = (it) => {
+  if (!it || !it.slot) return null;
+  const id = it.look || it.id;
+  if (ITI_SET.has(id)) return id;
+  const m = /^([ohmgps])[res](atk|def|agi)$/.exec(id || "");
+  return m ? `ar_${m[1]}_${m[2]}` : null;
+};
+const ITI_SRC = (k) => "assets/higgsfield/items/" + k + ".webp";
+const ItIco = ({ it, id, size = 28, fill, style, fb }) => {
+  const o = id ? lootById(id) : it;
+  const k = itIcoKey(o);
+  if (!k) return fb !== undefined ? fb : <span style={{ fontSize: Math.round((typeof size === "number" ? size : 28) * 0.78), lineHeight: 1, ...(style || {}) }}>{(o && o.emoji) || (it && it.emoji) || "❔"}</span>;
+  return <img src={ITI_SRC(k)} alt="" draggable={false}
+    style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none",
+      filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.4))", ...(fill ? { width: fill, height: "auto", aspectRatio: "1 / 1" } : { width: size, height: size }), ...(style || {}) }} />;
 };
 const Ico = ({ n, size = 22, color = "currentColor", style, flat }) => {
   if (!flat && HUI_SET[n]) return <HIco n={n} size={Math.round(size * (size < 16 ? 1.38 : 1.22))} dim={color === "#f4ece4"} style={style} />;   // ปุ่มใช้แล้ว (สีจาง) = ภาพเทาจาง
@@ -68351,7 +68372,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 const rc = it.rarity ? ((RARITY[it.rarity] || {}).color || "#f5c542") : "#f5c542";
                 return (
                   <div key={idx} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.05)", borderRadius: 12, padding: "8px 10px", marginBottom: 7, border: "1px solid " + rc + "55", opacity: sold ? 0.5 : 1 }}>
-                    <span style={{ fontSize: 23 }}>{it.emoji}</span>
+                    {it.t === "gear" ? <ItIco id={it.id} size={30} fb={<span style={{ fontSize: 23 }}>{it.emoji}</span>} /> : <span style={{ fontSize: 23 }}>{it.emoji}</span>}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 12, fontWeight: 800, color: rc, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.name}</div>
                       <div style={{ fontSize: 9.5, color: "#c9b98a" }}>💰 {it.price.toLocaleString()} · เหลือ {Math.max(0, it.stock - bought)}/{it.stock}</div>
@@ -68500,7 +68521,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 return (
                   <div key={it.id} style={{ border: "1px solid #eed8e4", borderRadius: 14, padding: "10px 11px", background: "#fff", display: "flex", flexDirection: "column", gap: 5 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      <span style={{ fontSize: 24 }}>{it.emoji}</span>
+                      <ItIco it={it} size={32} />
                       <span style={{ fontSize: 12.5, fontWeight: 800, color: "#4a3a4a", lineHeight: 1.15 }}>{it.name}{owned ? " ✓" : ""}</span>
                     </div>
                     <div style={{ fontSize: 10.5, fontWeight: 800, color: rc }}>{it.rarity === "epic" ? "★ Epic" : "◆ Rare"} · {SL[it.slot] || it.slot}</div>
@@ -68579,7 +68600,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 return (
                   <div key={it.id} style={GPAN("9px", { padding: "0 2px 1px", display: "flex", flexDirection: "column", gap: 4, minWidth: 0 })}>
                     <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      <span style={{ ...GBADGE(rc), width: 38, height: 38, fontSize: 22 }}>{it.emoji}</span>
+                      <span style={{ ...GBADGE(rc), width: 38, height: 38, fontSize: 22 }}><ItIco it={it} size={32} /></span>
                       <span style={{ fontSize: 12.5, fontWeight: 900, ...GTXT, lineHeight: 1.2, minWidth: 0 }}>{it.name}</span>
                     </div>
                     <div style={{ fontSize: 10.5, fontWeight: 800, color: rc }}>{it.rarity === "epic" ? "★ Epic" : "◆ Rare"}</div>
@@ -68754,7 +68775,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     return (
                       <div key={it.id} style={{ border: "1px solid #2a3a58", borderRadius: 14, padding: "10px 11px", background: "rgba(30,44,72,0.55)", display: "flex", flexDirection: "column", gap: 6 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                          <span style={{ fontSize: 25 }}>{it.emoji}</span>
+                          {it.kind === "item" ? <ItIco id={it.ref} size={32} fb={<span style={{ fontSize: 25 }}>{it.emoji}</span>} /> : <span style={{ fontSize: 25 }}>{it.emoji}</span>}
                           <span style={{ fontSize: 12, fontWeight: 800, color: "#e6eefc", lineHeight: 1.2 }}>{it.name}</span>
                         </div>
                         <button onClick={() => G.buyDiamond(it.id)} disabled={owned || !afford} style={{ marginTop: 2, padding: "7px 0", borderRadius: 10, border: "none", cursor: owned || !afford ? "not-allowed" : "pointer", fontSize: 12, fontWeight: 800, fontFamily: font, color: owned ? "#8fe0b0" : afford ? "#fff" : "#7f8aa5", background: owned ? "rgba(90,220,150,0.15)" : afford ? "linear-gradient(90deg,#4a86e0,#6a5ad0)" : "rgba(255,255,255,0.06)" }}>
@@ -69134,7 +69155,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 return (
                   <div key={si} style={{ display: "flex", alignItems: "center", gap: 9, padding: "7px 8px", borderRadius: 13, marginBottom: 6,
                     background: `linear-gradient(135deg, ${rc}33, rgba(0,0,0,0.35))`, border: `1.5px solid ${rc}99` }}>
-                    <span style={{ width: 40, height: 40, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: `radial-gradient(circle at 40% 35%, ${rc}aa, rgba(0,0,0,0.45) 75%)`, border: `1.5px solid ${rc}`, boxShadow: `0 0 8px ${rc}77` }}>{it.emoji}</span>
+                    <span style={{ width: 40, height: 40, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: `radial-gradient(circle at 40% 35%, ${rc}aa, rgba(0,0,0,0.45) 75%)`, border: `1.5px solid ${rc}`, boxShadow: `0 0 8px ${rc}77` }}><ItIco it={it} size={34} /></span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 12, fontWeight: 900, color: "#fff", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{it.name}</div>
                       <div style={{ display: "flex", gap: 4, marginTop: 2 }}>
@@ -70174,7 +70195,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     <div key={id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: eq ? "rgba(60,170,100,0.22)" : "rgba(80,130,210,0.18)", borderRadius: 9, padding: "5px 8px", border: "1px solid " + (eq ? "rgba(120,220,150,0.45)" : "rgba(140,190,255,0.35)") }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
-                          {it.emoji} {it.name}{plus > 0 && <span style={{ color: "#e0a020" }}> +{plus}</span>}{((ui.awk || {})[id] || 0) > 0 && <span style={{ color: "#f5c542" }}> {awkStars((ui.awk || {})[id])}</span>} <span style={{ color: "#c8c0e0", fontSize: 10 }}>×{count}</span>
+                          <ItIco it={it} size={22} style={{ verticalAlign: "-6px", marginRight: 1 }} /> {it.name}{plus > 0 && <span style={{ color: "#e0a020" }}> +{plus}</span>}{((ui.awk || {})[id] || 0) > 0 && <span style={{ color: "#f5c542" }}> {awkStars((ui.awk || {})[id])}</span>} <span style={{ color: "#c8c0e0", fontSize: 10 }}>×{count}</span>
                         </div>
                         <div style={{ fontSize: 9.5, color: "#c8c0e0" }}>{SLOT_ICON[it.slot] || ""} {SLOT_NAMES[it.slot]}{eq && <span style={{ marginLeft: 6, color: "#8ae0a0", fontWeight: 800, background: "rgba(60,170,100,0.25)", borderRadius: 999, padding: "1px 7px" }}>🟢 กำลังใส่</span>}</div>
                       </div>
@@ -70284,7 +70305,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     <div key={id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5, background: "rgba(150,110,230,0.18)", borderRadius: 9, padding: "5px 8px", border: "1px solid #e0d4f4" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 11.5, fontWeight: 700, color: RARITY[it.rarity].color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
-                          {it.emoji} {it.name}{equipped ? " ✓" : ""}
+                          <ItIco it={it} size={22} style={{ verticalAlign: "-6px", marginRight: 1 }} /> {it.name}{equipped ? " ✓" : ""}
                         </div>
                         {px && <div style={{ fontSize: 9.5, fontWeight: 800, color: px.color }}>{px.emoji} {px.name} ×{r.m.toFixed(2)}</div>}
                       </div>
@@ -70369,7 +70390,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         <div key={it.id} style={{ background: "rgba(210,70,130,0.18)", borderRadius: 10, padding: "7px 9px", border: "1px solid #e8c0d0", marginBottom: 5 }}>
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                             <div style={{ fontSize: 11.5, fontWeight: 800, color: "#ffa0c0" }}>
-                              {it.emoji} {it.name}
+                              <ItIco it={it} size={22} style={{ verticalAlign: "-6px", marginRight: 1 }} /> {it.name}
                               {owned > 0 && <span style={{ fontSize: 9.5, color: "#6ac09a" }}> ×{owned}</span>}
                             </div>
                             <span style={{ fontSize: 9, color: "#ffa0c0" }}>{SLOT_ICON[it.slot]} {SLOT_NAMES[it.slot]}</span>
@@ -70896,7 +70917,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                     boxShadow: on ? "0 0 0 2px rgba(240,207,122,0.45), 0 0 12px rgba(240,207,122,0.5)" : it ? `0 0 8px ${col}55, inset 0 1px 0 rgba(255,255,255,0.12)` : "inset 0 1px 0 rgba(255,255,255,0.06)",
                     transition: "border-color .15s, box-shadow .15s" }}>
-                  <span style={{ fontSize: it || twoLock ? 25 : 20, opacity: it ? 1 : twoLock ? 0.6 : 0.32, lineHeight: 1 }}>{it ? it.emoji : twoLock ? "🤲" : slot === "offhand" ? ((ui.cls || G.cls) === "assassin" ? "🗡️" : (ui.cls || G.cls) === "mage" ? "📖" : "🛡️") : <Ico n={SLOT_GI[slot]} size={22} color="#d8c0d0" flat />}</span>
+                  <span style={{ fontSize: it || twoLock ? 25 : 20, opacity: it ? 1 : twoLock ? 0.6 : 0.32, lineHeight: 1 }}>{it ? <ItIco it={it} size="min(58px, 9vw)" /> : twoLock ? "🤲" : slot === "offhand" ? ((ui.cls || G.cls) === "assassin" ? "🗡️" : (ui.cls || G.cls) === "mage" ? "📖" : "🛡️") : <Ico n={SLOT_GI[slot]} size={22} color="#d8c0d0" flat />}</span>
                   <span style={{ marginTop: 2, fontSize: 7.5, fontWeight: 800, color: it ? col : twoLock ? "#e0b86a" : "#c8b0c0", opacity: it ? 0.95 : 0.8, letterSpacing: 0.2 }}>{twoLock ? "สองมือ" : SLOT_NAMES[slot]}</span>
                   {it && <button title={`ถอด${SLOT_NAMES[slot]}`} onClick={(e) => { e.stopPropagation(); G.unequipSlot(slot); }} style={{ position: "absolute", top: -5, right: -5, width: 18, height: 18, borderRadius: "50%", border: "none", background: "linear-gradient(135deg,#d05050,#9a2c2c)", color: "#fff", fontSize: 10, fontWeight: 800, cursor: "pointer", padding: 0, lineHeight: "17px", boxShadow: "0 2px 6px rgba(0,0,0,0.45)" }}>✕</button>}
                 </div>
@@ -70921,7 +70942,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const out = SLOTS.filter((sl) => sl !== "offhand").map((sl) => {
                 const fid = sl === "outfit" && G.legoSkinOn ? "lego_suit" : cos[sl], fit = fid && LOOT.find((x) => x.id === fid);
                 const rid = (ui.equip || {})[sl], rit = rid && LOOT.find((x) => x.id === rid);
-                return cell(sl, fit ? fit.emoji : rit ? rit.emoji : (SLOT_ICON[sl] || "▫️"), fit ? fit.name : SLOT_NAMES[sl], fit ? (RARITY[fit.rarity] || {}).color || "#f0cf7a" : "#c8b0c0",
+                return cell(sl, fit ? <ItIco it={fit} size="min(58px, 9vw)" /> : rit ? <ItIco it={rit} size="min(58px, 9vw)" /> : (SLOT_ICON[sl] || "▫️"), fit ? fit.name : SLOT_NAMES[sl], fit ? (RARITY[fit.rarity] || {}).color || "#f0cf7a" : "#c8b0c0",
                   fsel === sl, !!fit, () => go("look", fsel === sl ? null : sl), fit ? () => (fid === "lego_suit" ? G.legoSkinToggle(false) : G.setCostume(sl, null)) : null, !fit && !!rit);
               });
               const w = (G.activeWing && G.activeWing !== "none") ? WINGS.find((x) => x.id === G.activeWing) : null;
@@ -70964,7 +70985,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   display: "flex", alignItems: "center", justifyContent: "center", opacity: locked ? 0.5 : 1 }}>
                   {aw > 0 && <span style={{ position: "absolute", inset: 2, borderRadius: 10, border: "1px solid #ffe9a866", pointerEvents: "none" }} />}
                   {aw > 0 && <span style={{ position: "absolute", top: -3, left: 3, fontSize: 9 }}>✨</span>}
-                  <span style={{ fontSize: 22, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" }}>{it.emoji}</span>
+                  <ItIco it={it} fill="74%" />
                   {plus > 0 && <span style={{ position: "absolute", top: 1, right: 3, fontSize: 9, fontWeight: 800, color: "#f5c542" }}>+{plus}{((ui.awk || {})[id] || 0) > 0 ? "★" + ((ui.awk || {})[id]) : ""}</span>}
                   {count > 1 && <span style={{ position: "absolute", top: 15, right: 3, fontSize: 9, fontWeight: 800, color: "#cfe0c0" }}>×{count}</span>}
                   {equipped && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, fontSize: narrowEq ? 7.5 : 8.5, whiteSpace: "nowrap", overflow: "hidden", fontWeight: 900, color: "#0e1a10", background: "linear-gradient(90deg,#8ae0a0,#5fc47c)", borderRadius: "0 0 11px 11px", letterSpacing: 0.3, padding: "1px 0" }}>{narrowEq ? "✓ สวม" : "✓ สวมใส่"}</span>}
@@ -70987,7 +71008,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 <button key={id} onClick={() => setUi((u) => ({ ...u, invSel: id }))} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0, textAlign: "left", padding: "5px 8px 5px 5px", borderRadius: 12, cursor: "pointer", fontFamily: font,
                   border: `1.5px solid ${equipped ? "#8ae0a0" : rc + "88"}`, background: `linear-gradient(90deg, ${rc}38, rgba(0,0,0,0.30) 60%)`, opacity: locked ? 0.55 : 1, boxSizing: "border-box" }}>
                   <span style={{ position: "relative", width: 38, height: 38, flexShrink: 0, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22,
-                    background: `radial-gradient(circle at 50% 35%, ${rc}77, rgba(0,0,0,0.45) 80%)`, border: `1px solid ${rc}aa` }}>{it.emoji}
+                    background: `radial-gradient(circle at 50% 35%, ${rc}77, rgba(0,0,0,0.45) 80%)`, border: `1px solid ${rc}aa` }}><ItIco it={it} size={32} />
                     {count > 1 && <span style={{ position: "absolute", right: -4, bottom: -4, fontSize: 9, fontWeight: 900, color: "#fff", background: "rgba(40,30,60,0.9)", borderRadius: 7, padding: "0 4px" }}>×{count}</span>}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: rc, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
@@ -71118,7 +71139,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                               width: 36, height: 36, borderRadius: 11, flexShrink: 0, background: chip,
                               display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20,
                               boxShadow: "inset 0 -2px 6px rgba(0,0,0,0.20)",
-                            }}>{hw ? hw.emoji : wit ? wit.emoji : "▫️"}</span>
+                            }}>{hw ? hw.emoji : wit ? <ItIco it={wit} size={30} /> : "▫️"}</span>
                             <span style={{ flex: 1, minWidth: 0 }}>
                               <span style={{ display: "block", fontSize: 12.5, fontWeight: 900, color: col, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
                                 {hw ? hw.name : wit ? wit.name : "ยังไม่ได้สวมอาวุธ"}
@@ -71545,7 +71566,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                                 padding: "5px 9px", borderRadius: 8, cursor: "pointer", fontFamily: font, fontSize: 10, fontWeight: 800,
                                 border: on ? "2px solid #d06ab0" : "2px solid transparent",
                                 background: on ? "#fff" : "#f4e8f0", color: RARITY[it.rarity].color,
-                              }}>{it.emoji}</button>
+                              }}><ItIco it={it} size={24} /></button>
                             );
                           })}
                         </div>
@@ -71683,7 +71704,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 2,
                         }}>
                           {aw > 0 && <span style={{ position: "absolute", inset: 2, borderRadius: 7, border: "1px solid #e8b93a55", pointerEvents: "none" }} />}
-                          <span style={{ fontSize: 22 }}>{it.emoji}</span>
+                          <ItIco it={it} fill="72%" />
                           {plus > 0 && <span style={{ position: "absolute", top: 2, right: 3, fontSize: 9, fontWeight: 800, color: "#e0a020" }}>+{plus}{((ui.awk || {})[id] || 0) > 0 ? "★" + ((ui.awk || {})[id]) : ""}</span>}
                           {it.affix && AFFIXES[it.affix] && <span style={{ position: "absolute", top: 13, right: 2, fontSize: 9 }}>{AFFIXES[it.affix].emoji}</span>}
                           {count > 1 && <span style={{ position: "absolute", top: 15, right: 3, fontSize: 9, fontWeight: 800, color: "#5a5a4a" }}>×{count}</span>}
@@ -71729,7 +71750,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 return (
                   <div style={{ marginTop: 10, background: "#fff", borderRadius: 16, padding: 12, border: `3px solid ${RARITY[it.rarity].color}`, boxShadow: `0 0 0 2px #fff inset, 0 6px 18px ${RARITY[it.rarity].color}55` }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "-12px -12px 10px", padding: "10px 12px", borderRadius: "12px 12px 0 0", background: `linear-gradient(135deg, #2a1e3e, ${RARITY[it.rarity].color})` }}>
-                      <span style={{ width: 60, height: 60, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, background: `radial-gradient(circle,#fff 0%,${RARITY[it.rarity].color}66 65%,${RARITY[it.rarity].color}22 100%)`, boxShadow: `0 0 16px ${RARITY[it.rarity].color}` }}>{it.emoji}</span>
+                      <span style={{ width: 60, height: 60, flexShrink: 0, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, background: `radial-gradient(circle,#fff 0%,${RARITY[it.rarity].color}66 65%,${RARITY[it.rarity].color}22 100%)`, boxShadow: `0 0 16px ${RARITY[it.rarity].color}` }}><ItIco it={it} size={50} /></span>
                       <div style={{ flex: 1, minWidth: 0, background: "rgba(255,255,255,0.92)", borderRadius: 10, padding: "5px 8px" }}>
                         <div style={{ fontSize: 14.5, fontWeight: 900, color: RARITY[it.rarity].color }}>
                           {it.name}{plus > 0 && <span style={{ color: "#e0a020" }}> +{plus}</span>}{awkN > 0 && <span style={{ color: "#f5c542" }}> {awkStars(awkN)}</span>}
@@ -72524,7 +72545,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "1fr", gap: 7 }}>
                   {shown.map((L) => { const it = L.item || {}; const mine = L.seller === ui.pid; const poor = (ui.gold || 0) < L.price; const rc = mktRarColor(L); return (
                     <div key={L.id} style={{ display: "flex", alignItems: "center", gap: 9, background: `linear-gradient(135deg,#ffffff 0%,${(MKT_KIND_COL[L.kind] || MKT_KIND_COL.all)[0]}22 100%)`, border: `2px solid ${rc || (MKT_KIND_COL[L.kind] || MKT_KIND_COL.all)[0]}99`, borderRadius: 14, padding: "8px 10px", boxShadow: rc ? `0 0 10px ${rc}55, 0 3px 0 rgba(0,0,0,0.06)` : "0 3px 0 rgba(0,0,0,0.06)" }}>
-                      <div style={{ fontSize: 26, flexShrink: 0 }}>{mktIcon(L)}</div>
+                      <div style={{ fontSize: 26, flexShrink: 0, display: "flex" }}>{L.kind === "gear" ? <ItIco it={L.item} size={34} fb={mktIcon(L)} /> : mktIcon(L)}</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12.5, fontWeight: 800, color: "#2f7a80", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           <span style={{ fontSize: 9.5, color: "#8aa8a4", marginRight: 4 }}>{(MKT_KIND[L.kind] || {}).nm || ""}</span>{mktTitle(L)}
@@ -72622,7 +72643,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     const rc = (RARITY[g.rarity] || {}).color || "#8a9aa8";
                     return (
                       <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "#f4f7fb", border: "1px solid " + rc + "44", borderRadius: 11, padding: "7px 9px", marginBottom: 6 }}>
-                        <div style={{ fontSize: 22, flexShrink: 0 }}>{g.emoji}</div>
+                        <div style={{ fontSize: 22, flexShrink: 0, display: "flex" }}><ItIco it={g} size={30} /></div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 11.5, fontWeight: 800, color: rc, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                             {g.name}{g.plus > 0 && <span style={{ color: "#e0a020" }}> +{g.plus}</span>}{g.awk > 0 && <span style={{ color: "#f5c542" }}> {awkStars(g.awk)}</span>}
@@ -72713,7 +72734,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 ) : ui.mktMine.length ? (
                   ui.mktMine.map((L) => { const it = L.item || {}; const sold = L.status === "sold"; const canCollect = sold && !L.collected; return (
                     <div key={L.id} style={{ display: "flex", alignItems: "center", gap: 9, background: sold ? "#eef7ee" : "#f6faf9", border: "1px solid " + (sold ? "#c4e6c0" : "#d8ebe7"), borderRadius: 12, padding: "8px 10px", marginBottom: 7, opacity: (sold && L.collected) ? 0.6 : 1 }}>
-                      <div style={{ fontSize: 24, flexShrink: 0 }}>{mktIcon(L)}</div>
+                      <div style={{ fontSize: 24, flexShrink: 0, display: "flex" }}>{L.kind === "gear" ? <ItIco it={L.item} size={32} fb={mktIcon(L)} /> : mktIcon(L)}</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, color: "#2f7a80", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{mktTitle(L)}</div>
                         <div style={{ fontSize: 9.5, color: "#8aa8a4", fontWeight: 600 }}>💰{(L.price || 0).toLocaleString()} · {sold ? (L.collected ? "ขายแล้ว ✓ เก็บเงินแล้ว" : `ขายได้!${L.buyer_name ? " ผู้ซื้อ " + L.buyer_name : ""}`) : "กำลังลงขาย"}</div>
@@ -73674,7 +73695,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
             <div onClick={(e) => e.stopPropagation()} style={{ width: popCols ? "94%" : "86%", maxWidth: popCols ? 640 : 340, maxHeight: "calc(100% - 16px - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", boxSizing: "border-box", ...G9("frame", "18px"), padding: "4px 6px 6px", maxHeight: "88%", overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", animation: UI_POP }}>
               {/* header: image + name — แถบไล่สีตามระดับของ + ไอคอนเรืองแสง */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, padding: "10px 12px", borderRadius: 12, background: `linear-gradient(135deg, #1a1426, ${info.rarityColor})`, border: "1.5px solid rgba(245,197,66,0.6)" }}>
-                <div style={{ width: 62, height: 62, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, background: `radial-gradient(circle,#fff 0%,${info.rarityColor}88 62%,${info.rarityColor}33 100%)`, boxShadow: `0 0 18px ${info.rarityColor}` }}>{info.emoji}</div>
+                <div style={{ width: 62, height: 62, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, background: `radial-gradient(circle,#fff 0%,${info.rarityColor}88 62%,${info.rarityColor}33 100%)`, boxShadow: `0 0 18px ${info.rarityColor}` }}><ItIco id={info.id} size={54} fb={info.emoji} /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 900, color: "#fff", textShadow: `0 2px 0 #1a0f2e, 0 0 8px ${info.rarityColor}` }}>{info.name}{info.plus > 0 && <span style={{ color: "#f5c542" }}> +{info.plus}</span>}{(info.awk || 0) > 0 && <span style={{ color: "#ffd76a" }}> {awkStars(info.awk)}</span>}</div>
                   <div style={{ fontSize: 10.5, color: "#f0e6ff", fontWeight: 700 }}>[{info.rarityName}] {info.slotIcon} {info.slotName}{info.count > 1 ? ` · มี ${info.count} ชิ้น` : ""}</div>
