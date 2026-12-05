@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v779"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v780"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -1432,6 +1432,9 @@ const itIcoKey = (it) => {
     return m ? `ar_${m[1]}_${m[2]}` : null;
 };
 const ITI_SRC = (k) => "assets/higgsfield/items/" + k + ".webp";
+// 🖼️🗡️ v780 อาวุธที่ถือจริง = ภาพเดียวกับไอคอน (assets/higgsfield/held/<key>.webp 256px) · [ปลายด้าม x,y , ปลายใบ x,y] ในพิกัดภาพ
+//   มีดคู่ (ไอคอนเป็นคู่ไขว้) ใช้ภาพมีดเดี่ยวลายเดียวกัน · นวมมวยสวมสองมือ ใช้โมเดล 3D เดิม
+const HELD_AX = { st_w: [0.105, 0.929, 0.915, 0.052], st_a: [0.137, 0.942, 0.861, 0.06], st_m: [0.116, 0.934, 0.897, 0.052], st_s: [0.109, 0.927, 0.912, 0.048], st_l: [0.086, 0.938, 0.923, 0.047], st_k: [0.092, 0.931, 0.921, 0.056], st_o: [0.112, 0.951, 0.866, 0.06], st_c: [0.189, 0.777, 0.804, 0.225], st_x: [0.1, 0.871, 0.884, 0.16], st_t: [0.06, 0.876, 0.867, 0.191], kf: [0.092, 0.932, 0.88, 0.103], ki: [0.102, 0.935, 0.895, 0.062], kw: [0.101, 0.935, 0.899, 0.061], kl: [0.084, 0.937, 0.898, 0.065], kl2: [0.093, 0.935, 0.895, 0.069], kd: [0.161, 0.932, 0.869, 0.06], tmr: [0.067, 0.87, 0.833, 0.148], tme: [0.065, 0.891, 0.882, 0.169], tms: [0.077, 0.937, 0.819, 0.092], wfw: [0.067, 0.945, 0.934, 0.047], wiw: [0.064, 0.948, 0.924, 0.047], wew: [0.082, 0.94, 0.924, 0.053], www: [0.055, 0.946, 0.855, 0.051], wlw: [0.081, 0.925, 0.823, 0.078], wfa: [0.181, 0.843, 0.885, 0.058], wia: [0.099, 0.912, 0.913, 0.066], wea: [0.12, 0.943, 0.941, 0.047], wwa: [0.081, 0.952, 0.944, 0.063], wla: [0.088, 0.93, 0.906, 0.074], wfm: [0.119, 0.949, 0.836, 0.066], wim: [0.115, 0.95, 0.749, 0.078], wtm: [0.111, 0.948, 0.827, 0.089], wwm: [0.085, 0.952, 0.823, 0.137], wlm: [0.15, 0.948, 0.792, 0.129], wfs: [0.072, 0.943, 0.946, 0.051], wis: [0.074, 0.946, 0.929, 0.05], wes: [0.074, 0.946, 0.936, 0.05], wws: [0.08, 0.945, 0.914, 0.08], wls: [0.096, 0.94, 0.913, 0.074], wDs: [0.084, 0.947, 0.929, 0.053], wfo: [0.054, 0.951, 0.89, 0.089], wio: [0.066, 0.951, 0.891, 0.085], weo: [0.111, 0.789, 0.938, 0.088], wwo: [0.181, 0.829, 0.92, 0.062], wlo: [0.105, 0.95, 0.864, 0.071], wfc: [0.144, 0.854, 0.846, 0.202], wic: [0.125, 0.771, 0.875, 0.178], wec: [0.128, 0.815, 0.841, 0.223], wwc: [0.069, 0.772, 0.826, 0.233], wlc: [0.129, 0.855, 0.821, 0.249], wfl: [0.052, 0.948, 0.944, 0.045], wil: [0.046, 0.945, 0.949, 0.053], wel: [0.05, 0.95, 0.95, 0.046], wwl: [0.053, 0.922, 0.953, 0.07], wll: [0.074, 0.951, 0.892, 0.119], wDw: [0.046, 0.94, 0.947, 0.054], wDa: [0.091, 0.927, 0.905, 0.085], wDm: [0.098, 0.947, 0.833, 0.047], wDl: [0.092, 0.95, 0.899, 0.044], wDo: [0.097, 0.954, 0.841, 0.133], wDc: [0.163, 0.783, 0.867, 0.118], wDx: [0.143, 0.885, 0.918, 0.128], wDt: [0.07, 0.919, 0.848, 0.133], oh1: [0.193, 0.822, 0.799, 0.166], oh2: [0.187, 0.824, 0.812, 0.171], oh4: [0.326, 0.855, 0.785, 0.124], oh7: [0.306, 0.8, 0.853, 0.216], ohD: [0.271, 0.793, 0.812, 0.206], ohA1: [0.096, 0.947, 0.875, 0.082], ohA2: [0.085, 0.943, 0.918, 0.07], ohA3: [0.106, 0.93, 0.925, 0.054], ohA4: [0.089, 0.941, 0.857, 0.093], ohAD: [0.187, 0.923, 0.828, 0.041], ohM1: [0.17, 0.929, 0.892, 0.106], oh3: [0.208, 0.841, 0.616, 0.077], oh5: [0.214, 0.865, 0.764, 0.06], oh6: [0.209, 0.931, 0.766, 0.155], ohMD: [0.295, 0.93, 0.786, 0.104], fg_sword: [0.09, 0.938, 0.923, 0.046], fg_great: [0.068, 0.942, 0.939, 0.049], fg_shield: [0.381, 0.861, 0.82, 0.182], fg_bow: [0.145, 0.948, 0.864, 0.051], fg_dagger: [0.081, 0.94, 0.928, 0.045], fg_spear: [0.071, 0.949, 0.927, 0.044], lego_sword: [0.112, 0.915, 0.918, 0.049], lego_hammer: [0.134, 0.917, 0.827, 0.274], tech_saber: [0.058, 0.944, 0.915, 0.07], tech_spear: [0.079, 0.949, 0.906, 0.054], god_wpn: [0.044, 0.945, 0.934, 0.038], fg_mace: [0.092, 0.931, 0.836, 0.084], fg_saber: [0.112, 0.937, 0.884, 0.071], fg_katana: [0.125, 0.939, 0.892, 0.059], fg_whip: [0.068, 0.899, 0.826, 0.167], fg_staff: [0.102, 0.949, 0.866, 0.082], fg_book: [0.103, 0.828, 0.896, 0.115], fg_orb: [0.142, 0.863, 0.759, 0.15], lg_ow: [0.067, 0.952, 0.912, 0.061], lg_oa: [0.131, 0.952, 0.922, 0.069], lg_os: [0.061, 0.942, 0.926, 0.063], lg_ol: [0.078, 0.949, 0.917, 0.046], lg_om: [0.086, 0.952, 0.82, 0.056], lg_ok: [0.089, 0.928, 0.914, 0.066], lg_oo: [0.106, 0.951, 0.843, 0.052], lg_oc: [0.155, 0.799, 0.842, 0.242], lg_ox: [0.129, 0.843, 0.899, 0.152], lg_ot: [0.067, 0.887, 0.862, 0.154] };
 const ItIco = ({ it, id, size = 28, fill, style, fb }) => {
     const o = id ? lootById(id) : it;
     const k = itIcoKey(o);
@@ -8406,6 +8409,8 @@ function CherryAdventure() {
                     return { x: 1.4, y: 0, z: 0 };
                 return { x: 1.52, y: 0, z: 0 };
             }
+            if (typeof id === "string" && id.startsWith("hs_"))
+                id = "w_" + id.slice(3); // 🖼️ v780 อาวุธภาพวาด — จับแบบโมเดลตระกูลเดียวกัน
             if (typeof id === "string" && (id.startsWith("w_") || id.startsWith("kk_"))) { // ⚔️ โมเดลอาวุธตามระดับ / 🗡️ KayKit — จับตามชนิดอาวุธ
                 id = id.replace(/^kk_/, "w_");
                 if (id.startsWith("w_bow"))
@@ -8441,6 +8446,116 @@ function CherryAdventure() {
             return { x: -0.5, y: 0, z: 0 };
         };
         const weaponModels = {};
+        // 🖼️ v780 อาวุธภาพวาด — แผ่นภาพสองหน้า (ตัดตามขอบภาพ) จัดให้ "ด้าม" อยู่ในกำมือ และแนวด้าม→ปลายชี้ +Y แบบโมเดลเดิม
+        //    ตระกูลกำหนดความยาว/จุดจับ · ผิวรับแสงในฉาก + เรืองตัวเองนิดหน่อยให้สีสดเหมือนไอคอน
+        const HELD_FAM = {
+            sword: { len: 3.1, f: 0.2 }, katana: { len: 3.2, f: 0.22 }, dagger: { len: 1.2, f: 0.17 }, spear: { len: 3.4, f: 0.28 },
+            staff: { len: 2.6, f: 0.33 }, pen: { len: 1.2, f: 0.3 }, whip: { len: 1.3, f: 0.12 }, bow: { len: 3.0, f: 0.5 },
+            keyboard: { len: 0.66, flat: true, lie: true }, blaster: { len: 1.5, gun: true }, compact: { len: 1.1, flat: true },
+        };
+        const HELD_ITEM = { fg_book: "compact", fg_orb: "compact", fg_shield: "compact", lego_hammer: { len: 2.6, f: 0.14 }, fg_mace: { len: 3.0, f: 0.18 }, fg_great: { len: 3.6, f: 0.16 }, god_wpn: { len: 3.6, f: 0.16 } };
+        const HELD_TIER = (it) => { const r = it && it.rarity; return (r === "legend" || r === "dragon" || r === "god" || r === "trial") ? 1.2 : (r === "secret" || r === "epic") ? 1.08 : 1; }; // ของระดับสูงใหญ่ขึ้นแบบโมเดลเดิม
+        const heldTex = {};
+        const heldFamOf = (it) => { const fam = WPN_FAMILY[(it && it.cls) || G.cls] || "sword"; return fam; };
+        const mkHeld = (key, it, fam) => {
+            const ax = HELD_AX[key];
+            if (!ax)
+                return null;
+            let spec = HELD_FAM[fam] || HELD_FAM.sword;
+            const ov = HELD_ITEM[key];
+            if (typeof ov === "string")
+                spec = HELD_FAM[ov];
+            else if (ov)
+                spec = { ...spec, ...ov };
+            const t = heldTex[key] || (heldTex[key] = new THREE.TextureLoader().load("assets/higgsfield/held/" + key + ".webp"));
+            t.encoding = THREE.sRGBEncoding;
+            t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+            const [hx, hy, tx, ty] = ax;
+            let dx = tx - hx, dy = -(ty - hy); // แกนภาพ (x ขวา, y ขึ้น)
+            let ang = Math.atan2(dy, dx), tl = Math.hypot(dx, dy);
+            let gx = hx + (tx - hx) * spec.f, gy = hy + (ty - hy) * spec.f; // จุดจับในพิกัดภาพ
+            if (spec.flat) {
+                ang = Math.PI / 2;
+                tl = 1;
+                gx = 0.5;
+                gy = spec.lie ? 0.5 : 0.86;
+            } // ⌨️📖 ของแบน/ทรงกลม — ตั้งตรง จับขอบล่าง (คีย์บอร์ด: จับกลางแผ่น)
+            if (spec.gun) {
+                ang = 0.12;
+                tl = 1;
+                gx = 0.3;
+                gy = 0.74;
+            } // 🔫 ปืนวาดลำกล้องชี้ขวา → ลำกล้องชี้ +Y · จับที่ด้ามปืน
+            const sc = spec.len * HELD_TIER(it) / tl; // หน่วยโลกต่อ 1 ภาพ
+            const mat = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.05,
+                emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.32 });
+            const plane = new THREE.Mesh(new THREE.PlaneGeometry(sc, sc), mat);
+            plane.position.set(-(gx - 0.5) * sc, -(0.5 - gy) * sc, 0);
+            plane.castShadow = false;
+            plane.userData.heldPic = true;
+            const inner = new THREE.Group();
+            inner.add(plane);
+            inner.rotation.z = Math.PI / 2 - ang; // แกนด้าม→ปลาย (หรือลำกล้อง) ชี้ +Y
+            const face = new THREE.Group();
+            face.add(inner);
+            face.rotation.y = HELD_FACE[fam] != null ? HELD_FACE[fam] : Math.PI / 2; // หันหน้าภาพออกด้านข้างตัวละคร
+            if (spec.lie) {
+                face.rotation.set(-Math.PI / 2, 0, 0);
+                inner.rotation.z = Math.PI;
+            } // ⌨️ คีย์บอร์ดวางราบบนแท่นลอยของนักเวทโค้ด (ไม่หมุนหาจอ)
+            const g = new THREE.Group();
+            g.add(face);
+            g.userData.gripY = 0;
+            g.userData.heldKey = key;
+            g.userData.kkFam = fam;
+            g.userData.face = spec.lie ? null : face;
+            return g;
+        };
+        // 🎥 หมุนแผ่นภาพรอบแกนด้ามให้หันหาจอเสมอ (แกนด้าม/องศาข้อมือยังตามท่าจริง) — ภาพไม่บางเป็นเส้นตอนมองจากด้านข้าง
+        const _hlM = new THREE.Matrix4(), _hlV = new THREE.Vector3();
+        G.heldTick = () => {
+            const m = weaponModels[curWeapon];
+            if (!m || !m.userData.heldKey || !m.userData.face)
+                return;
+            m.updateWorldMatrix(true, false);
+            _hlM.copy(m.matrixWorld).invert();
+            _hlV.copy(camera.position).applyMatrix4(_hlM);
+            m.userData.face.rotation.y = Math.atan2(_hlV.x, _hlV.z);
+            if (G._dualL && G._dualL.children[0] && G._dualL.children[0].userData.face) {
+                const c = G._dualL.children[0];
+                c.updateWorldMatrix(true, false);
+                _hlM.copy(c.matrixWorld).invert();
+                _hlV.copy(camera.position).applyMatrix4(_hlM);
+                c.userData.face.rotation.y = Math.atan2(_hlV.x, _hlV.z);
+            }
+        };
+        const HELD_FACE = { sword: Math.PI / 2, katana: Math.PI / 2, dagger: Math.PI / 2, spear: Math.PI / 2, staff: 0, pen: Math.PI / 2, whip: 0, bow: 0, keyboard: 0, blaster: Math.PI / 2, compact: 0 };
+        G.heldOn = (() => { try {
+            return localStorage.getItem("cherry_heldPic") !== "0";
+        }
+        catch (e) {
+            return true;
+        } })();
+        G.setHeldPic = (on) => { G.heldOn = !!on; try {
+            localStorage.setItem("cherry_heldPic", on ? "1" : "0");
+        }
+        catch (e) { } if (G.setWeaponVisual)
+            G.setWeaponVisual((G.equip || {}).weapon); };
+        const ensureHeld = (key, it) => {
+            const fam = heldFamOf(it);
+            if (fam === "glove")
+                return null;
+            const k = `hs_${fam}_${key}`;
+            if (!weaponModels[k]) {
+                const m = mkHeld(key, it, fam);
+                if (!m)
+                    return null;
+                m.visible = false;
+                wand.add(m);
+                weaponModels[k] = m;
+            }
+            return k;
+        };
         // ⚔️⚔️ มุมคาตานะเล่มซ้ายของซามูไรขั้น 4 (หมุนเสริมจากท่าจับของมือขวา) — วัดจากภาพทดสอบ
         const DUAL_L_3D = { x: 1.5, y: 0, z: 0 }, DUAL_L_CHIBI = { x: 1.5, y: 0, z: 0 };
         const mkStick = (color, len = 0.7) => new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len, 8), new THREE.MeshStandardMaterial({ color }));
@@ -8523,7 +8638,7 @@ function CherryAdventure() {
             rim.raycast = () => { };
             deck.add(rim);
             deck.visible = false;
-            deck.userData = { scr: scrMat, rows, rim, frame: frameMat };
+            deck.userData = { scr: scrMat, rows, rim, frame: frameMat, heroKeep: true }; // 🧍 v780 โมเดล 3D ไม่ซ่อนแท่นคีย์บอร์ดลอย (เดิมนักเวทโค้ดในชุด 3D ไม่มีคีย์บอร์ดให้เห็นเลย)
             char.add(deck);
             G._coderDeck = deck;
         }
@@ -11557,14 +11672,14 @@ function CherryAdventure() {
         };
         // 🥊 นวมทั้งสามระดับ — สร้างคู่ ซ้าย/ขวา
         const GLOVE_SPEC = {
-            cb: { main: 0xc4302a, trim: 0xf5c542 }, // นวมซ้อมมือ — หนังแดงขลิบทอง
-            wDb: { main: 0x8a1a12, trim: 0xe8622a, glowCol: 0xff5a1a, spikes: true, metal: 0.35, rough: 0.35 }, // 🐉 นวมเกล็ดมังกรเพลิง
-            lg_ob: { main: 0xf0ead8, trim: 0xf5c542, glowCol: 0xffe9a0, wrap: true, metal: 0.3, trimMetal: 0.85 }, // ⭐ นวมมงคลเทพอสูร
-            bxr: { main: 0xd0562a, trim: 0xf0e0c0 }, // นวมหนังแท้
-            bxe: { main: 0x2a6ad0, trim: 0xbfe4ff, glowCol: 0x6ad8ff, metal: 0.2 }, // นวมสายฟ้า
-            bxw: { main: 0x3aa06a, trim: 0xd8f5c0, glowCol: 0x8af59a, metal: 0.2 }, // นวมวายุ
-            bxs: { main: 0xf0e0a0, trim: 0xf5c542, glowCol: 0xfff2b0, wrap: true, metal: 0.25, trimMetal: 0.8 }, // นวมแสงสวรรค์
-            bxs2: { main: 0x2a2038, trim: 0xc060f0, glowCol: 0xc060f0, spikes: true, metal: 0.35 }, // นวมเงามัจจุราช
+            cb: { main: 0xd82a2a, trim: 0xf0e0c0 }, // นวมซ้อมมือ — หนังแดงขลิบทอง
+            wDb: { main: 0xc02a1a, trim: 0xf0b030, glowCol: 0xff7a1a, spikes: true, metal: 0.35, rough: 0.35 }, // 🐉 นวมเกล็ดมังกรเพลิง
+            lg_ob: { main: 0xc81e22, trim: 0xf5c542, glowCol: 0xffe9a0, wrap: true, metal: 0.3, trimMetal: 0.85 }, // ⭐ นวมมงคลเทพอสูร
+            bxr: { main: 0x9a5530, trim: 0x6a3a1e }, // นวมหนังแท้
+            bxe: { main: 0x3a2a22, trim: 0xe8b830, glowCol: 0xffd84a, metal: 0.2 }, // นวมสายฟ้า
+            bxw: { main: 0x1f9a8e, trim: 0xe0b040, glowCol: 0x8af0e0, metal: 0.2 }, // นวมวายุ
+            bxs: { main: 0xf4f0e8, trim: 0xf5c542, glowCol: 0xfff2b0, wrap: true, metal: 0.25, trimMetal: 0.8 }, // นวมแสงสวรรค์
+            bxs2: { main: 0x24202c, trim: 0xc0c0c8, glowCol: 0xb050f0, spikes: true, metal: 0.35 }, // นวมเงามัจจุราช
             fg_glove: { main: 0x9aa2ac, trim: 0xd8dce4, metal: 0.6, rough: 0.3 }, // ⚒️ นวมเหล็กกล้า (ตีบวก)
             khGlove: { main: 0xd01a24, trim: 0xf5c542, wrap: true }, // 🥊 นวมเขาทราย — หนังแดงสดขลิบทอง พันข้อมือทอง
         };
@@ -15970,6 +16085,15 @@ function CherryAdventure() {
                 famKey = kkKey;
             G._gloveOn = false; // 🥊 ตั้งใหม่ด้านล่างเมื่อรู้ว่า curWeapon เป็นนวม (ท่าจับบนโมเดล 3D ต่างจากดาบ)
             curWeapon = kkKey ? kkKey : !gunM && id && weaponModels[id] ? id : (famKey && !famHasOwn && weaponModels[famKey] ? famKey : (gunM ? "cx" : (CLASS_WEAPON[G.cls] || "default")));
+            {
+                const hit = (!sigHero && !gunM && G.heldOn !== false && id) ? LOOT.find((x) => x.id === id) : null; // 🖼️ v780 อาวุธที่ถือ = ภาพเดียวกับไอคอนในกระเป๋า
+                const hk = hit ? (HELD_AX[hit.look || hit.id] ? (hit.look || hit.id) : null) : null;
+                if (hk) {
+                    const hm = ensureHeld(hk, hit);
+                    if (hm)
+                        curWeapon = hm;
+                }
+            }
             if (G.cls === "office" && G.t4Mode && G.t4Mode() && !(G.costume && G.costume.weapon) && !sigHero && G.ensureWeaponModel && G.ensureWeaponModel("chef_pan"))
                 curWeapon = "chef_pan"; // 🍳 เชฟถือกระทะ
             Object.entries(weaponModels).forEach(([k, m]) => setVisFrozen(m, k === curWeapon));
@@ -16018,9 +16142,11 @@ function CherryAdventure() {
                 const big = BLADE_BIG(curWeapon) * (G.heroModelId && model.userData.kkFam === "bow" ? 1.8 : G.heroModelId && isSpear ? 1.5 : gunM && G.heroModelId ? 1.6 : 1) * (G.t4Mode && G.t4Mode() ? (G.cls === "warrior" ? 1.5 : G.cls === "mage" ? 1.35 : G.cls === "assassin" ? 1.3 : G.cls === "lancer" ? 1.35 : G.cls === "tamer" ? 1.3 : 1) : 1); // 🔫 ปืนนักธนูบนโมเดล 3D ขยาย 1.6 · ⚔️ นักรบขั้น 4 ถือดาบยักษ์ ×1.5   // 🔱 หอกบนโมเดล 3D ขยาย 1.5 เท่า — เดิมเรียวเล็กจนมองแทบไม่เห็น   // 🏹 ธนูบนโมเดล 3D ขยายให้ได้สัดส่วนกับตัวโมเดล (ชิบิย่อไว้แล้ว)
                 model.scale.setScalar(big);
                 model.position.y = gy * big + (1 - big) * BLADE_HILT; // raise weapon so grip point is at the hand
+                if (model.userData.heldKey)
+                    model.position.y = 0; // 🖼️ v780 ภาพวาด — จุดจับอยู่ที่จุดหมุนพอดีแล้ว
                 model.position.z = (model.userData.gripZ != null ? model.userData.gripZ : 0) * big; // push away from the body if set
                 // 🌌 เทวศาสตรา: ยาวขึ้น 2 เท่า แต่หน้าตัดเท่าเดิม (บางเพียว ด้ามยังพอดีมือ) — นวมไม่ยืด (ยืดแล้วเสียทรง)
-                if (witS && witS.rarity === "god" && !G._gloveOn) {
+                if (witS && witS.rarity === "god" && !G._gloveOn && !model.userData.heldKey) {
                     const L = big * 2, W = big * 0.92;
                     model.scale.set(W, L, W);
                     model.position.y = gy * L + (1 - L) * BLADE_HILT;
@@ -16058,7 +16184,7 @@ function CherryAdventure() {
                     G._dualL.children[0].rotation.set(grip.x, grip.y, grip.z);
                 }
             }
-            if (famKey && (kkKey || !ownModel) && G.applyWpnElem) { // 🔥 ติดเครื่องประดับธาตุตามชื่ออาวุธ (โมเดลปั้นเองมีธาตุในตัวแล้ว · โมเดล KayKit ต่อไอเทมต้องติดเพิ่ม)
+            if (famKey && (kkKey || !ownModel) && G.applyWpnElem && !(model && model.userData.heldKey)) { // 🔥 ติดเครื่องประดับธาตุตามชื่ออาวุธ (โมเดลปั้นเองมีธาตุในตัวแล้ว · โมเดล KayKit ต่อไอเทมต้องติดเพิ่ม)
                 const wit2 = LOOT.find((x) => x.id === id);
                 const parts = famKey.split("_");
                 if (famKey.startsWith("kki_") && wit2)
@@ -102185,7 +102311,8 @@ function CherryAdventure() {
                     // 💻 แท่นคีย์บอร์ดลอยหน้าอก — ลอยขึ้นลงเบา ๆ ส่ายซ้ายขวาเล็กน้อย ขอบเรือง RGB วนสี
                     const deck = G._coderDeck;
                     if (deck && deck.visible) {
-                        deck.position.set(0, 1.3 + Math.sin(t * 2.1) * 0.04, 1.0 + Math.sin(t * 1.3) * 0.03);
+                        const m3d = !!G.heroModelId; // 🧍 v780 โมเดล 3D ตัวสูงกว่าร่างชิบิ — ยกแท่นขึ้นระดับอก/ห่างออกมาอีกนิด
+                        deck.position.set(0, (m3d ? 2.15 : 1.3) + Math.sin(t * 2.1) * 0.04, (m3d ? 1.25 : 1.0) + Math.sin(t * 1.3) * 0.03);
                         deck.rotation.set(-0.3 + Math.sin(t * 1.6) * 0.022, Math.sin(t * 0.9) * 0.07, 0);
                         const du = deck.userData;
                         if (du.rim) {
@@ -102537,6 +102664,8 @@ function CherryAdventure() {
                 } // 🧍 ตัวละครโมเดล 3D (ทดลอง)
                 if (G.godWeaponTick)
                     G.godWeaponTick(performance.now() / 1000); // 🌌 ออร่าเทวศาสตรา
+                if (G.heldTick)
+                    G.heldTick(); // 🖼️ v780 อาวุธภาพวาดหันหาจอ
                 if (G.deployTick) {
                     try {
                         G.deployTick(dt);
@@ -111752,13 +111881,8 @@ function CherryAdventure() {
                                 fontSize: 11.5, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center",
                                 boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
                             } }, badge))));
-                    // 🔴🟡🔵 tri-color catch-ball icon (round, 3 wedges) — replaces the old heart
-                    const catchBallIcon = (React.createElement("span", { style: {
-                            width: 27, height: 27, borderRadius: "50%", display: "inline-block",
-                            background: "conic-gradient(#e5533b 0deg 120deg, #f0c33b 120deg 240deg, #3b8ae0 240deg 360deg)",
-                            boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.28), inset 3px 3px 6px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.25)",
-                            border: "1.5px solid rgba(255,255,255,0.75)",
-                        } }));
+                    // ⚪🔴 v780 ปุ่มจับในศึก — ไอคอนลูกบอลภาพวาดชุดเดียวกับร้านค้า/กระเป๋า (ui2/ball)
+                    const catchBallIcon = React.createElement(GIco, { n: "ball", size: 40 });
                     const cornerStyle = (side) => ({
                         position: "absolute", bottom: 80, [side]: 12, zIndex: 6,
                         display: "flex", flexDirection: "column", flexWrap: "wrap",
