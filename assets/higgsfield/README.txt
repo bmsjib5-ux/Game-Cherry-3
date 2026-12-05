@@ -223,3 +223,9 @@ Mythic tier (เทพนิยาย, tier 6) remake — 2026-11-07 · mon_eraw
   mon_gummy.glb (กัมมี่เยลลี่ — strawberry gummy bear, sprinkles, lollipop antenna) — Attack #397 360_Power_Spin_Jump
 - Replaces the Quaternius Elephant / Snake_angry / Flying_Ghost / Blob_PinkBlob stand-ins and the KayKit Skeleton_Minion
   used for winyan. Evolved forms are the same models ×1.4-1.5; erawan and thewada get a gold aura ring behind the head
+
+ui2/ (v771) — game-style UI kit for the skill/status window, generated with Higgsfield (GPT Image 2.6, transparent PNG → WebP)
+  frame (window, 9-slice, mid-edge gems removed) · panel · tab_on / tab_off · btn_blue / btn_green / btn_gold (jewel buttons, 9-slice)
+  bar (HP/MP holder, 3-slice) · ribbon · close · pframe (winged portrait ring) · power (battle-power plaque)
+  st_* stat icons · pt_stat / pt_skill · auto · tab_* (6 tab icons) · sec_* (title / path / ult / respec)
+  por_<class> — painted class portraits, made from front renders of the hero_<class>.glb skins as image references

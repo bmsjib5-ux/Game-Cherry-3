@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v770"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v771"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -1264,6 +1264,27 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
 const HUI_SET = { menu: 1, bag: 1, skills: 1, swords: 1, pvp: "swords", friends: 1, hp: 1, mp: 1, paw: 1, scroll: 1, gear: 1, profile: 1, robot: 1, gather: 1,
     dash: 1, jump: 1, run: 1, star: 1, crown: 1, bolt: 1, fire: 1, coins: 1, gem: 1, sword: 1, shield: 1 };
 const HUI = (n) => { const v = HUI_SET[n]; return v ? "assets/higgsfield/ui/" + (v === 1 ? n : v) + ".webp" : null; };
+// 🎮 v771 ชุด UI แบบเกม (Higgsfield · GPT Image 2.6 พื้นใส) — กรอบหน้าต่างทองฝังพลอย · แท็บ/ปุ่มอัญมณี · ไอคอนค่าสถานะวาดมือ · ภาพประจำอาชีพ
+//    G9 = กรอบ nine-slice จากภาพ (มุมลายทองไม่ยืด ขอบยืดตามขนาดกล่อง) · GIco = ไอคอนภาพวาด
+const GUI = (n) => "assets/higgsfield/ui2/" + n + ".webp";
+const G9_SLICE = { frame: 84, panel: 48, tab_on: 40, tab_off: 40, btn_blue: "40 44", btn_green: "38 44", btn_gold: "38 44", bar: "20 44", ribbon: "0 96" };
+const G9 = (n, w) => ({ borderStyle: "solid", borderColor: "transparent", borderWidth: w, background: "transparent", borderImage: `url("${GUI(n)}") ${G9_SLICE[n] || 40} fill / ${w} / 0 stretch` });
+const GIco = ({ n, size = 28, style }) => React.createElement("img", { src: GUI(n), alt: "", draggable: false, width: size, height: size, style: { display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))", ...(style || {}) } });
+const GUI_STAT = { atk: "st_atk", def: "st_def", crit: "st_crit", critdmg: "st_critdmg", luck: "st_luck", eva: "st_eva", spd: "st_spd", hp: "st_hp", mp: "st_mp" };
+const GUI_TAB_NAME = { skillBoardOpen: "สกิล", treeOpen: "ต้นไม้" }; // ชื่อสั้นบนแท็บ (ชื่อเต็มอยู่ใน title)
+const GUI_TAB = { skillPanel: "tab_status", skillBoardOpen: "tab_skills", treeOpen: "tab_tree", constOpen: "tab_const", masteryOpen: "tab_mastery", qingOpen: "tab_mastery", awakenOpen: "tab_awaken" };
+// ตัวหนังสือแบบเกม: ขาวขอบเข้ม · ตัวเลขทองไล่เฉด
+const GTXT = { color: "#fff", textShadow: "0 2px 0 #1a0f2e, 0 0 4px rgba(10,5,25,0.9)" };
+const GGOLD = { background: "linear-gradient(180deg,#fffbe0 0%,#ffe27a 45%,#e9a21a 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 2px 0 #3a1e05)" };
+// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~0.5MB) — เปิดหน้าสกิลครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
+try {
+    setTimeout(() => {
+        ["frame", "panel", "tab_on", "tab_off", "btn_blue", "btn_green", "btn_gold", "bar", "ribbon", "close", "pframe", "power", "pt_stat", "pt_skill", "auto",
+            "st_atk", "st_def", "st_crit", "st_critdmg", "st_luck", "st_eva", "st_spd", "st_hp", "st_mp", "tab_status", "tab_skills", "tab_tree", "tab_const", "tab_mastery", "tab_awaken",
+            "sec_title", "sec_path", "sec_ult", "sec_respec"].forEach((n) => { const i = new Image(); i.src = GUI(n); });
+    }, 9000);
+}
+catch (e) { }
 const HIco = ({ n, size = 22, dim, style }) => {
     const src = HUI(n);
     if (!src)
@@ -102347,6 +102368,9 @@ function CherryAdventure() {
         height: `min(calc((88vh - var(--sa-t, 0px) - var(--sa-b, 0px)) * ${_uiInv.toFixed(3)}), ${Math.round(Math.max(320, Math.min(900, Math.round(_vh * 0.88))) * _uiInv)}px)`, overflowY: "auto",
         padding: 10, boxSizing: "border-box", boxShadow: MODAL_SHADOW, fontFamily: font, ...CHIBI_FRAME, // border-box: กว้าง 92% + padding ไม่ล้นขอบจอแคบ
     };
+    // 🎮 v771 กรอบหน้าต่างกลุ่มเมนูสกิลแบบเกม — กรอบทองฝังพลอย (Higgsfield) พื้นม่วงเข้ม แทนกรอบครีมขอบชมพูแบบหน้าเว็บ
+    //    ใช้เฉพาะแท็บในกลุ่มสกิล (ทุกแท็บมีแผงเนื้อหาสีเข้มของตัวเองอยู่แล้ว) · หน้าต่างอื่นที่ใช้ SKILL_SHELL ยังเป็นกรอบครีมเหมือนเดิม
+    const SKILL_SHELL_G = { ...SKILL_SHELL, ...G9("frame", "22px"), padding: "0 7px 8px", borderRadius: 0, animation: UI_POP, color: "#efe6ff" };
     // 🌑 กล่องเนื้อหาธีมเข้ม — ใช้กับแท็บที่ออกแบบมาบนพื้นเข้ม (วิชาสกิล · วิชาตัวเบา)
     //     ห่อไว้ข้างในกรอบขาวเดียวกัน ตัวหนังสือเลยยังอ่านออกเหมือนเดิม
     const SKILL_DARK = { borderRadius: 13, padding: "11px 12px 12px", color: "#e6f0e2" };
@@ -102418,22 +102442,22 @@ function CherryAdventure() {
             nm));
     })));
     const skillTabs = (active, dark) => (React.createElement("div", { style: {
-            display: "flex", gap: 3, marginBottom: 9, padding: 3, borderRadius: 12, flexWrap: "wrap", boxSizing: "border-box",
-            paddingRight: 38, // ⛔ เว้นที่ให้ปุ่ม ✕ ที่ลอยอยู่มุมขวาบน แท็บสุดท้ายจะได้ไม่โดน (border-box ไม่งั้นแถบล้นขวา 5px)ทับ
+            display: "flex", gap: 2, marginBottom: 8, padding: "7px 0 5px", flexWrap: "nowrap", boxSizing: "border-box",
+            paddingRight: 33, // ⛔ เว้นที่ให้ปุ่ม ✕ ที่ลอยอยู่มุมขวาบน
             position: "sticky", top: 0, zIndex: 11,
-            background: dark ? "rgba(0,0,0,0.24)" : "#fff1f5", border: dark ? "1px solid rgba(255,255,255,0.10)" : "1px solid #f6cfdc",
+            background: "linear-gradient(180deg,#1d1433 82%,rgba(29,20,51,0))",
         } }, (G.SKILL_TABS || []).map((t) => {
         const on = t.k === active || (t.k === "masteryOpen" && active === "qingOpen");
+        const gi = GUI_TAB[t.k];
         return (React.createElement("button", { key: t.k, onClick: () => { if (!on && G.skillTab)
                 G.skillTab(t.k); }, title: t.name, style: {
-                flex: "1 1 auto", minWidth: 0, padding: "5px 3px", borderRadius: 9, cursor: on ? "default" : "pointer",
-                border: "none", fontFamily: font, lineHeight: 1.15,
-                background: on ? "linear-gradient(135deg,#f08aa8,#e0608a)" : (dark ? "rgba(255,255,255,0.07)" : "#fff"),
-                color: on ? "#fff" : (dark ? "#cfe0d6" : "#9a6a8a"),
-                boxShadow: on ? "0 3px 10px rgba(224,96,138,0.4)" : "none",
+                flex: "1 1 auto", minWidth: 0, padding: "0 1px", cursor: on ? "default" : "pointer", fontFamily: font, lineHeight: 1.1,
+                ...G9(on ? "tab_on" : "tab_off", "7px"), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                minHeight: 48, transform: on ? "translateY(-1px) scale(1.04)" : "none", filter: on ? "drop-shadow(0 0 6px rgba(255,120,200,0.55))" : "none",
             } },
-            React.createElement("div", { style: { fontSize: 15 } }, t.ic),
-            React.createElement("div", { style: { fontSize: 7.5, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, t.name)));
+            gi ? React.createElement(GIco, { n: gi, size: on ? 26 : 22, style: { margin: "-4px 0 0", filter: on ? "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" : "drop-shadow(0 2px 2px rgba(0,0,0,0.45)) saturate(0.75) brightness(0.9)" } }) : React.createElement("div", { style: { fontSize: 15 } }, t.ic),
+            React.createElement("div", { style: { fontSize: 8, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "clip", maxWidth: "100%", marginBottom: -2,
+                    color: on ? "#fff" : "#cbb8e6", textShadow: on ? "0 1px 0 #7a1446, 0 0 4px rgba(120,10,70,0.8)" : "0 1px 0 #120a20" } }, GUI_TAB_NAME[t.k] || t.name)));
     })));
     // 🧩 แถบแท็บกลุ่มเมนูภารกิจ — เควส · รายวัน/สัปดาห์ · ความสำเร็จ
     const questTabs = (active, dark) => (React.createElement("div", { style: {
@@ -102528,7 +102552,10 @@ function CherryAdventure() {
             boxShadow: "0 2px 6px rgba(0,0,0,0.4)", fontFamily: font, pointerEvents: "none",
             animation: "todoPop 1.6s ease-in-out infinite",
         } }, n > 99 ? "99+" : n)) : null);
-    const closeBtn = (name) => (React.createElement("div", { style: { position: "sticky", top: "calc(env(safe-area-inset-top) + 6px)", height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 } },
+    const closeBtn = (name, game) => game ? ( // 🎮 v771 ปุ่มปิดแบบเกม — ทับทิมกรอบทอง (หน้าต่างกลุ่มสกิล)
+    React.createElement("div", { style: { position: "sticky", top: 0, height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 } },
+        React.createElement("button", { onClick: () => setUi((u) => ({ ...u, [name]: false })), title: "\u0E1B\u0E34\u0E14", style: { marginRight: -6, marginTop: 4, width: 40, height: 40, padding: 0, border: "none", background: "transparent", cursor: "pointer", pointerEvents: "auto", flexShrink: 0 } },
+            React.createElement(GIco, { n: "close", size: 40 })))) : (React.createElement("div", { style: { position: "sticky", top: "calc(env(safe-area-inset-top) + 6px)", height: 0, zIndex: 12, display: "flex", justifyContent: "flex-end", pointerEvents: "none", order: -1 } },
         React.createElement("button", { onClick: () => setUi((u) => ({ ...u, [name]: false })), style: {
                 marginRight: -2, width: 34, height: 34, borderRadius: 999,
                 border: "2px solid #f2b6c9", cursor: "pointer", fontSize: 15, fontWeight: 800, lineHeight: "28px",
@@ -103165,8 +103192,8 @@ function CherryAdventure() {
                         return c.id; return (rows[0] && rows[0].cards[0] && rows[0].cards[0].id) || null; })();
             const D = pickId && G.skillDetail ? G.skillDetail(pickId) : null;
             const wide = _uiWideModal; // อิงความกว้างของกรอบมาตรฐาน ไม่ใช่ความกว้างจอ
-            return (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("skillBoardOpen"),
+            return (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("skillBoardOpen", true),
                 skillTabs("skillBoardOpen"),
                 React.createElement("div", { style: { ...SKILL_DARK, background: "radial-gradient(120% 50% at 50% 0%, #2e2466 0%, #17123a 55%, #0c0a22 100%)", border: "2px solid #3a2a6a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(20,10,50,0.45)" } },
                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 6 } },
@@ -104364,8 +104391,8 @@ function CherryAdventure() {
             const ready = !maxed && lvNow >= need;
             const prog = maxed ? 1 : Math.min(1, lvNow / need);
             return (React.createElement("div", { onClick: () => setUi((u) => ({ ...u, awakenOpen: false })), style: { position: "absolute", inset: 0, zIndex: 57 } },
-                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: SKILL_SHELL },
-                    closeBtn("awakenOpen"),
+                React.createElement("div", { onClick: (e) => e.stopPropagation(), style: SKILL_SHELL_G },
+                    closeBtn("awakenOpen", true),
                     skillTabs("awakenOpen"),
                     React.createElement("div", { style: { ...SKILL_DARK,
                             background: "radial-gradient(120% 55% at 50% 0%, #6a3ab8 0%, #33186a 50%, #140828 100%)",
@@ -104464,8 +104491,8 @@ function CherryAdventure() {
                     React.createElement("span", { style: { fontSize: 9.5, fontWeight: 800, color: q.learned ? "#ffe9a8" : col, maxWidth: "100%", textAlign: "center", lineHeight: 1.25 } }, q.name)));
             };
             const sel = QI.list.find((x) => x.id === ui.qingSel) || QI.list.find((x) => !x.learned) || QI.list[QI.list.length - 1];
-            return (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("qingOpen"),
+            return (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("qingOpen", true),
                 skillTabs("qingOpen"),
                 masterySub("qingOpen"),
                 React.createElement("div", { style: { ...SKILL_DARK,
@@ -107374,120 +107401,128 @@ function CherryAdventure() {
                     ["⚔️", "โจมตี", P.atk], ["🛡️", "ป้องกัน", P.def], ["❤️", "เลือด", `${P.hp}/${P.maxHp}`], ["💧", "มานา", `${P.mp}/${P.maxMp}`],
                     ["🎯", "คริ", `${P.crit}%`], ["💥", "ดาเมจคริ", critDmg != null ? `${critDmg}%` : "-"], ["🍀", "โชค", P.luck], ["💨", "หลบ", `${P.eva}%`], ["⚡", "ความเร็ว", P.spd],
                 ];
+                // 🎮 v771 หัวข้อย่อยแบบเกม — ป้ายภาพวาด (ม่วงขอบทองแดง · เปิดอยู่ = ทองชมพูเรืองแสง) + ไอคอนวาดมือ
+                const SEC_GI = { title: "sec_title", path: "sec_path", ult: "sec_ult", respec: "sec_respec" };
                 const secHead = (k, icon, label, value, col, bg) => (React.createElement("button", { onClick: () => tog(k), style: {
-                        width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", borderRadius: 12, cursor: "pointer",
-                        border: sec === k ? `2px solid ${col}` : "1.5px solid #ece4da", background: sec === k ? "#fff" : bg, fontFamily: font, textAlign: "left",
+                        width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "0 3px", cursor: "pointer", fontFamily: font, textAlign: "left",
+                        ...G9(sec === k ? "tab_on" : "tab_off", "10px"), minHeight: 50,
                     } },
-                    React.createElement("span", { style: { fontSize: 18, lineHeight: 1 } }, icon),
+                    SEC_GI[k] ? React.createElement(GIco, { n: SEC_GI[k], size: 32, style: { margin: "-8px 0" } }) : React.createElement("span", { style: { fontSize: 18, lineHeight: 1 } }, icon),
                     React.createElement("span", { style: { flex: 1, minWidth: 0 } },
-                        React.createElement("span", { style: { display: "block", fontSize: 12.5, fontWeight: 900, color: col } }, label),
-                        React.createElement("span", { style: { display: "block", fontSize: 10, fontWeight: 700, color: "#8a8070", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, value)),
-                    React.createElement("span", { style: { fontSize: 11, color: col, fontWeight: 900 } }, sec === k ? "▲" : "▼")));
-                return (React.createElement("div", { style: SKILL_SHELL },
-                    closeBtn("skillPanel"),
+                        React.createElement("span", { style: { display: "block", fontSize: 12.5, fontWeight: 900, ...GTXT, color: sec === k ? "#fff" : "#ffe08a" } }, label),
+                        React.createElement("span", { style: { display: "block", fontSize: 10, fontWeight: 700, color: sec === k ? "#ffe6f4" : "#c2b2dc", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, value)),
+                    React.createElement("span", { style: { fontSize: 11, color: "#ffe08a", fontWeight: 900, textShadow: "0 1px 0 #1a0f2e" } }, sec === k ? "▲" : "▼")));
+                const POR_CLS = { warrior: 1, aegis: 1, lancer: 1, samurai: 1, assassin: 1, boxer: 1, office: 1, archer: 1, mage: 1, coder: 1, tamer: 1 };
+                return (React.createElement("div", { style: SKILL_SHELL_G },
+                    closeBtn("skillPanel", true),
                     skillTabs("skillPanel"),
                     (() => {
-                        const TILE = { "โจมตี": ["#ff7a5a", "#c0402a"], "ป้องกัน": ["#6ab0ff", "#2a6ac0"], "เลือด": ["#ff6a8a", "#c02a50"], "มานา": ["#5ac8ff", "#1a7ac0"],
-                            "คริ": ["#ffb03a", "#c0701a"], "ดาเมจคริ": ["#ff5a3a", "#b02a1a"], "โชค": ["#5ad07a", "#2a8a4a"], "หลบ": ["#9a8aff", "#5a4ac0"], "ความเร็ว": ["#ffd84a", "#b08a10"] };
                         const hpPct = P.maxHp ? Math.max(0, Math.min(100, (P.hp / P.maxHp) * 100)) : 100, mpPct = P.maxMp ? Math.max(0, Math.min(100, (P.mp / P.maxMp) * 100)) : 100;
-                        return (React.createElement("div", { style: { borderRadius: 18, overflow: "hidden", marginBottom: 9, border: "2px solid #3a2a5a", boxShadow: `0 0 0 2px #f5c542, 0 8px 22px rgba(40,20,60,0.35)` } },
-                            React.createElement("div", { style: { position: "relative", padding: "12px 12px 10px", background: `radial-gradient(120% 140% at 0% 0%, ${hex}ee 0%, #3a2458 55%, #1c1230 100%)` } },
-                                React.createElement("div", { style: { position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 6px, transparent 6px 14px)", pointerEvents: "none" } }),
-                                React.createElement("div", { style: { position: "relative", display: "flex", alignItems: "center", gap: 10 } },
-                                    React.createElement("div", { style: { position: "relative", flex: "none" } },
-                                        React.createElement("div", { style: { width: 58, height: 58, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, background: `radial-gradient(circle, #fff 0%, ${hex}88 70%, ${hex}44 100%)`, boxShadow: `0 0 16px ${hex}, inset 0 -3px 6px rgba(0,0,0,0.2)`, border: "2px solid rgba(255,255,255,0.85)" } }, P.classEmoji || "🧍"),
-                                        React.createElement("div", { style: { position: "absolute", left: "50%", bottom: -9, transform: "translateX(-50%)", minWidth: 40, padding: "1px 7px", borderRadius: 999, background: "linear-gradient(180deg,#ffe98a,#e8a020)", border: "2px solid #fff", color: "#5a3a08", fontSize: 10.5, fontWeight: 900, textAlign: "center", whiteSpace: "nowrap", boxShadow: "0 2px 6px rgba(0,0,0,0.35)" } },
-                                            "Lv.",
-                                            P.level)),
-                                    React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                                        React.createElement("div", { style: { fontSize: 17, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 rgba(0,0,0,0.4)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, P.name),
-                                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3 } },
-                                            React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#fff", background: `${hex}cc`, border: "1px solid rgba(255,255,255,0.5)", borderRadius: 999, padding: "1px 8px" } }, P.className),
-                                            P.path && React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "1px 8px", maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
-                                                P.pathEmoji,
-                                                " ",
-                                                P.path),
-                                            P.title && React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "1px 8px", maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
-                                                "\uD83C\uDFC5 ",
-                                                P.title))),
-                                    React.createElement("div", { style: { flex: "none", textAlign: "center", padding: "5px 10px", borderRadius: 12, background: "linear-gradient(180deg,rgba(0,0,0,0.45),rgba(0,0,0,0.25))", border: "1.5px solid #f5c54299", boxShadow: "0 0 12px rgba(245,197,66,0.35)", marginRight: 30 } },
-                                        React.createElement("div", { style: { fontSize: 8.5, fontWeight: 900, color: "#f5d88a", letterSpacing: "0.12em" } }, "\u2694\uFE0F \u0E1E\u0E25\u0E31\u0E07\u0E23\u0E1A"),
-                                        React.createElement("div", { style: { fontSize: 16, fontWeight: 900, color: "#ffd24a", textShadow: "0 0 8px rgba(255,200,60,0.8)", fontVariantNumeric: "tabular-nums" } }, P.power != null ? P.power.toLocaleString() : "-"))),
-                                React.createElement("div", { style: { position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginTop: 14 } }, [["❤️", P.hp, P.maxHp, hpPct, "#ff5a7a", "#c02a4a"], ["💧", P.mp, P.maxMp, mpPct, "#4ac8ff", "#1a6ac0"]].map(([ic, v, mx, pc, c1, c2]) => (React.createElement("div", { key: ic, style: { position: "relative", height: 18, borderRadius: 999, background: "rgba(0,0,0,0.45)", border: "1.5px solid rgba(255,255,255,0.35)", overflow: "hidden" } },
-                                    React.createElement("div", { style: { position: "absolute", left: 0, top: 0, bottom: 0, width: `${pc}%`, background: `linear-gradient(180deg,${c1},${c2})`, boxShadow: `0 0 8px ${c1}` } }),
-                                    React.createElement("div", { style: { position: "relative", fontSize: 10, fontWeight: 900, color: "#fff", textAlign: "center", lineHeight: "15px", textShadow: "0 1px 2px rgba(0,0,0,0.7)", fontVariantNumeric: "tabular-nums" } },
-                                        ic,
-                                        " ",
-                                        v,
-                                        "/",
-                                        mx)))))),
-                            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, padding: 9, background: "linear-gradient(180deg,#2a2040,#221a34)" } }, STATS.filter(([, nm]) => nm !== "เลือด" && nm !== "มานา").concat([["❤️", "เลือดสูงสุด", P.maxHp], ["💧", "มานาสูงสุด", P.maxMp]]).map(([ic, nm, v]) => {
-                                const tc = TILE[nm] || TILE[nm.replace("สูงสุด", "")] || ["#c0a0ff", "#6a4ac0"];
-                                return (React.createElement("div", { key: nm, style: { position: "relative", display: "flex", alignItems: "center", gap: 6, padding: "6px 7px", borderRadius: 12, background: `linear-gradient(135deg, ${tc[1]}55, rgba(255,255,255,0.05))`, border: `1px solid ${tc[0]}66`, overflow: "hidden" } },
-                                    React.createElement("span", { style: { width: 26, height: 26, flex: "none", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, background: `radial-gradient(circle at 35% 30%, ${tc[0]}, ${tc[1]})`, boxShadow: `0 0 8px ${tc[0]}88, inset 0 -2px 3px rgba(0,0,0,0.25)` } }, ic),
-                                    React.createElement("span", { style: { minWidth: 0 } },
-                                        React.createElement("span", { style: { display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, nm),
-                                        React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 900, color: "#fff", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", textShadow: `0 0 6px ${tc[0]}99` } }, v))));
-                            }))));
+                        const por = ui.cls && POR_CLS[ui.cls] ? GUI("por_" + ui.cls) : null;
+                        const TILES = [["atk", "โจมตี", P.atk], ["def", "ป้องกัน", P.def], ["crit", "คริ", `${P.crit}%`], ["critdmg", "ดาเมจคริ", critDmg != null ? `${critDmg}%` : "-"], ["luck", "โชค", P.luck],
+                            ["eva", "หลบ", `${P.eva}%`], ["spd", "ความเร็ว", P.spd], ["hp", "เลือดสูงสุด", P.maxHp], ["mp", "มานาสูงสุด", P.maxMp]];
+                        const bar = (gi, v, mx, pc, c1, c2) => (React.createElement("div", { key: gi, style: { position: "relative", flex: 1, minWidth: 0, display: "flex", alignItems: "center" } },
+                            React.createElement(GIco, { n: gi, size: 22, style: { position: "relative", zIndex: 2, marginRight: -8 } }),
+                            React.createElement("div", { style: { position: "relative", flex: 1, height: 18, ...G9("bar", "6px 12px"), boxSizing: "border-box" } },
+                                React.createElement("div", { style: { height: "100%", width: `${pc}%`, borderRadius: 3, background: `linear-gradient(180deg,${c1},${c2})`, boxShadow: `0 0 6px ${c1}` } }),
+                                React.createElement("div", { style: { position: "absolute", left: -12, right: -12, top: -6, bottom: -6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9.5, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums" } },
+                                    v,
+                                    "/",
+                                    mx))));
+                        return (React.createElement("div", { style: { ...G9("panel", "11px"), marginBottom: 7, padding: "0 1px 2px" } },
+                            React.createElement("div", { style: { position: "relative", display: "flex", alignItems: "center", gap: 6, borderRadius: 10, background: `radial-gradient(130% 150% at 0% 0%, ${hex}77 0%, rgba(60,36,96,0.35) 55%, rgba(0,0,0,0) 100%)` } },
+                                React.createElement("div", { style: { position: "relative", width: 88, height: 87, flex: "none", margin: "-2px -4px -4px -6px" } },
+                                    React.createElement("div", { style: { position: "absolute", left: 17, top: 18, width: 53, height: 53, borderRadius: "50%", overflow: "hidden", background: `radial-gradient(circle at 50% 35%, ${hex}, #1a1030)` } }, por ? React.createElement("img", { src: por, alt: "", draggable: false, style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })
+                                        : React.createElement("div", { style: { width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 } }, P.classEmoji || "🧍")),
+                                    React.createElement("img", { src: GUI("pframe"), alt: "", draggable: false, style: { position: "absolute", left: 0, top: 0, width: 88, height: 87, pointerEvents: "none" } }),
+                                    React.createElement("div", { style: { position: "absolute", left: 0, right: 2, top: 67, textAlign: "center", fontSize: 10, fontWeight: 900, color: "#4a2a04", textShadow: "0 1px 0 rgba(255,240,190,0.8)", fontVariantNumeric: "tabular-nums" } },
+                                        "Lv.",
+                                        P.level)),
+                                React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+                                    React.createElement("div", { style: { fontSize: 16, fontWeight: 900, ...GTXT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, P.name),
+                                    React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 3, marginTop: 3 } },
+                                        React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#fff", background: `linear-gradient(180deg,${hex},${hex}aa)`, border: "1px solid #f5c542", borderRadius: 6, padding: "1px 7px", textShadow: "0 1px 0 rgba(0,0,0,0.5)" } }, P.className),
+                                        P.path && React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
+                                            P.pathEmoji,
+                                            " ",
+                                            P.path),
+                                        P.title && React.createElement("span", { style: { fontSize: 9.5, fontWeight: 900, color: "#ffd76a", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(245,197,66,0.5)", borderRadius: 6, padding: "1px 7px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } },
+                                            "\uD83C\uDFC5 ",
+                                            P.title))),
+                                React.createElement("div", { style: { position: "relative", width: 92, height: 68, flex: "none", marginRight: 2 } },
+                                    React.createElement("img", { src: GUI("power"), alt: "", draggable: false, style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" } }),
+                                    React.createElement("div", { style: { position: "absolute", left: 0, right: 0, top: 29, textAlign: "center", fontSize: 7.5, fontWeight: 900, color: "#f5d88a", letterSpacing: "0.08em", textShadow: "0 1px 0 #000" } }, "\u0E1E\u0E25\u0E31\u0E07\u0E23\u0E1A"),
+                                    React.createElement("div", { style: { position: "absolute", left: 0, right: 0, top: 37, textAlign: "center", fontSize: 15, fontWeight: 900, ...GGOLD, fontVariantNumeric: "tabular-nums" } }, P.power != null ? P.power.toLocaleString() : "-"))),
+                            React.createElement("div", { style: { display: "flex", gap: 8, margin: "4px 4px 6px" } },
+                                bar("st_hp", P.hp, P.maxHp, hpPct, "#ff6a8a", "#c0203e"),
+                                bar("st_mp", P.mp, P.maxMp, mpPct, "#5ad0ff", "#1a6ac0")),
+                            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 4 } }, TILES.map(([k, nm, v]) => (React.createElement("div", { key: k, style: { display: "flex", alignItems: "center", gap: 4, padding: "4px 5px", borderRadius: 9, background: "linear-gradient(180deg,rgba(255,255,255,0.07),rgba(0,0,0,0.28))", border: "1px solid rgba(245,197,66,0.28)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)", minWidth: 0 } },
+                                React.createElement(GIco, { n: GUI_STAT[k], size: 28 }),
+                                React.createElement("span", { style: { minWidth: 0 } },
+                                    React.createElement("span", { style: { display: "block", fontSize: 8.5, fontWeight: 800, color: "#c8bce0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, nm),
+                                    React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 900, ...GTXT, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" } }, v))))))));
                     })(),
-                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginBottom: 9 } }, [["💪", "แต้มสถานะ", ui.statPts || 0, "#ff8ac0", "#c0407a"], ["📖", "แต้มสกิล", ui.sp || 0, "#8ab0ff", "#4a5ac0"]].map(([ic, nm, n, c1, c2]) => (React.createElement("div", { key: nm, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 14, background: n > 0 ? `linear-gradient(135deg,${c1},${c2})` : "linear-gradient(135deg,#d8d4e0,#b8b4c4)", boxShadow: n > 0 ? `0 3px 0 ${c2}, 0 0 12px ${c1}88` : "0 3px 0 #9a96a6", animation: n > 0 ? "todoPop 2.4s ease-in-out infinite" : "none" } },
-                        React.createElement("span", { style: { fontSize: 22, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))" } }, ic),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 7 } }, [["pt_stat", "แต้มสถานะ", ui.statPts || 0, "#ff7ac0"], ["pt_skill", "แต้มสกิล", ui.sp || 0, "#8ab0ff"]].map(([gi, nm, n, c1]) => (React.createElement("div", { key: nm, style: { ...G9("panel", "10px"), display: "flex", alignItems: "center", gap: 6, padding: "0 2px", minHeight: 44, minWidth: 0,
+                            filter: n > 0 ? "none" : "saturate(0.6) brightness(0.85)" } },
+                        React.createElement(GIco, { n: gi, size: 38, style: { margin: "-6px 0", animation: n > 0 ? "todoPop 2.4s ease-in-out infinite" : "none", filter: n > 0 ? `drop-shadow(0 0 6px ${c1})` : "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" } }),
                         React.createElement("span", { style: { minWidth: 0 } },
-                            React.createElement("span", { style: { display: "block", fontSize: 9.5, fontWeight: 900, color: "rgba(255,255,255,0.9)" } }, nm),
-                            React.createElement("span", { style: { display: "block", fontSize: 18, fontWeight: 900, color: "#fff", lineHeight: 1.05, textShadow: "0 2px 0 rgba(0,0,0,0.25)", fontVariantNumeric: "tabular-nums" } }, n)))))),
+                            React.createElement("span", { style: { display: "block", fontSize: 10, fontWeight: 900, color: c1, textShadow: "0 1px 0 #120a20" } }, nm),
+                            React.createElement("span", { style: { display: "block", fontSize: 21, fontWeight: 900, lineHeight: 1, ...GGOLD, fontVariantNumeric: "tabular-nums" } }, n)))))),
                     React.createElement("button", { onClick: () => { setUi((u) => ({ ...u, skillPanel: false })); G.toggleSkillBoard(); }, style: {
-                            width: "100%", marginBottom: 9, padding: "10px 12px", borderRadius: 14, border: "2px solid #4ad08a", cursor: "pointer", fontFamily: font, textAlign: "left",
-                            display: "flex", alignItems: "center", gap: 9, background: "linear-gradient(135deg,#1d4a36,#0f2a20)", boxShadow: "0 4px 0 #0a1c14, 0 0 14px rgba(74,208,138,0.35)",
+                            width: "100%", marginBottom: 8, padding: "0 2px", cursor: "pointer", fontFamily: font, textAlign: "left",
+                            display: "flex", alignItems: "center", gap: 8, ...G9("btn_green", "12px 14px"), minHeight: 50,
                         } },
-                        React.createElement("span", { style: { width: 34, height: 34, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19, background: "radial-gradient(circle,#8affc0,#2a9a5a)", boxShadow: "0 0 10px #4ad08a" } }, "\uD83D\uDCD6"),
+                        React.createElement(GIco, { n: "tab_skills", size: 34, style: { margin: "-8px 0" } }),
                         React.createElement("span", { style: { flex: 1, minWidth: 0 } },
-                            React.createElement("span", { style: { display: "block", fontSize: 13, fontWeight: 900, color: "#bfffd8", textShadow: "0 1px 0 rgba(0,0,0,0.5)" } }, "\u0E2D\u0E31\u0E1E\u0E2A\u0E01\u0E34\u0E25 / \u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22"),
-                            React.createElement("span", { style: { display: "block", fontSize: 9.5, color: "#7fcea0" } },
+                            React.createElement("span", { style: { display: "block", fontSize: 13.5, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a4a1e, 0 0 4px rgba(0,40,10,0.8)" } }, "\u0E2D\u0E31\u0E1E\u0E2A\u0E01\u0E34\u0E25 / \u0E17\u0E48\u0E32\u0E44\u0E21\u0E49\u0E15\u0E32\u0E22"),
+                            React.createElement("span", { style: { display: "block", fontSize: 9.5, fontWeight: 800, color: "#e2ffe9", textShadow: "0 1px 0 #0a4a1e" } },
                                 "\u0E40\u0E1B\u0E34\u0E14\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19\u0E27\u0E34\u0E0A\u0E32\u0E2A\u0E01\u0E34\u0E25 \u00B7 \u0E40\u0E1E\u0E14\u0E32\u0E19 Lv.",
                                 ui.skillCap || 1)),
-                        (ui.sp || 0) > 0 && React.createElement("span", { style: { fontSize: 11, fontWeight: 900, color: "#3a2a08", background: "linear-gradient(180deg,#ffe98a,#f5b82a)", borderRadius: 999, padding: "3px 9px", boxShadow: "0 2px 0 #b07a10" } },
+                        (ui.sp || 0) > 0 && React.createElement("span", { style: { fontSize: 11, fontWeight: 900, color: "#3a2a08", background: "linear-gradient(180deg,#ffe98a,#f5b82a)", border: "1.5px solid #fff3c0", borderRadius: 999, padding: "2px 8px", boxShadow: "0 2px 0 #8a5a08" } },
                             "\u26A1 ",
                             ui.sp),
-                        React.createElement("span", { style: { fontSize: 20, color: "#7fcea0", fontWeight: 900 } }, "\u203A")),
-                    React.createElement("div", { style: { borderRadius: 16, padding: "10px 10px 8px", marginBottom: 9, background: "linear-gradient(180deg,#2a2040,#1e1830)", border: "2px solid #4a3a6a", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)" } },
-                        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 8 } },
-                            React.createElement("div", { style: { flex: 1, fontSize: 13, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,0.5)" } },
-                                "\uD83D\uDCAA \u0E2D\u0E31\u0E1E\u0E04\u0E48\u0E32\u0E2A\u0E16\u0E32\u0E19\u0E30 ",
-                                React.createElement("span", { style: { fontSize: 11, color: (ui.statPts || 0) > 0 ? "#ff9ad0" : "#9a8ab8" } },
-                                    "\u00B7 \u0E21\u0E35 ",
+                        React.createElement("span", { style: { fontSize: 22, color: "#fff", fontWeight: 900, textShadow: "0 2px 0 #0a4a1e" } }, "\u203A")),
+                    React.createElement("div", { style: { ...G9("panel", "11px"), marginBottom: 8, padding: "0 2px 2px" } },
+                        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, margin: "0 0 6px" } },
+                            React.createElement("div", { style: { flex: 1, minWidth: 0, ...G9("ribbon", "0 26px"), height: 30, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginLeft: -4 } },
+                                React.createElement("span", { style: { fontSize: 12.5, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #6a0a2a, 0 0 4px rgba(80,0,30,0.9)", whiteSpace: "nowrap" } }, "\u0E2D\u0E31\u0E1E\u0E04\u0E48\u0E32\u0E2A\u0E16\u0E32\u0E19\u0E30"),
+                                React.createElement("span", { style: { fontSize: 10.5, fontWeight: 900, color: "#ffe9a8", textShadow: "0 1px 0 #6a0a2a", whiteSpace: "nowrap" } },
+                                    "\u00B7 ",
                                     ui.statPts || 0,
                                     " \u0E41\u0E15\u0E49\u0E21")),
                             React.createElement("button", { onClick: () => G.autoAllocStats(), disabled: (ui.statPts || 0) <= 0, title: ui.cls && G.STAT_RECO && G.STAT_RECO[ui.cls] ? G.STAT_RECO[ui.cls].desc : "", style: {
-                                    padding: "5px 11px", borderRadius: 999, border: "none", cursor: (ui.statPts || 0) > 0 ? "pointer" : "default", fontFamily: font,
-                                    fontSize: 10.5, fontWeight: 900, color: "#fff", background: (ui.statPts || 0) > 0 ? "linear-gradient(180deg,#6ae08a,#2a9a4a)" : "#5a5470", boxShadow: (ui.statPts || 0) > 0 ? "0 2px 0 #1a6a30" : "none",
-                                } }, "\uD83C\uDFAF \u0E2D\u0E31\u0E1E\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34")),
+                                    flex: "none", display: "flex", alignItems: "center", gap: 2, padding: "0 2px", minHeight: 34, cursor: (ui.statPts || 0) > 0 ? "pointer" : "default", fontFamily: font,
+                                    ...G9("btn_gold", "10px 12px"), filter: (ui.statPts || 0) > 0 ? "none" : "grayscale(1) brightness(0.65)",
+                                } },
+                                React.createElement(GIco, { n: "auto", size: 22, style: { margin: "-6px 0" } }),
+                                React.createElement("span", { style: { fontSize: 10.5, fontWeight: 900, color: "#fff", textShadow: "0 1px 0 #7a3a00, 0 0 3px rgba(90,40,0,0.8)", whiteSpace: "nowrap" } }, "\u0E2D\u0E31\u0E1E\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34"))),
                         Object.entries(G.STAT_INFO || {}).map(([k, inf]) => {
                             const rank = (ui.baseStats || {})[k] || 0;
                             const c2 = 1 + Math.floor(rank / 10);
                             const can = (ui.statPts || 0) >= c2;
                             const pc = ((rank % 10) / 10) * 100;
-                            return (React.createElement("div", { key: k, style: { display: "flex", alignItems: "center", gap: 8, borderRadius: 12, padding: "6px 7px 6px 7px", marginBottom: 5, background: "linear-gradient(90deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))", border: "1px solid rgba(255,255,255,0.1)" } },
-                                React.createElement("span", { style: { width: 32, height: 32, flex: "none", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, background: "radial-gradient(circle at 35% 30%, #fff, #d8cff0 70%)", boxShadow: "inset 0 -2px 3px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.3)" } }, inf.emoji),
+                            return (React.createElement("div", { key: k, style: { display: "flex", alignItems: "center", gap: 7, padding: "4px 3px 5px", borderBottom: "1px solid rgba(245,197,66,0.16)" } },
+                                GUI_STAT[k] ? React.createElement(GIco, { n: GUI_STAT[k], size: 34 }) : React.createElement("span", { style: { width: 34, textAlign: "center", fontSize: 20 } }, inf.emoji),
                                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                                     React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 5 } },
-                                        React.createElement("span", { style: { fontSize: 12, fontWeight: 900, color: "#fff" } }, inf.name),
-                                        React.createElement("span", { style: { fontSize: 10.5, fontWeight: 900, color: "#ffd76a" } },
+                                        React.createElement("span", { style: { fontSize: 12.5, fontWeight: 900, ...GTXT } }, inf.name),
+                                        React.createElement("span", { style: { fontSize: 11, fontWeight: 900, ...GGOLD } },
                                             "Lv.",
                                             rank),
-                                        React.createElement("span", { style: { fontSize: 8.5, color: "#a89cc8", marginLeft: "auto", whiteSpace: "nowrap" } }, inf.per)),
-                                    React.createElement("div", { title: "\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E16\u0E36\u0E07\u0E02\u0E31\u0E49\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E41\u0E15\u0E49\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21", style: { height: 5, borderRadius: 999, background: "rgba(0,0,0,0.4)", marginTop: 4, overflow: "hidden" } },
-                                        React.createElement("div", { style: { width: `${pc}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#8ab0ff,#ff8ac0)" } }))),
+                                        React.createElement("span", { style: { fontSize: 8.5, color: "#b4a6d0", marginLeft: "auto", whiteSpace: "nowrap" } }, inf.per)),
+                                    React.createElement("div", { title: "\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E16\u0E36\u0E07\u0E02\u0E31\u0E49\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E41\u0E15\u0E49\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21", style: { height: 6, borderRadius: 999, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(245,197,66,0.35)", marginTop: 4, overflow: "hidden" } },
+                                        React.createElement("div", { style: { width: `${pc}%`, height: "100%", borderRadius: 999, background: "linear-gradient(90deg,#ffe27a,#ff8ac0)", boxShadow: "0 0 5px rgba(255,200,120,0.7)" } }))),
                                 React.createElement("button", { onClick: () => G.allocStat(k), disabled: !can, style: {
-                                        minWidth: 52, height: 32, borderRadius: 10, border: "none", cursor: can ? "pointer" : "default", flex: "none", padding: "0 8px",
-                                        fontSize: 13, fontWeight: 900, fontFamily: font, color: can ? "#fff" : "#8a849a",
-                                        background: can ? "linear-gradient(180deg,#6ac0ff,#2a78d0)" : "#3e3852", boxShadow: can ? "0 3px 0 #1a4a90, 0 0 8px rgba(106,192,255,0.5)" : "inset 0 1px 0 rgba(255,255,255,0.05)", textShadow: can ? "0 1px 1px rgba(0,0,0,0.35)" : "none",
+                                        minWidth: 56, minHeight: 34, cursor: can ? "pointer" : "default", flex: "none", padding: "0 2px",
+                                        fontSize: 15, fontWeight: 900, fontFamily: font, color: "#fff", textShadow: "0 2px 0 #0a2a6a, 0 0 3px rgba(0,20,60,0.9)",
+                                        ...G9("btn_blue", "10px 12px"), filter: can ? "none" : "grayscale(1) brightness(0.6)",
                                     } },
                                     "\uFF0B",
-                                    c2 > 1 ? React.createElement("span", { style: { fontSize: 10, opacity: 0.9 } },
+                                    c2 > 1 ? React.createElement("span", { style: { fontSize: 11 } },
                                         " ",
                                         c2) : "")));
                         }),
-                        React.createElement("div", { style: { fontSize: 9, color: "#9a8eb8", marginTop: 4 } }, "\u0E44\u0E14\u0E49 3 \u0E41\u0E15\u0E49\u0E21/\u0E40\u0E25\u0E40\u0E27\u0E25 \u00B7 \u0E17\u0E38\u0E01 10 \u0E23\u0E30\u0E14\u0E31\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19\u0E43\u0E0A\u0E49\u0E41\u0E15\u0E49\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21 1 (\u0E40\u0E25\u0E02\u0E1A\u0E19\u0E1B\u0E38\u0E48\u0E21) \u00B7 \u0E41\u0E16\u0E1A\u0E43\u0E15\u0E49\u0E0A\u0E37\u0E48\u0E2D = \u0E43\u0E01\u0E25\u0E49\u0E02\u0E31\u0E49\u0E19\u0E16\u0E31\u0E14\u0E44\u0E1B")),
+                        React.createElement("div", { style: { fontSize: 9, color: "#a89cc8", marginTop: 5, padding: "0 2px" } }, "\u0E44\u0E14\u0E49 3 \u0E41\u0E15\u0E49\u0E21/\u0E40\u0E25\u0E40\u0E27\u0E25 \u00B7 \u0E17\u0E38\u0E01 10 \u0E23\u0E30\u0E14\u0E31\u0E1A\u0E02\u0E2D\u0E07\u0E04\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19\u0E43\u0E0A\u0E49\u0E41\u0E15\u0E49\u0E21\u0E40\u0E1E\u0E34\u0E48\u0E21 1 (\u0E40\u0E25\u0E02\u0E1A\u0E19\u0E1B\u0E38\u0E48\u0E21) \u00B7 \u0E41\u0E16\u0E1A\u0E43\u0E15\u0E49\u0E0A\u0E37\u0E48\u0E2D = \u0E43\u0E01\u0E25\u0E49\u0E02\u0E31\u0E49\u0E19\u0E16\u0E31\u0E14\u0E44\u0E1B")),
                     React.createElement("div", { style: { display: "grid", gridTemplateColumns: wideS ? "1fr 1fr" : "1fr", gap: 6 } },
                         secHead("title", "🏅", "ฉายา", eq ? `${eq.emoji} ${eq.name} · ${titleBonusText(eq)}` : `ยังไม่ได้สวม · ปลดแล้ว ${nUnlocked}/${TITLES.length}`, "#b07a10", "#fff8ea"),
                         ui.cls && CLASS_PATHS[ui.cls] && secHead("path", "🌟", "สายอาชีพขั้นสูง", chosen ? `${chosen.emoji} ${chosen.name} · ${chosen.perk}` : (canPick ? "เลือกได้แล้ว! แตะเพื่อเลือกสาย" : `ปลดที่ Lv.${PATH_LV} (ตอนนี้ Lv.${ui.level || 1})`), "#a06a10", chosen ? "#fff6e0" : "#f6f3ec"),
@@ -108386,8 +108421,8 @@ function CherryAdventure() {
                                         } }, canCraft ? (owned > 0 ? "🔨 คราฟต์อีกชิ้น" : "🔨 คราฟต์เลย!") : "วัตถุดิบไม่พอ")));
                             })));
                     })())))),
-            ui.treeOpen && (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("treeOpen"),
+            ui.treeOpen && (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("treeOpen", true),
                 skillTabs("treeOpen"),
                 React.createElement("div", { style: { borderRadius: 18, overflow: "hidden", border: "2px solid #2a5a3a", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(10,40,20,0.4)", background: "radial-gradient(120% 60% at 50% 0%, #1f4a30 0%, #10261a 55%, #0a1810 100%)" } },
                     React.createElement("div", { style: { position: "relative", padding: "12px 12px 10px", background: "linear-gradient(180deg,rgba(90,200,120,0.18),rgba(0,0,0,0))", borderBottom: "1px solid rgba(120,220,150,0.18)" } },
@@ -108507,8 +108542,8 @@ function CherryAdventure() {
                                 React.createElement("div", { style: { fontSize: 9, color: "#8ab098", textAlign: "center", marginTop: 4 } }, "\u0E41\u0E15\u0E30\u0E27\u0E34\u0E0A\u0E32\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14 \u00B7 \u0E01\u0E23\u0E2D\u0E1A\u0E17\u0E2D\u0E07\u0E01\u0E30\u0E1E\u0E23\u0E34\u0E1A = \u0E1B\u0E25\u0E14\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49")));
                         })())),
                 React.createElement("div", { style: { fontSize: 10, color: "#a3a396", marginTop: 6, textAlign: "center" } }, "\u0E2D\u0E31\u0E1E\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49\u0E08\u0E19\u0E40\u0E15\u0E47\u0E21 \u00B7 \u0E42\u0E2B\u0E19\u0E14 \u2B50 \u0E1B\u0E23\u0E30\u0E08\u0E33\u0E2D\u0E32\u0E0A\u0E35\u0E1E \u00B7 \u0E1A\u0E32\u0E07\u0E42\u0E2B\u0E19\u0E14\u0E15\u0E49\u0E2D\u0E07\u0E1B\u0E25\u0E14\u0E42\u0E2B\u0E19\u0E14\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32"))),
-            ui.constOpen && (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("constOpen"),
+            ui.constOpen && (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("constOpen", true),
                 skillTabs("constOpen"),
                 (() => {
                     const cls = (G && G.cls) || ui.cls;
@@ -108620,8 +108655,8 @@ function CherryAdventure() {
                                 } }, PS.unlocked ? "✅ ปลดดาวดวงนี้แล้ว" : !PS.available ? (P.ti === 0 ? `🔒 ต้องปลดดาวขั้น ${P.tier - 1} ให้ครบก่อน` : "🔒 ต้องปลดดาวก่อนหน้าก่อน") : !lvOk ? `🔒 ต้องเลเวล ${needLv}` : PS.can ? `🌟 ปลดดาว (✨ ${P.cost})` : `✨ ผงดาวไม่พอ (ต้อง ${P.cost} · มี ${dust})`)),
                         React.createElement("div", { style: { fontSize: 9.5, color: "#a898d0", textAlign: "center", padding: "0 10px 10px" } }, "\u0E41\u0E15\u0E30\u0E14\u0E32\u0E27\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14 \u00B7 \u0E23\u0E31\u0E1A \u2728 \u0E1C\u0E07\u0E14\u0E32\u0E27\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E0A\u0E19\u0E30\u0E28\u0E36\u0E01 (\u0E1A\u0E2D\u0E2A\u0E43\u0E2B\u0E49\u0E40\u0E22\u0E2D\u0E30) \u00B7 \u0E14\u0E32\u0E27 \uD83C\uDF1F \u0E1B\u0E34\u0E14\u0E17\u0E49\u0E32\u0E22\u0E41\u0E15\u0E48\u0E25\u0E30\u0E02\u0E31\u0E49\u0E19\u0E04\u0E37\u0E2D\u0E1E\u0E25\u0E31\u0E07\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E1B\u0E23\u0E30\u0E08\u0E33\u0E2D\u0E32\u0E0A\u0E35\u0E1E \u00B7 \u0E1B\u0E25\u0E14\u0E04\u0E23\u0E1A\u0E02\u0E31\u0E49\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E34\u0E14\u0E02\u0E31\u0E49\u0E19\u0E16\u0E31\u0E14\u0E44\u0E1B (\u0E02\u0E31\u0E49\u0E19 2 Lv.60 \u00B7 \u0E02\u0E31\u0E49\u0E19 3 Lv.120)")));
                 })())),
-            ui.masteryOpen && (React.createElement("div", { style: SKILL_SHELL },
-                closeBtn("masteryOpen"),
+            ui.masteryOpen && (React.createElement("div", { style: SKILL_SHELL_G },
+                closeBtn("masteryOpen", true),
                 skillTabs("masteryOpen"),
                 masterySub("masteryOpen"),
                 (() => {
