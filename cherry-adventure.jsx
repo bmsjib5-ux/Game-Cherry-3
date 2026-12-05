@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v772";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v773";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -934,8 +934,8 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
   const setSec = (k) => setUi((u) => ({ ...u, fashSec: k, fashSlot: null }));
   const inv = [...new Set(ui.inv || G.inv || [])], cos = G.costume || {}, dye = G.dye || {};
   const gold = "#f0cf7a", line = "rgba(232,128,158,0.20)";
-  const card = { background: "linear-gradient(170deg, rgba(232,128,158,0.06), rgba(120,60,90,0.18))", border: `1px solid ${line}`, borderRadius: 14, padding: "9px 10px 10px", marginBottom: 9 };
-  const title = (t, sub) => (<div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 7 }}><div style={{ fontSize: 12, fontWeight: 900, color: "#ffe0ec" }}>{t}</div>{sub && <div style={{ fontSize: 9.5, color: "#c8b0c0" }}>{sub}</div>}</div>);
+  const card = { ...G9("panel", "10px"), padding: "0 2px 1px", marginBottom: 9 };   // 🎨 v773 แผงชุด UI เกม
+  const title = (t, sub) => (<div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 7 }}><div style={{ fontSize: 12, fontWeight: 900, ...GTXT }}>{t}</div>{sub && <div style={{ fontSize: 9.5, color: "#e0c890" }}>{sub}</div>}</div>);
   const tile = (key, on, emoji, label, onClick, col, locked, badge) => (
     <button key={key} onClick={onClick} title={label} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, minHeight: 62, padding: "6px 3px", borderRadius: 12, cursor: "pointer", fontFamily: font,
       background: on ? `radial-gradient(circle at 50% 30%, ${(col || gold)}55, rgba(0,0,0,0.45) 80%)` : "radial-gradient(circle at 50% 30%, rgba(255,255,255,0.07), rgba(0,0,0,0.35) 80%)",
@@ -955,19 +955,19 @@ const FashionTab = ({ G, ui, font, wide, onBack, setUi }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 0, color: "#eee" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        {!wide && onBack && <button onClick={onBack} style={{ padding: "6px 10px", borderRadius: 10, border: `1px solid ${line}`, background: "rgba(26,34,28,0.7)", color: "#e8d8e0", fontFamily: font, fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>← กระเป๋า</button>}
-        <div style={{ fontSize: 15, fontWeight: 900, color: gold, textShadow: "0 0 10px rgba(240,207,122,0.35)" }}>👗 แฟชั่น</div>
+        {!wide && onBack && <button onClick={onBack} style={{ minHeight: 34, padding: "0 2px", ...G9("btn_blue", "8px 10px"), color: "#fff", textShadow: "0 2px 0 #0a2a6a", fontFamily: font, fontWeight: 900, fontSize: 11.5, cursor: "pointer", whiteSpace: "nowrap" }}>← กระเป๋า</button>}
+        <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 15, fontWeight: 900, ...GTXT }}><GIco n="cat_fashion" size={30} />แฟชั่น</div>
         <div style={{ flex: 1 }} />
-        <button onClick={() => G.setGearHidden && G.setGearHidden(!G._gearHidden)} style={{ padding: "5px 9px", borderRadius: 999, border: `1px solid ${G._gearHidden ? gold : line}`, background: G._gearHidden ? "rgba(240,207,122,0.18)" : "rgba(26,34,28,0.6)", color: G._gearHidden ? gold : "#c8b0c0", fontFamily: font, fontWeight: 800, fontSize: 10.5, cursor: "pointer" }}>🙈 {G._gearHidden ? "ซ่อนชุดอยู่" : "ซ่อนชุดที่สวม"}</button>
+        <button onClick={() => G.setGearHidden && G.setGearHidden(!G._gearHidden)} style={{ minHeight: 32, padding: "0 2px", ...G9(G._gearHidden ? "tab_on" : "tab_off", "7px 8px"), ...GTXT, fontFamily: font, fontWeight: 900, fontSize: 10.5, cursor: "pointer" }}>🙈 {G._gearHidden ? "ซ่อนชุดอยู่" : "ซ่อนชุดที่สวม"}</button>
       </div>
       <div style={{ fontSize: 10, color: "#c8b0c0", marginBottom: 8 }}>เปลี่ยนเฉพาะ<b style={{ color: "#ffe0ec" }}>รูปลักษณ์</b> — ค่าสถานะยังมาจากของที่สวมจริงทั้งหมด ✨ เพื่อนเห็นลุคเดียวกัน</div>
       {nowOn.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8 }}>{nowOn.map((x, i) => <span key={i} style={{ fontSize: 10, fontWeight: 800, color: "#ffe0ec", background: "rgba(232,128,158,0.16)", border: `1px solid ${line}`, borderRadius: 999, padding: "2px 8px" }}>{x.emoji} {x.name}</span>)}</div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 9 }}>
         {SECS.map(([k, ic, n]) => (
-          <button key={k} onClick={() => setSec(k)} style={{ padding: "6px 9px", borderRadius: 999, cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 900, border: sec === k ? `1px solid ${gold}` : `1px solid ${line}`, background: sec === k ? "linear-gradient(135deg,rgba(224,187,98,0.92),rgba(183,141,56,0.92))" : "rgba(26,34,28,0.62)", color: sec === k ? "#2a2416" : "#c8d0c0" }}>{ic} {n}</button>
+          <button key={k} onClick={() => setSec(k)} style={{ minHeight: 34, padding: "0 2px", cursor: "pointer", fontFamily: font, fontSize: 11, fontWeight: 900, ...G9(sec === k ? "tab_on" : "tab_off", "7px 8px"), ...GTXT }}>{ic} {n}</button>
         ))}
       </div>
-      {fslot && <button onClick={() => setUi((u) => ({ ...u, fashSlot: null }))} style={{ alignSelf: "flex-start", marginBottom: 8, padding: "4px 10px", borderRadius: 999, border: `1px solid ${line}`, background: "rgba(26,34,28,0.6)", color: "#c8b0c0", fontFamily: font, fontWeight: 800, fontSize: 10.5, cursor: "pointer" }}>แสดงทุกช่อง ✕</button>}
+      {fslot && <button onClick={() => setUi((u) => ({ ...u, fashSlot: null }))} style={{ alignSelf: "flex-start", marginBottom: 8, minHeight: 30, padding: "0 2px", ...G9("tab_off", "6px 8px"), ...GTXT, fontFamily: font, fontWeight: 900, fontSize: 10.5, cursor: "pointer" }}>แสดงทุกช่อง ✕</button>}
       {sec === "look" && SLOTS.filter((sl) => sl !== "offhand" && (!fslot || sl === fslot)).map((sl) => {
         const owned = inv.map((id) => LOOT.find((x) => x.id === id)).filter((it) => it && it.slot === sl && !it.tech && it.id !== "lego_suit");
         const cur = cos[sl] || null, real = (G.equip || {})[sl], realIt = real && LOOT.find((x) => x.id === real);
@@ -1028,15 +1028,21 @@ const G9_SLICE = { frame: 84, panel: 48, tab_on: 40, tab_off: 40, btn_blue: "40 
 const G9 = (n, w) => ({ borderStyle: "solid", borderColor: "transparent", borderWidth: w, background: "transparent", borderImage: `url("${GUI(n)}") ${G9_SLICE[n] || 40} fill / ${w} / 0 stretch` });
 const GIco = ({ n, size = 28, style }) => <img src={GUI(n)} alt="" draggable={false} width={size} height={size} style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))", ...(style || {}) }} />;
 const GUI_STAT = { atk: "st_atk", def: "st_def", crit: "st_crit", critdmg: "st_critdmg", luck: "st_luck", eva: "st_eva", spd: "st_spd", hp: "st_hp", mp: "st_mp" };
+const GUI_QTAB = { quest: "tab_quest", mbook: "tab_daily", ach: "tab_ach" };
 const GUI_TAB_NAME = { skillBoardOpen: "สกิล", treeOpen: "ต้นไม้" };   // ชื่อสั้นบนแท็บ (ชื่อเต็มอยู่ใน title)
 const GUI_TAB = { skillPanel: "tab_status", skillBoardOpen: "tab_skills", treeOpen: "tab_tree", constOpen: "tab_const", masteryOpen: "tab_mastery", qingOpen: "tab_mastery", awakenOpen: "tab_awaken" };
 // ตัวหนังสือแบบเกม: ขาวขอบเข้ม · ตัวเลขทองไล่เฉด
 const GTXT = { color: "#fff", textShadow: "0 2px 0 #1a0f2e, 0 0 4px rgba(10,5,25,0.9)" };
+// 🎨 v773 ปุ่มแผ่นอัญมณี (btn_green/btn_blue/btn_gold/tab_off) — ok=false = กดไม่ได้ (เทา)
+const GBTN = (plate, ok = true, w = "9px 11px") => ({ ...G9(ok ? plate : "tab_off", w), color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,0.65), 0 0 3px rgba(0,0,0,0.5)", filter: ok ? "none" : "grayscale(0.7) brightness(0.75)" });
 const GGOLD = { background: "linear-gradient(180deg,#fffbe0 0%,#ffe27a 45%,#e9a21a 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 2px 0 #3a1e05)" };
-// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~0.5MB) — เปิดหน้าสกิลครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
+// โหลดภาพชุดนี้ล่วงหน้าหลังเข้าเกม (~0.9MB) — เปิดหน้าสกิล/กระเป๋า/ร้านค้า/ภารกิจครั้งแรกจะได้ไม่เห็นกรอบโผล่ทีละชิ้น
 try { setTimeout(() => { ["frame", "panel", "tab_on", "tab_off", "btn_blue", "btn_green", "btn_gold", "bar", "ribbon", "close", "pframe", "power", "pt_stat", "pt_skill", "auto",
   "st_atk", "st_def", "st_crit", "st_critdmg", "st_luck", "st_eva", "st_spd", "st_hp", "st_mp", "tab_status", "tab_skills", "tab_tree", "tab_const", "tab_mastery", "tab_awaken",
-  "sec_title", "sec_path", "sec_ult", "sec_respec"].forEach((n) => { const i = new Image(); i.src = GUI(n); }); }, 9000); } catch (e) {}
+  "sec_title", "sec_path", "sec_ult", "sec_respec",
+  // v773 กระเป๋า · ร้านค้า · ภารกิจ
+  "tab_quest", "tab_daily", "tab_ach", "shop", "bag", "coin", "gem", "pot_hp", "pot_mp", "expscroll", "ball", "warp", "pick", "dice",
+  "cat_gear", "cat_food", "cat_herb", "cat_mat", "cat_fish", "cat_farm", "cat_fashion"].forEach((n) => { const i = new Image(); i.src = GUI(n); }); }, 9000); } catch (e) {}
 const HIco = ({ n, size = 22, dim, style }) => {
   const src = HUI(n); if (!src) return null;
   return <img src={src} alt="" draggable={false} width={size} height={size} style={{ display: "inline-block", verticalAlign: "middle", flexShrink: 0, objectFit: "contain", pointerEvents: "none", userSelect: "none", WebkitUserDrag: "none",
@@ -63573,24 +63579,25 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
   );
   // 🧩 แถบแท็บกลุ่มเมนูภารกิจ — เควส · รายวัน/สัปดาห์ · ความสำเร็จ
   const questTabs = (active, dark) => (
+    // 🎮 v773 แท็บเควสแบบเกม — ป้ายแท็บภาพวาด + ไอคอนวาดมือ (ชุดเดียวกับหน้าสกิล) · ป้ายแดงนับงานค้าง
     <div style={{
-      display: "flex", gap: 4, marginBottom: 9, padding: 3, paddingRight: 38, borderRadius: 11,
-      background: dark ? "rgba(0,0,0,0.24)" : "#fdf0d8", border: dark ? "1px solid rgba(255,255,255,0.10)" : "1px solid #f0e0c0",
+      display: "flex", gap: 3, marginBottom: 8, padding: "7px 0 5px", paddingRight: 33, boxSizing: "border-box",
+      position: "sticky", top: 0, zIndex: 11, background: "linear-gradient(180deg,#1d1433 82%,rgba(29,20,51,0))",
     }}>
       {(G.QUEST_TABS || []).map((t) => {
         const on = t.k === active;
         const badge = t.k === "mbook" ? (TODO.mbook || 0) : t.k === "quest" ? (TODO.quest || 0) : 0;
+        const gi = GUI_QTAB[t.k];
         return (
           <button key={t.k} onClick={() => { if (!on && G.questTab) G.questTab(t.k); }} title={t.name} style={{
-            position: "relative", flex: 1, minWidth: 0, padding: "5px 3px", borderRadius: 9, cursor: on ? "default" : "pointer",
-            border: "none", fontFamily: font, lineHeight: 1.15,
-            background: on ? "linear-gradient(135deg,#f5b93a,#e0862f)" : (dark ? "rgba(255,255,255,0.07)" : "#fff"),
-            color: on ? "#fff" : (dark ? "#e0d0ff" : "#8a7a5a"),
-            boxShadow: on ? "0 2px 8px rgba(224,134,47,0.42)" : "none",
+            position: "relative", flex: "1 1 0", minWidth: 0, padding: "0 1px", cursor: on ? "default" : "pointer", fontFamily: font, lineHeight: 1.1,
+            ...G9(on ? "tab_on" : "tab_off", "8px"), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 50,
+            transform: on ? "translateY(-1px) scale(1.03)" : "none", filter: on ? "drop-shadow(0 0 6px rgba(255,120,200,0.55))" : "none",
           }}>
-            <div style={{ fontSize: 14 }}>{t.ic}</div>
-            <div style={{ fontSize: 7.5, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.name}</div>
-            {badge > 0 && !on && <span style={{ position: "absolute", top: -3, right: -3, minWidth: 15, height: 15, borderRadius: 999, background: "#ff3b5c", color: "#fff", fontSize: 9, fontWeight: 800, lineHeight: "15px", padding: "0 3px" }}>{badge}</span>}
+            {gi ? <GIco n={gi} size={on ? 28 : 24} style={{ margin: "-4px 0 0", filter: on ? "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" : "drop-shadow(0 2px 2px rgba(0,0,0,0.45)) saturate(0.75) brightness(0.9)" }} /> : <div style={{ fontSize: 15 }}>{t.ic}</div>}
+            <div style={{ fontSize: 9, fontWeight: 900, whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "center", maxWidth: "100%", marginBottom: -2,
+              color: on ? "#fff" : "#cbb8e6", textShadow: on ? "0 1px 0 #7a1446, 0 0 4px rgba(120,10,70,0.8)" : "0 1px 0 #120a20" }}>{t.name}</div>
+            {badge > 0 && !on && <span style={{ position: "absolute", top: -6, right: -6, minWidth: 17, height: 17, borderRadius: 999, background: "linear-gradient(180deg,#ff5a7a,#d01a3a)", border: "1.5px solid #ffe0a0", color: "#fff", fontSize: 9.5, fontWeight: 900, lineHeight: "14px", padding: "0 3px", boxSizing: "border-box" }}>{badge}</span>}
           </button>
         );
       })}
@@ -63820,12 +63827,13 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
       )}
       {/* 📖 สมุดภารกิจ — รายวัน / รายสัปดาห์ / แทร็กรางวัล */}
       {ui.mbookOpen && ui.mbook && (
-        <div style={SKILL_SHELL}>
-          {closeBtn("mbookOpen")}
+        <div style={SKILL_SHELL_G}>
+          {closeBtn("mbookOpen", true)}
           {questTabs("mbook")}
           <div style={{ ...SKILL_DARK, background: "linear-gradient(160deg,#241b3c,#171125)", border: "1px solid #4a3a6a", color: "#fff" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-              <div style={{ fontSize: 17, fontWeight: 900 }}>📖 สมุดภารกิจ</div>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2, marginBottom: 10 }}>
+              <GIco n="tab_daily" size={_tabNarrow ? 36 : 40} />
+              <div style={{ fontSize: _tabNarrow ? 16 : 17, fontWeight: 900, whiteSpace: "nowrap", ...GTXT }}>สมุดภารกิจ</div>
               <div style={{ marginLeft: "auto", fontSize: 11.5, color: "#c9b8ff" }}>แต้มแทร็ก {ui.mbook.pts} · ขั้น {ui.mbook.tier}/{PASS_TIERS}</div>
               <button onClick={() => setUi((u) => ({ ...u, mbookOpen: false }))} style={{ display: "none", border: "none", background: "rgba(255,255,255,0.12)", color: "#fff", borderRadius: 8, width: 34, height: 34, cursor: "pointer", fontSize: 15 }}>✕</button>
             </div>
@@ -68905,54 +68913,57 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
           {ui.shopOpen && (() => {
             const q = ui.shopQty || 1;
             const gold = ui.gold || 0;
+            // 🎮 v773 ร้านค้าแบบเกม — หัวหมวดเป็นริบบิ้น · การ์ดกรอบทอง · ไอคอนวาดมือ · ปุ่มราคาอัญมณีทอง
+            const SH_GI = { "🧪": "pot_hp", "💧": "pot_mp", "🎒": "bag", "✨": "expscroll", "⚔️": "cat_gear" };
             const SH = (ic, t, c, sub) => (
-              <div style={{ display: "flex", alignItems: "center", gap: 7, margin: "4px 0 7px" }}>
-                <span style={{ width: 26, height: 26, flex: "none", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, background: `radial-gradient(circle at 40% 35%, #fff, ${c} 75%)`, boxShadow: `0 0 8px ${c}99` }}>{ic}</span>
-                <span style={{ fontSize: 12, fontWeight: 900, color: "#fff", textShadow: `0 0 8px ${c}aa` }}>{t}</span>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, margin: "6px 0 7px" }}>
+                <div style={{ ...G9("ribbon", "0 22px"), height: 28, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 4, padding: "0 4px", marginLeft: -4 }}>
+                  {SH_GI[ic] ? <GIco n={SH_GI[ic]} size={26} style={{ margin: "-6px 0" }} /> : <span style={{ fontSize: 15 }}>{ic}</span>}
+                  <span style={{ fontSize: 12, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #6a0a2a, 0 0 4px rgba(80,0,30,0.9)", whiteSpace: "nowrap" }}>{t}</span>
+                </div>
                 {sub && <span style={{ fontSize: 9.5, fontWeight: 800, color: "#e0c890" }}>{sub}</span>}
-                <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${c}88, transparent)` }} />
               </div>
             );
+            const COIN = (txt, sz) => <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 2 }}><GIco n="coin" size={sz || 15} style={{ margin: "-3px 0" }} />{String(txt).replace("💰", "")}</span>;
+            const GOLDBTN = (ok) => ({ color: "#fff", textShadow: "0 1px 0 #7a3a00, 0 0 3px rgba(90,40,0,0.8)", ...G9("btn_gold", "8px 10px"), filter: ok ? "none" : "grayscale(1) brightness(0.6)" });
             const PRICE = (ok, txt) => (
-              <span style={{ display: "block", marginTop: 5, padding: "4px 0", borderRadius: 9, fontSize: 10.5, fontWeight: 900,
-                color: ok ? "#3a2408" : "#9a8a70", background: ok ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(255,255,255,0.08)", boxShadow: ok ? "0 2px 0 #9a6a10" : "none" }}>{txt}</span>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 5, minHeight: 28, boxSizing: "border-box", fontSize: 11, fontWeight: 900, ...GOLDBTN(ok) }}>{COIN(txt)}</span>
             );
-            const TILE = (ok, c) => ({ position: "relative", flex: 1, minWidth: 0, padding: "8px 4px 6px", borderRadius: 13, cursor: ok ? "pointer" : "not-allowed", fontFamily: font, textAlign: "center",
-              background: `linear-gradient(170deg, ${c}33, rgba(0,0,0,0.35) 70%)`, border: `1.5px solid ${ok ? c + "aa" : "rgba(255,255,255,0.1)"}`, opacity: ok ? 1 : 0.6 });
-            const ICO = (c, content) => (
+            const TILE = (ok, c) => ({ position: "relative", flex: 1, minWidth: 0, padding: "2px 0 0", cursor: ok ? "pointer" : "not-allowed", fontFamily: font, textAlign: "center",
+              ...G9("panel", "9px"), opacity: ok ? 1 : 0.75 });
+            const ICO = (c, content, gi, sz) => gi ? <GIco n={gi} size={sz || 40} style={{ display: "block", margin: "0 auto" }} /> : (
               <div style={{ width: 38, height: 38, margin: "0 auto", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: `radial-gradient(circle at 40% 35%, ${c}cc, rgba(0,0,0,0.4) 75%)`, boxShadow: `0 0 10px ${c}77` }}>{content}</div>
             );
-            const CNT = (n) => <span style={{ position: "absolute", top: 4, right: 5, fontSize: 8.5, fontWeight: 900, color: "#fff", background: "rgba(0,0,0,0.5)", borderRadius: 6, padding: "0 5px" }}>มี {n}</span>;
-            const ROW = (ok, c) => ({ width: "100%", display: "flex", alignItems: "center", gap: 9, padding: "8px 9px", marginBottom: 8, borderRadius: 13, cursor: ok ? "pointer" : "not-allowed", fontFamily: font, textAlign: "left",
-              background: `linear-gradient(135deg, ${c}33, rgba(0,0,0,0.35))`, border: `1.5px solid ${ok ? c + "aa" : "rgba(255,255,255,0.1)"}`, opacity: ok ? 1 : 0.62 });
-            const RP = (ok, txt) => <span style={{ flex: "none", padding: "6px 10px", borderRadius: 10, fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", color: ok ? "#3a2408" : "#9a8a70", background: ok ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(255,255,255,0.08)", boxShadow: ok ? "0 3px 0 #9a6a10" : "none" }}>{txt}</span>;
+            const CNT = (n) => <span style={{ position: "absolute", top: -2, right: -2, fontSize: 8.5, fontWeight: 900, color: "#ffe9a8", background: "rgba(10,5,20,0.8)", border: "1px solid rgba(245,197,66,0.6)", borderRadius: 6, padding: "0 5px", zIndex: 1 }}>มี {n}</span>;
+            const ROW = (ok, c) => ({ width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "0 2px", marginBottom: 7, cursor: ok ? "pointer" : "not-allowed", fontFamily: font, textAlign: "left",
+              ...G9("panel", "10px"), minHeight: 52, opacity: ok ? 1 : 0.75 });
+            const RP = (ok, txt) => <span style={{ flex: "none", display: "flex", alignItems: "center", minHeight: 32, boxSizing: "border-box", padding: "0 2px", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", ...GOLDBTN(ok) }}>{COIN(txt)}</span>;
             return (
             <div style={{
-              position: "absolute", ...MODAL_POS, zIndex: 50, width: "92%", maxWidth: 400, maxHeight: "calc(84vh - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto",
-              borderRadius: 18, padding: 12, fontFamily: font,
-              background: "radial-gradient(120% 40% at 50% 0%, #6a4420 0%, #34200e 50%, #170d05 100%)",
-              border: "2px solid #2a1808", boxShadow: "0 0 0 2px #f5c542, 0 10px 28px rgba(0,0,0,0.5)",
+              position: "absolute", ...MODAL_POS, zIndex: 50, width: "92%", maxWidth: 400, maxHeight: "calc(84vh - var(--sa-t, 0px) - var(--sa-b, 0px))",
+              overflowY: "auto", overflowX: "hidden", touchAction: "pan-y", overscrollBehavior: "contain", overflowWrap: "break-word",
+              ...G9("frame", "22px"), padding: "4px 6px 8px", boxSizing: "border-box", fontFamily: font, color: "#efe6ff", boxShadow: MODAL_SHADOW, animation: UI_POP,
             }}>
-              {closeBtn("shopOpen")}
+              {closeBtn("shopOpen", true)}
               {/* header */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#fff0d0,#e09a3a 72%)", boxShadow: "0 0 14px #ffb04a", border: "2px solid rgba(255,255,255,0.85)" }}>🏪</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8, paddingTop: 6 }}>
+                <GIco n="shop" size={50} style={{ margin: "-4px 0" }} />
+                <div style={{ flex: "1 1 100px", minWidth: 0 }}>
                   <div style={{ fontSize: 16, fontWeight: 900, color: "#fff0d0", textShadow: "0 0 10px rgba(255,180,90,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>ร้านค้าเร่</div>
                   <div style={{ fontSize: 10, fontWeight: 800, color: "#e0c090" }}>ของใช้ซื้อได้ไม่จำกัด · อุปกรณ์สุ่มใหม่ได้</div>
                 </div>
-                <div style={{ textAlign: "center", padding: "4px 10px", borderRadius: 12, background: "rgba(0,0,0,0.4)", border: "1.5px solid #f5c54288", marginRight: 30 }}>
+                <div style={{ textAlign: "center", padding: "0 4px", ...G9("panel", "8px"), marginRight: 30 }}>
                   <div style={{ fontSize: 8.5, fontWeight: 900, color: "#e0c090" }}>ทอง</div>
-                  <div style={{ fontSize: 14, fontWeight: 900, color: "#ffe98a", lineHeight: 1.1, textShadow: "0 0 6px rgba(255,210,74,0.7)" }}>💰 {gold.toLocaleString()}</div>
+                  <div style={{ fontSize: 15, fontWeight: 900, lineHeight: 1.1, display: "flex", alignItems: "center", gap: 3 }}><GIco n="coin" size={18} /><span style={{ ...GGOLD }}>{gold.toLocaleString()}</span></div>
                 </div>
               </div>
               {/* 🔢 จำนวนซื้อ */}
-              <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 9px", borderRadius: 12, marginBottom: 8, background: "rgba(0,0,0,0.35)", border: "1px solid rgba(255,220,160,0.2)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5, padding: "0 2px", marginBottom: 8, ...G9("panel", "10px"), minHeight: 46 }}>
                 <span style={{ fontSize: 11, fontWeight: 900, color: "#ffe0a0", flex: 1 }}>🔢 จำนวนซื้อ</span>
-                <button onClick={() => setUi((u) => ({ ...u, shopQty: Math.max(1, (u.shopQty || 1) - 1) }))} style={{ width: 28, height: 28, borderRadius: 9, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#8a6a4a,#5a3a1a)", boxShadow: "0 2px 0 #2a1808" }}>−</button>
+                <button onClick={() => setUi((u) => ({ ...u, shopQty: Math.max(1, (u.shopQty || 1) - 1) }))} style={{ width: 36, height: 32, padding: 0, cursor: "pointer", fontSize: 17, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a2a6a", ...G9("btn_blue", "8px 10px") }}>−</button>
                 <input type="number" min={1} value={q} onChange={(e) => { const v = Math.max(1, Math.floor(+e.target.value || 1)); setUi((u) => ({ ...u, shopQty: v })); }} style={{ width: 48, textAlign: "center", padding: "4px 2px", borderRadius: 9, border: "1.5px solid #f5c54288", fontSize: 13, fontWeight: 900, fontFamily: font, color: "#ffe98a", background: "rgba(0,0,0,0.45)" }} />
-                <button onClick={() => setUi((u) => ({ ...u, shopQty: (u.shopQty || 1) + 1 }))} style={{ width: 28, height: 28, borderRadius: 9, border: "none", cursor: "pointer", fontSize: 16, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#8a6a4a,#5a3a1a)", boxShadow: "0 2px 0 #2a1808" }}>+</button>
-                {[10, 50].map((n) => <button key={n} onClick={() => setUi((u) => ({ ...u, shopQty: n }))} style={{ padding: "5px 8px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 10.5, fontWeight: 900, fontFamily: font, color: q === n ? "#3a2408" : "#e0c890", background: q === n ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(255,255,255,0.08)", boxShadow: q === n ? "0 2px 0 #9a6a10" : "none" }}>×{n}</button>)}
+                <button onClick={() => setUi((u) => ({ ...u, shopQty: (u.shopQty || 1) + 1 }))} style={{ width: 36, height: 32, padding: 0, cursor: "pointer", fontSize: 17, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a2a6a", ...G9("btn_blue", "8px 10px") }}>+</button>
+                {[10, 50].map((n) => <button key={n} onClick={() => setUi((u) => ({ ...u, shopQty: n }))} style={{ minWidth: 40, minHeight: 32, padding: "0 2px", cursor: "pointer", fontSize: 11, fontWeight: 900, fontFamily: font, color: q === n ? "#fff" : "#cbb8e6", ...G9(q === n ? "tab_on" : "tab_off", "7px") }}>×{n}</button>)}
               </div>
               {/* 🧪 HP potions — S/M/L */}
               {SH("🧪", "น้ำยาเลือด", "#ff5a7a", `รวม ${ui.potions || 0}`)}
@@ -68960,7 +68971,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 {["s", "m", "l"].map((sz) => { const p = (G.HP_POT || {})[sz] || {}; const cnt = ((ui.hpPots || {})[sz]) || 0; const afford = gold >= p.price * q; return (
                   <button key={sz} disabled={!afford} onClick={() => G.buyHpPot(sz, q)} style={TILE(afford, "#ff5a7a")}>
                     {CNT(cnt)}
-                    {ICO("#ff5a7a", <span style={{ fontSize: sz === "s" ? 16 : sz === "m" ? 19 : 22 }}>🧪</span>)}
+                    {ICO("#ff5a7a", null, "pot_hp", sz === "s" ? 32 : sz === "m" ? 38 : 44)}
                     <div style={{ fontSize: 10, fontWeight: 900, color: "#ffd0d8", marginTop: 4 }}>{p.name}</div>
                     <div style={{ fontSize: 9, fontWeight: 800, color: "#9af0b8" }}>+{p.heal} HP</div>
                     {PRICE(afford, `${(p.price * q).toLocaleString()}💰`)}
@@ -68972,7 +68983,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 {["s", "m", "l"].map((sz) => { const p = (G.MP_POT || {})[sz] || {}; const cnt = ((ui.mpPots || {})[sz]) || 0; const afford = gold >= p.price * q; return (
                   <button key={sz} disabled={!afford} onClick={() => G.buyMpPot(sz, q)} style={TILE(afford, "#4ab0ff")}>
                     {CNT(cnt)}
-                    {ICO("#4ab0ff", <span style={{ fontSize: sz === "s" ? 16 : sz === "m" ? 19 : 22 }}>💧</span>)}
+                    {ICO("#4ab0ff", null, "pot_mp", sz === "s" ? 32 : sz === "m" ? 38 : 44)}
                     <div style={{ fontSize: 10, fontWeight: 900, color: "#d0ecff", marginTop: 4 }}>{p.name}</div>
                     <div style={{ fontSize: 9, fontWeight: 800, color: "#9ad8ff" }}>+{p.rest} MP</div>
                     {PRICE(afford, `${(p.price * q).toLocaleString()}💰`)}
@@ -68982,9 +68993,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               {SH("🎒", "ของใช้พิเศษ", "#f0a040")}
               {(() => { const total = 1000 * q; const afford = gold >= total; return (
                 <button onClick={() => G.buyBall(q)} disabled={!afford} style={ROW(afford, "#e5533b")}>
-                  <span style={{ width: 36, height: 36, flex: "none", borderRadius: "50%", display: "inline-block",
-                    background: "conic-gradient(#e5533b 0deg 120deg, #f0c33b 120deg 240deg, #3b8ae0 240deg 360deg)",
-                    boxShadow: "inset -3px -3px 6px rgba(0,0,0,0.3), inset 3px 3px 6px rgba(255,255,255,0.5), 0 0 10px rgba(240,180,60,0.5)", border: "2px solid rgba(255,255,255,0.8)" }} />
+                  <GIco n="ball" size={42} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: "#fff" }}>ลูกบอลจับมอนสเตอร์</span>
                     <span style={{ display: "block", fontSize: 9.5, color: "#e0c890" }}>มีอยู่ {ui.balls || 0} ลูก</span>
@@ -68994,7 +69003,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               {/* 📜 ใบวาร์ปข้ามแดน — วาร์ปไปแมพไหนก็ได้จากตรงไหนก็ได้ */}
               {(() => { const total = (G.WARP_SCROLL_PRICE || 12000) * q; const afford = gold >= total; return (
                 <button onClick={() => G.buyWarpScroll(q)} disabled={!afford} style={ROW(afford, "#4a8ae0")}>
-                  <span style={{ width: 36, height: 36, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: "radial-gradient(circle at 40% 35%, #d8ecff, #3a6ad0 75%)", boxShadow: "0 0 10px #5a9aff88" }}>📜</span>
+                  <GIco n="warp" size={42} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: "#fff" }}>ใบวาร์ปข้ามแดน</span>
                     <span style={{ display: "block", fontSize: 9.5, color: "#c8dcf8" }}>วาร์ปไปแมพไหนก็ได้ทันที · มี {ui.warpScrolls || 0} ใบ</span>
@@ -69003,8 +69012,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 </button> ); })()}
               {(ui.warpScrolls || 0) > 0 && (
                 <button onClick={() => { setUi((u) => ({ ...u, shopOpen: false })); G.useWarpScroll(); }} style={{
-                  width: "100%", padding: "9px 0", borderRadius: 12, border: "none", cursor: "pointer", fontFamily: font, marginTop: -2,
-                  fontSize: 12, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#6a9aff,#4a5ad0)", boxShadow: "0 3px 0 #2a2a80", marginBottom: 10,
+                  width: "100%", minHeight: 40, padding: "0 4px", cursor: "pointer", fontFamily: font, marginTop: -2,
+                  fontSize: 12, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a2a6a", ...G9("btn_blue", "10px 12px"), marginBottom: 10,
                 }}>🌀 ใช้ใบวาร์ปเดี๋ยวนี้ (เหลือ {ui.warpScrolls} ใบ)</button>
               )}
               {/* ⛏️ อีเต้อขุดแร่ */}
@@ -69015,7 +69024,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 const afford = gold >= (nx ? nx.cost : 0);
                 return (
                   <button onClick={() => G.buyPick()} disabled={top || !afford} style={ROW(!top && afford, "#c8903a")}>
-                    <span style={{ width: 36, height: 36, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: "radial-gradient(circle at 40% 35%, #fff0d0, #a8702a 75%)", boxShadow: "0 0 10px #e0a04a88" }}>{top ? cur.emoji : nx.emoji}</span>
+                    <GIco n="pick" size={42} />
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: "#fff" }}>{top ? "อีเต้อขั้นสูงสุดแล้ว" : `อัปเกรดอีเต้อ → ${nx.name}`}</span>
                       <span style={{ display: "block", fontSize: 9.5, color: "#e0c890" }}>ตอนนี้ {cur.emoji} {cur.name} · แร่ ×{cur.yield} · {top ? cur.desc : nx.desc}</span>
@@ -69031,7 +69040,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
                     {[["h", "1 ชั่วโมง", 10000], ["d", "1 วัน", 100000]].map(([k, nm, pr]) => { const afford = gold >= pr; return (
                       <button key={k} disabled={!afford} onClick={() => G.buyExpScroll(k)} style={TILE(afford, "#c07aff")}>
-                        {ICO("#c07aff", "📜")}
+                        {ICO("#c07aff", null, "expscroll", 40)}
                         <div style={{ fontSize: 10.5, fontWeight: 900, color: "#f0e0ff", marginTop: 4 }}>x2 EXP</div>
                         <div style={{ fontSize: 9, fontWeight: 800, color: "#d8c0ff" }}>{nm}</div>
                         {PRICE(afford, `${pr.toLocaleString()}💰`)}
@@ -69039,8 +69048,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   </div>
                   {[["d", "1 วัน"], ["h", "1 ชั่วโมง"]].filter(([k]) => ((ui.expScrolls || {})[k] || 0) > 0).map(([k, nm]) => (
                     <button key={k} onClick={() => G.useExpScroll && G.useExpScroll(k)} style={{
-                      width: "100%", padding: "9px 0", borderRadius: 12, border: "none", cursor: "pointer", fontFamily: font, marginTop: -2,
-                      fontSize: 12, fontWeight: 900, color: "#fff", background: "linear-gradient(180deg,#c07aff,#8a4ad0)", boxShadow: "0 3px 0 #5a2a90", marginBottom: 8,
+                      width: "100%", minHeight: 40, padding: "0 4px", cursor: "pointer", fontFamily: font, marginTop: -2,
+                      fontSize: 12, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 #0a2a6a", ...G9("btn_blue", "10px 12px"), marginBottom: 8,
                     }}>📜 ใช้ใบ EXP x2 ({nm}) ที่มีอยู่ — เหลือ {(ui.expScrolls || {})[k]} ใบ</button>
                   ))}
                 </>
@@ -69061,23 +69070,22 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     background: `linear-gradient(135deg, ${rc}33, rgba(0,0,0,0.35))`, border: `1.5px solid ${rc}99` }}>
                     <span style={{ width: 40, height: 40, flex: "none", borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 21, background: `radial-gradient(circle at 40% 35%, ${rc}aa, rgba(0,0,0,0.45) 75%)`, border: `1.5px solid ${rc}`, boxShadow: `0 0 8px ${rc}77` }}>{it.emoji}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 900, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.name}</div>
+                      <div style={{ fontSize: 12, fontWeight: 900, color: "#fff", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{it.name}</div>
                       <div style={{ display: "flex", gap: 4, marginTop: 2 }}>
                         <span style={{ fontSize: 8.5, fontWeight: 900, color: "#fff", background: rc, borderRadius: 5, padding: "0 5px" }}>{RARITY[it.rarity].name}</span>
                         <span style={{ fontSize: 9, fontWeight: 800, color: "#e0c890" }}>{SLOT_NAMES[it.slot]}</span>
                       </div>
                     </span>
-                    <button onClick={() => afford && G.buyItem(id, si)} style={{ flex: "none", padding: "7px 10px", borderRadius: 10, border: "none", cursor: afford ? "pointer" : "not-allowed", fontSize: 11, fontWeight: 900, fontFamily: font,
-                      color: afford ? "#3a2408" : "#9a8a70", background: afford ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(255,255,255,0.08)", boxShadow: afford ? "0 3px 0 #9a6a10" : "none" }}>
-                      ซื้อ {price.toLocaleString()}💰
+                    <button onClick={() => afford && G.buyItem(id, si)} style={{ flex: "none", minHeight: 32, padding: "0 2px", cursor: afford ? "pointer" : "not-allowed", fontSize: 11, fontWeight: 900, fontFamily: font, whiteSpace: "nowrap", ...GOLDBTN(afford) }}>
+                      {COIN(`ซื้อ ${price.toLocaleString()}`)}
                     </button>
                   </div>
                 );
               })}
               <button onClick={() => G.refreshShop(false)} style={{
-                width: "100%", marginTop: 4, padding: "9px 0", borderRadius: 12, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 900, fontFamily: font,
-                color: "#fff", background: "linear-gradient(180deg,#4ad08a,#2a9a5a)", boxShadow: "0 3px 0 #1a5a34",
-              }}>🎲 สุ่มสินค้าใหม่ (30💰)</button>
+                width: "100%", marginTop: 4, minHeight: 46, padding: "0 4px", cursor: "pointer", fontSize: 12.5, fontWeight: 900, fontFamily: font,
+                color: "#fff", textShadow: "0 2px 0 #0a4a1e", ...G9("btn_green", "10px 12px"), display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
+              }}><GIco n="dice" size={30} style={{ margin: "-6px 0" }} />สุ่มสินค้าใหม่ {COIN("30", 14)}</button>
               <div style={{ fontSize: 9.5, color: "#c8a878", marginTop: 8, textAlign: "center" }}>
                 ขายของได้ในกระเป๋า 🎒 · ชนะมอนสเตอร์ได้ทอง
               </div>
@@ -69624,8 +69632,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
           {/* equipment panel */}
           {/* 📜 quest panel */}
           {ui.questOpen && (
-            <div style={SKILL_SHELL}>
-              {closeBtn("questOpen")}
+            <div style={SKILL_SHELL_G}>
+              {closeBtn("questOpen", true)}
               {questTabs(ui.achTab ? "ach" : "quest")}
               {ui.achTab ? (
                 <div style={{ borderRadius: 18, padding: 12, border: "2px solid #3a2a10", boxShadow: "0 0 0 2px #f5c542, 0 8px 22px rgba(30,15,0,0.45)", background: "radial-gradient(120% 45% at 50% 0%, #5a4418 0%, #2a1e0a 55%, #140e05 100%)" }}>
@@ -69634,12 +69642,12 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     const tot = G.ACHIEVEMENTS.length;
                     return (
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                        <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#fff6d0,#e0a020 72%)", boxShadow: "0 0 14px #ffc84a", border: "2px solid rgba(255,255,255,0.85)" }}>🏅</span>
+                        <GIco n="tab_ach" size={_tabNarrow ? 38 : 46} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 16, fontWeight: 900, color: "#fff4d0", textShadow: "0 0 10px rgba(255,200,90,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>ความสำเร็จ</div>
+                          <div style={{ fontSize: _tabNarrow ? 15 : 16, fontWeight: 900, whiteSpace: "nowrap", color: "#fff4d0", textShadow: "0 0 10px rgba(255,200,90,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>ความสำเร็จ</div>
                           <div style={{ height: 7, borderRadius: 4, background: "rgba(0,0,0,0.45)", overflow: "hidden", marginTop: 4 }}><div style={{ width: `${(done / tot) * 100}%`, height: "100%", background: "linear-gradient(90deg,#ffe98a,#f0a82a)" }} /></div>
                         </div>
-                        <div style={{ textAlign: "center", padding: "4px 11px", borderRadius: 12, background: "rgba(0,0,0,0.35)", marginRight: 30 }}>
+                        <div style={{ flexShrink: 0, textAlign: "center", padding: "4px 9px", borderRadius: 12, background: "rgba(0,0,0,0.35)" }}>
                           <div style={{ fontSize: 8.5, fontWeight: 900, color: "#e0c890" }}>ปลดแล้ว</div>
                           <div style={{ fontSize: 16, fontWeight: 900, color: "#fff", lineHeight: 1.05 }}>{done}/{tot}</div>
                         </div>
@@ -69674,12 +69682,12 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 const ready = act.filter((q) => q.done).length;
                 return (
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                    <span style={{ width: 44, height: 44, borderRadius: 14, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 25, background: "radial-gradient(circle,#fff0d0,#d08a3a 72%)", boxShadow: "0 0 14px #ffb04a", border: "2px solid rgba(255,255,255,0.85)" }}>📜</span>
+                    <GIco n="tab_quest" size={_tabNarrow ? 38 : 46} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 16, fontWeight: 900, color: "#fff0d0", textShadow: "0 0 10px rgba(255,180,90,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>กระดานภารกิจ</div>
+                      <div style={{ fontSize: _tabNarrow ? 15 : 16, fontWeight: 900, whiteSpace: "nowrap", color: "#fff0d0", textShadow: "0 0 10px rgba(255,180,90,0.7), 0 2px 0 rgba(0,0,0,0.4)" }}>กระดานภารกิจ</div>
                       <div style={{ fontSize: 10, fontWeight: 800, color: "#e0c090" }}>ทำสำเร็จแล้วกดรับ EXP + ทองก้อนโต</div>
                     </div>
-                    <div style={{ textAlign: "center", padding: "4px 11px", borderRadius: 12, background: ready ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(0,0,0,0.35)", boxShadow: ready ? "0 3px 0 #9a6a10" : "none", marginRight: 30 }}>
+                    <div style={{ textAlign: "center", padding: "4px 11px", borderRadius: 12, background: ready ? "linear-gradient(180deg,#ffe98a,#f0a82a)" : "rgba(0,0,0,0.35)", boxShadow: ready ? "0 3px 0 #9a6a10" : "none", flexShrink: 0 }}>
                       <div style={{ fontSize: 8.5, fontWeight: 900, color: ready ? "#5a3a08" : "#e0c090" }}>รอรับ</div>
                       <div style={{ fontSize: 16, fontWeight: 900, color: ready ? "#3a2408" : "#fff", lineHeight: 1.05 }}>{ready}/{act.length}</div>
                     </div>
@@ -69746,7 +69754,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       background: q.done ? "radial-gradient(circle at 40% 35%, #fff6d0, #e0a020 70%)" : "radial-gradient(circle at 40% 35%, #8a6a3a, #3a2a14 75%)",
                       border: q.done ? "2px solid #fff" : "1.5px solid rgba(255,220,160,0.35)" }}>{q.emoji}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 900, color: q.done ? "#ffe9a8" : "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{q.label}</div>
+                      <div style={{ fontSize: 12, fontWeight: 900, color: q.done ? "#ffe9a8" : "#fff", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{q.label}</div>
                       <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "4px 0" }}>
                         <div style={{ flex: 1, background: "rgba(0,0,0,0.45)", borderRadius: 999, height: 8, overflow: "hidden" }}>
                           <div style={{ width: `${pct}%`, height: "100%", background: q.done ? "linear-gradient(90deg,#ffe98a,#f0a82a)" : "linear-gradient(90deg,#f5a623,#ffc84a)", transition: "width 0.3s" }}/>
@@ -70788,19 +70796,24 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
             //    หักตามกล่องที่วาดจริง: แถบแท็บ = railW+18 · ช่องชุด = gearW+20 · ตัวละคร = dollW
             //    บวกช่องไฟ 3 ช่อง (30) และขอบซ้าย-ขวาของแผง (32)
             const bagW = wide ? Math.round(Math.max(150, Math.min(780,
-              Math.min(_vw, 1240) - 32 - (railW + 18) - (gearW + 20) - dollW - 30))) : 0;
+              Math.min(_vw, 1240) - 54 - (railW + 18) - (gearW + 20) - dollW - 30))) : 0;
             const _minCell = tight ? 36 : 44;
             const bagCols = wide ? Math.max(3, Math.min(8, Math.floor((bagW - 24 + 6) / (_minCell + 6)))) : 6;
             const bagCell = wide ? Math.max(_minCell, (bagW - 24 - (bagCols - 1) * 6) / bagCols) : 0;
-            const bagRows = wide ? Math.max(3, Math.min(16, Math.floor((Math.max(160, _vh * 0.94 - 106 - (tight ? 68 : 196)) + 6) / (bagCell + 6)))) : 4;   // v767: แท็บประเภทของขึ้นได้ 2 แถวบนคอม → กันที่เพิ่ม (196)
-            const railBtn = (k, ic, label) => (
+            const bagRows = wide ? Math.max(3, Math.min(16, Math.floor((Math.max(160, _vh * 0.94 - 128 - (tight ? 68 : 196)) + 6) / (bagCell + 6)))) : 4;   // v767: แท็บประเภทของขึ้นได้ 2 แถวบนคอม → กันที่เพิ่ม (196)
+            // 🎨 v773 ชุด UI เกม (เดียวกับหน้าสกิล/ร้านค้า/ภารกิจ) — แผงม่วงขอบทอง · แท็บแผ่นป้าย · ปุ่มอัญมณี
+            const BPAN = (w) => ({ ...G9("panel", w || "10px"), borderRadius: 0 });
+            const IB = (plate) => ({ flexShrink: 0, width: 34, height: 30, padding: 0, cursor: "pointer", fontSize: 14, lineHeight: 1, fontFamily: font, color: "#fff",
+              display: "flex", alignItems: "center", justifyContent: "center", textShadow: "0 1px 0 rgba(0,0,0,0.6)", ...G9(plate, "7px 8px") });
+            const TB = (plate) => ({ flexShrink: 0, whiteSpace: "nowrap", minHeight: 32, padding: "0 2px", cursor: "pointer", fontSize: 10.5, fontWeight: 900, fontFamily: font,
+              color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.6)", ...G9(plate, "8px 10px") });
+            const narrowEq = window.innerWidth < 380;   // 📱 จอแคบ: ช่องชุดเป็น 2 แถว ไม่บีบจนเล็ก
+            const railBtn = (k, gi, label) => (
               <button key={k} onClick={() => setUi((u) => ({ ...u, eqTab: k }))} style={{
-                display: "flex", alignItems: "center", gap: 7, width: "100%", padding: "9px 10px", marginBottom: 6,
-                borderRadius: 12, cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 900, textAlign: "left",
-                border: eqTab === k ? "1px solid #f0cf7a" : "1px solid rgba(232,128,158,0.22)",
-                background: eqTab === k ? "linear-gradient(135deg,rgba(224,187,98,0.92),rgba(183,141,56,0.92))" : "rgba(26,34,28,0.62)",
-                color: eqTab === k ? "#2a2416" : "#c8d0c0",
-              }}><span style={{ fontSize: 15 }}>{ic}</span>{label}</button>
+                display: "flex", alignItems: "center", gap: 5, width: "100%", minHeight: 46, padding: "0 2px", marginBottom: 6,
+                cursor: "pointer", fontFamily: font, fontSize: 12, fontWeight: 900, textAlign: "left", overflowWrap: "break-word",
+                ...G9(eqTab === k ? "tab_on" : "tab_off", "8px"), ...GTXT, opacity: eqTab === k ? 1 : 0.9,
+              }}><GIco n={gi} size={tight ? 22 : 28} />{label}</button>
             );
             const slotCell = (slot) => {
               const id = ui.equip && ui.equip[slot];
@@ -70812,7 +70825,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 <div key={slot} title={SLOT_NAMES[slot]} onClick={() => setUi((u) => ({ ...u, invCat: on ? "all" : slot, invSel: null, equipPage: 0 }))}
                   style={{ position: "relative", aspectRatio: "1", borderRadius: 14, cursor: "pointer",
                     background: it ? `radial-gradient(circle at 50% 35%, ${col}66, rgba(0,0,0,0.45) 78%)` : "radial-gradient(circle at 50% 35%, rgba(255,255,255,0.08), rgba(0,0,0,0.35) 78%)",
-                    border: `1.5px solid ${on ? "#f0cf7a" : it ? col + "aa" : "rgba(232,128,158,0.35)"}`,
+                    border: `1.5px solid ${on ? "#f0cf7a" : it ? col + "aa" : "rgba(245,197,66,0.32)"}`,
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                     boxShadow: on ? "0 0 0 2px rgba(240,207,122,0.45), 0 0 12px rgba(240,207,122,0.5)" : it ? `0 0 8px ${col}55, inset 0 1px 0 rgba(255,255,255,0.12)` : "inset 0 1px 0 rgba(255,255,255,0.06)",
                     transition: "border-color .15s, box-shadow .15s" }}>
@@ -70829,7 +70842,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 <div key={key} title={label} onClick={onClick}
                   style={{ position: "relative", aspectRatio: "1", borderRadius: 14, cursor: "pointer",
                     background: worn ? `radial-gradient(circle at 50% 35%, ${col}66, rgba(0,0,0,0.45) 78%)` : "radial-gradient(circle at 50% 35%, rgba(255,255,255,0.08), rgba(0,0,0,0.35) 78%)",
-                    border: `1.5px solid ${on ? "#f0cf7a" : worn ? col + "aa" : "rgba(232,128,158,0.35)"}`,
+                    border: `1.5px solid ${on ? "#f0cf7a" : worn ? col + "aa" : "rgba(245,197,66,0.32)"}`,
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                     boxShadow: on ? "0 0 0 2px rgba(240,207,122,0.45), 0 0 12px rgba(240,207,122,0.5)" : worn ? `0 0 8px ${col}55, inset 0 1px 0 rgba(255,255,255,0.12)` : "inset 0 1px 0 rgba(255,255,255,0.06)" }}>
                   <span style={{ fontSize: worn || faded ? 25 : 20, opacity: worn ? 1 : faded ? 0.38 : 0.32, lineHeight: 1 }}>{emoji}</span>
@@ -70887,7 +70900,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   <span style={{ fontSize: 22, filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.45))" }}>{it.emoji}</span>
                   {plus > 0 && <span style={{ position: "absolute", top: 1, right: 3, fontSize: 9, fontWeight: 800, color: "#f5c542" }}>+{plus}{((ui.awk || {})[id] || 0) > 0 ? "★" + ((ui.awk || {})[id]) : ""}</span>}
                   {count > 1 && <span style={{ position: "absolute", top: 15, right: 3, fontSize: 9, fontWeight: 800, color: "#cfe0c0" }}>×{count}</span>}
-                  {equipped && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, fontSize: 8.5, fontWeight: 900, color: "#0e1a10", background: "linear-gradient(90deg,#8ae0a0,#5fc47c)", borderRadius: "0 0 11px 11px", letterSpacing: 0.3, padding: "1px 0" }}>✓ สวมใส่</span>}
+                  {equipped && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, fontSize: narrowEq ? 7.5 : 8.5, whiteSpace: "nowrap", overflow: "hidden", fontWeight: 900, color: "#0e1a10", background: "linear-gradient(90deg,#8ae0a0,#5fc47c)", borderRadius: "0 0 11px 11px", letterSpacing: 0.3, padding: "1px 0" }}>{narrowEq ? "✓ สวม" : "✓ สวมใส่"}</span>}
                   {(ui.itemLock || {})[id] && <span style={{ position: "absolute", bottom: 12, left: 3, fontSize: 9 }} title="ล็อกไว้ — ขาย/แยกชิ้นส่วนไม่ได้">🔐</span>}
                   {locked && <span style={{ position: "absolute", top: 1, left: 3, fontSize: 9 }}>🔒</span>}
                   {!equipped && <span style={{ position: "absolute", left: 6, right: 6, bottom: 3, height: 3, borderRadius: 2, background: RARITY[it.rarity].color, opacity: 0.9 }} />}   {/* 🎨 v767 แถบสีระดับของ — ดูออกทันทีว่าของระดับไหน */}
@@ -70910,9 +70923,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     background: `radial-gradient(circle at 50% 35%, ${rc}77, rgba(0,0,0,0.45) 80%)`, border: `1px solid ${rc}aa` }}>{it.emoji}
                     {count > 1 && <span style={{ position: "absolute", right: -4, bottom: -4, fontSize: 9, fontWeight: 900, color: "#fff", background: "rgba(40,30,60,0.9)", borderRadius: 7, padding: "0 4px" }}>×{count}</span>}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: rc, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <span style={{ display: "block", fontSize: 12, fontWeight: 900, color: rc, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
                       {it.name}{plus > 0 && <span style={{ color: "#f5c542" }}> +{plus}</span>}{aw > 0 && <span style={{ color: "#ffd76a" }}> ★{aw}</span>}</span>
-                    <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: "#c8c0c8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: "#c8c0c8", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
                       {RARITY[it.rarity].name} · {SLOT_NAMES[it.slot]}{locked ? ` · 🔒 Lv.${it.req}` : ""}{statTxt ? " · " + statTxt : ""}</span>
                   </span>
                   {equipped && <span style={{ flexShrink: 0, fontSize: 9.5, fontWeight: 900, color: "#0e1a10", background: "linear-gradient(90deg,#8ae0a0,#5fc47c)", borderRadius: 999, padding: "2px 7px" }}>✓ สวม</span>}
@@ -70939,11 +70952,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               );
             };
             const catChip = (ck, label) => (
-              <button key={ck} onClick={() => setUi((u) => ({ ...u, invCat: ck, invSel: null, equipPage: 0 }))} style={{ flexShrink: 0, whiteSpace: "nowrap", padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font,
-                border: (ui.invCat || "all") === ck ? "1px solid #f0cf7a" : "1px solid rgba(232,128,158,0.35)",
-                background: (ui.invCat || "all") === ck ? "linear-gradient(135deg,#e0bb62,#b78d38)" : "rgba(255,255,255,0.06)",
-                color: (ui.invCat || "all") === ck ? "#2a2416" : "#c8d0c0",
-                boxShadow: (ui.invCat || "all") === ck ? "0 2px 8px rgba(201,162,74,0.35)" : "none" }}>{label}</button>
+              <button key={ck} onClick={() => setUi((u) => ({ ...u, invCat: ck, invSel: null, equipPage: 0 }))} style={{ flexShrink: 0, whiteSpace: "nowrap", minHeight: 30, minWidth: 34, padding: "0 2px", cursor: "pointer", fontSize: 10.5, fontWeight: 900, fontFamily: font,
+                ...G9((ui.invCat || "all") === ck ? "tab_on" : "tab_off", "6px 7px"), ...GTXT }}>{label}</button>
             );
             const emptyTile = (i) => <div key={"e" + i} style={{ aspectRatio: "1", borderRadius: 13, border: "1.5px dashed rgba(255,255,255,0.1)", background: "rgba(0,0,0,0.22)" }} />;
             const renderCell = (cell, i) => cell.pot ? potTile(cell.pot, cell.sz) : cell.id != null ? (bagView === "list" ? itemRow(cell.id) : itemTile(cell.id)) : (bagView === "list" ? null : emptyTile(i));
@@ -70969,53 +70979,52 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               }}>
                 <div onClick={(e) => e.stopPropagation()} style={{
                   width: wide ? "min(99vw, 1240px)" : two ? "min(96vw, 700px)" : "min(96vw, 430px)", height: wide ? "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px))" : undefined, maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px))",
-                  display: "flex", flexDirection: "column", borderRadius: 22, overflow: wide ? "visible" : "hidden", color: "#f0e0e8", boxSizing: "border-box",
-                  padding: wide ? 9 : 0,
-                  background: wide ? "linear-gradient(168deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03))" : "radial-gradient(120% 40% at 50% 0%, #5a2a4a 0%, #2e1628 50%, #160a14 100%)",   // 📱 มือถือ = แผงเกมสีเข้ม ขอบทอง
-                  border: wide ? "2px solid rgba(255,255,255,0.80)" : "2px solid #2a1426",
-                  boxShadow: wide ? "0 18px 50px rgba(0,0,0,0.42), inset 0 0 60px rgba(255,255,255,0.04)" : "0 0 0 2px #f5c542, 0 24px 60px rgba(0,0,0,0.5)",
+                  display: "flex", flexDirection: "column", overflow: wide ? "visible" : "hidden", color: "#f0e0e8", boxSizing: "border-box",
+                  // 🎨 v773 กรอบทองชุด UI เกม · คอม = ไม่เติมพื้นกลาง ให้เห็นตัวละคร 3D ข้างหลัง
+                  ...(wide ? { borderStyle: "solid", borderColor: "transparent", borderWidth: "22px", borderImage: `url("${GUI("frame")}") ${G9_SLICE.frame} / 22px / 0 stretch`, background: "rgba(24,14,40,0.16)", backgroundClip: "padding-box" }
+                           : G9("frame", "22px")),
+                  padding: 0, borderRadius: 0, animation: UI_POP,
                 }}>
-                  {/* ── หัวป๊อปอัป ── */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0,
-                    padding: "11px 13px", paddingTop: "max(11px, calc(env(safe-area-inset-top) * 0.5 + 11px))",
-                    background: wide ? "linear-gradient(180deg, rgba(20,28,22,0.86), rgba(20,28,22,0.62))" : "linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.05))",
-                    borderRadius: wide ? 16 : 0, border: wide ? "1px solid rgba(232,128,158,0.22)" : "none",
-                    marginBottom: wide ? 10 : 0,
-                    borderBottom: wide ? "1px solid rgba(232,128,158,0.22)" : "1px solid rgba(232,128,158,0.20)" }}>
-                    <span style={{ width: 36, height: 36, borderRadius: 11, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: "radial-gradient(circle,#ffe8f0,#d0608a 72%)", boxShadow: "0 0 12px #ff8ab0", border: "2px solid rgba(255,255,255,0.85)" }}>🎒</span>
-                    <span style={{ fontSize: 14.5, fontWeight: 900, color: "#ffe9f0", letterSpacing: 0.2, textShadow: "0 0 10px rgba(255,140,180,0.7), 0 2px 0 rgba(0,0,0,0.4)", lineHeight: 1.15, whiteSpace: "nowrap" }}>กระเป๋า &amp; ชุด</span>
-                    <span title="เวอร์ชันเกม" style={{ fontSize: 9.5, fontWeight: 800, color: "#d8c0d0", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>{GAME_BUILD}</span>
-                    <div style={{ flex: 1 }} />
-                    <span style={{ fontSize: 11.5, fontWeight: 800, color: "#ffe98a", background: "rgba(0,0,0,0.4)", borderRadius: 999, padding: "3px 9px", border: "1px solid rgba(245,210,74,0.45)" }}>💰 {ui.gold != null ? ui.gold.toLocaleString() : 0}</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 800, color: "#9ae0ff", background: "rgba(0,0,0,0.4)", borderRadius: 999, padding: "3px 9px", border: "1px solid rgba(127,208,245,0.45)" }}>💎 {(ui.diamonds || 0).toLocaleString()}</span>
-                    <button title="ปิด" onClick={() => G.closeEquip()} style={{ width: 34, height: 34, borderRadius: "50%", border: "2px solid #f2b6c9", background: "#fff3f7", color: "#d0608a", fontWeight: 900, fontSize: 15, cursor: "pointer", padding: 0, flexShrink: 0 }}>✕</button>
+                  {/* ── หัวป๊อปอัป (v773 ชุด UI เกม) ── */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, padding: wide ? "0 4px" : "0 2px 6px", marginBottom: wide ? 8 : 0,
+                    ...(wide ? BPAN("10px") : { borderBottom: "1px solid rgba(245,197,66,0.28)" }) }}>
+                    <GIco n="bag" size={46} style={{ margin: "-4px 0" }} />
+                    <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 7, rowGap: 3 }}>
+                      <span style={{ fontSize: 16, fontWeight: 900, lineHeight: 1.15, ...GTXT }}>กระเป๋า &amp; ชุด</span>
+                      <span title="เวอร์ชันเกม" style={{ fontSize: 9, fontWeight: 800, color: "#d8c0d0", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "1px 6px" }}>{GAME_BUILD}</span>
+                      {!wide && <span style={{ flexBasis: "100%", height: 0 }} />}
+                      <span style={{ display: "flex", flexWrap: "wrap", gap: 5, marginLeft: wide ? "auto" : 0 }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3, ...BPAN("6px"), padding: "0 5px 0 1px", minHeight: 26, boxSizing: "border-box", fontSize: 12.5, fontWeight: 900 }}>
+                          <GIco n="coin" size={19} /><span style={GGOLD}>{ui.gold != null ? ui.gold.toLocaleString() : 0}</span></span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3, ...BPAN("6px"), padding: "0 5px 0 1px", minHeight: 26, boxSizing: "border-box", fontSize: 12.5, fontWeight: 900, color: "#bfefff", textShadow: "0 1px 0 #0a2a4a" }}>
+                          <GIco n="gem" size={19} />{(ui.diamonds || 0).toLocaleString()}</span>
+                      </span>
+                    </div>
+                    <button title="ปิด" onClick={() => G.closeEquip()} style={{ width: 44, height: 44, padding: 0, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0 }}><GIco n="close" size={42} /></button>
                   </div>
 
                   {/* ── เนื้อหา ── */}
-                  <div style={{ flex: 1, minHeight: 0, overflowY: wide ? "visible" : "auto", padding: wide ? 0 : "12px 13px 13px",
+                  <div style={{ flex: 1, minHeight: 0, overflowY: wide ? "visible" : "auto", padding: wide ? 0 : "9px 3px 4px",
+                    ...(wide ? {} : { overflowX: "hidden", overflowWrap: "break-word", touchAction: "pan-y", overscrollBehavior: "contain" }),
                     display: "flex", gap: wide ? 10 : 12, flexDirection: two ? "row" : "column", alignItems: "stretch" }}>
 
                     {/* 🗂️ แถบแท็บซ้าย (เฉพาะจอกว้าง) */}
                     {wide && (
-                      <div style={{ flexShrink: 0, width: railW, alignSelf: "flex-start",
-                        background: "linear-gradient(170deg, rgba(20,28,22,0.80), rgba(14,20,16,0.72))",
-                        border: "1px solid rgba(232,128,158,0.18)", borderRadius: 16, padding: 8 }}>
-                        {railBtn("char", "👤", "ตัวละคร")}
-                        {railBtn("bag", "🎒", "กระเป๋า")}
-                        {railBtn("fashion", "👗", "แฟชั่น")}
+                      <div style={{ flexShrink: 0, width: railW, alignSelf: "flex-start", ...BPAN("9px"), padding: 0 }}>
+                        {railBtn("char", "tab_status", "ตัวละคร")}
+                        {railBtn("bag", "bag", "กระเป๋า")}
+                        {railBtn("fashion", "cat_fashion", "แฟชั่น")}
                       </div>
                     )}
 
                     {/* ชุดที่สวมอยู่ */}
-                    <div style={{ flexShrink: 0, width: wide ? gearW : two ? 216 : "auto", alignSelf: wide ? "flex-start" : "stretch", maxHeight: wide ? "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 106px)" : undefined, overflowY: wide ? "auto" : undefined, display: "flex", flexDirection: "column", gap: 8,
-                      ...(wide ? { background: "linear-gradient(170deg, rgba(20,28,22,0.86), rgba(14,20,16,0.80))", border: "1px solid rgba(232,128,158,0.20)", borderRadius: 16, padding: "9px 9px 10px" } : {}) }}>
-                      <div style={{ borderRadius: 16, padding: "9px 10px 10px",
-                        background: "linear-gradient(170deg, rgba(232,128,158,0.06), rgba(120,60,90,0.20))",
-                        border: "1px solid rgba(232,128,158,0.09)", boxShadow: "0 4px 16px rgba(120,60,90,0.30) inset" }}>
+                    <div style={{ flexShrink: 0, width: wide ? gearW : two ? 216 : "auto", alignSelf: wide ? "flex-start" : "stretch", maxHeight: wide ? "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 128px)" : undefined, overflowY: wide ? "auto" : undefined, display: "flex", flexDirection: "column", gap: 8,
+                      ...(wide ? { ...BPAN("10px"), padding: 0 } : {}) }}>
+                      <div style={wide ? { padding: "1px 0 2px" } : { ...BPAN("10px"), padding: "0 1px 2px" }}>
                         {eqTab === "fashion"
-                          ? <div style={{ fontSize: 11, fontWeight: 900, color: "#ffe0ec", marginBottom: 7 }}>👗 ลุคแฟชั่นที่ใส่อยู่ <span style={{ color: "#c8b0c0", fontWeight: 700 }}>· แตะช่องเพื่อเลือก</span></div>
-                          : <div style={{ fontSize: 11, fontWeight: 900, color: "#ffe0ec", marginBottom: 7 }}>🧥 ชุดที่สวมอยู่ <span style={{ color: "#c8b0c0", fontWeight: 700 }}>· แตะช่องเพื่อกรอง</span></div>}
-                        <div style={{ display: "grid", gridTemplateColumns: wide ? (tight ? "repeat(3, 1fr)" : "repeat(2, 1fr)") : two ? "repeat(4, 1fr)" : `repeat(${eqTab === "fashion" ? 5 : GEAR.length}, minmax(0, 1fr))`, gap: tight || !two ? 5 : 7 }}>
+                          ? <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 900, marginBottom: 7, ...GTXT }}><GIco n="cat_fashion" size={22} />ลุคแฟชั่นที่ใส่อยู่ <span style={{ color: "#e0c890", fontWeight: 700, fontSize: 10, textShadow: "none" }}>· แตะช่องเพื่อเลือก</span></div>
+                          : <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 900, marginBottom: 7, ...GTXT }}><GIco n="cat_gear" size={22} />ชุดที่สวมอยู่ <span style={{ color: "#e0c890", fontWeight: 700, fontSize: 10, textShadow: "none" }}>· แตะช่องเพื่อกรอง</span></div>}
+                        <div style={{ display: "grid", gridTemplateColumns: wide ? (tight ? "repeat(3, 1fr)" : "repeat(2, 1fr)") : two ? "repeat(4, 1fr)" : `repeat(${eqTab === "fashion" ? 5 : narrowEq ? Math.ceil(GEAR.length / 2) : GEAR.length}, minmax(0, 1fr))`, gap: tight || !two ? 5 : 7 }}>
                           {eqTab === "fashion" ? fashionCells() : GEAR.map(slotCell)}
                         </div>
                       </div>
@@ -71036,10 +71045,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         return (
                           <button onClick={() => setUi((u) => ({ ...u, invCat: "weapon", invSel: wit ? wid : null, equipPage: 0 }))} style={{
                             display: "flex", alignItems: "center", gap: 9, width: "100%", textAlign: "left",
-                            padding: "7px 9px", borderRadius: 14, cursor: "pointer", fontFamily: font,
-                            border: `1px solid ${hw ? "rgba(255,255,255,0.30)" : "rgba(232,128,158,0.18)"}`,
-                            background: "linear-gradient(170deg, rgba(232,128,158,0.10), rgba(120,60,90,0.24))",
-                            boxShadow: "0 4px 16px rgba(120,60,90,0.26) inset",
+                            padding: "0 2px", cursor: "pointer", fontFamily: font, ...BPAN("10px"),
                           }}>
                             <span style={{
                               width: 36, height: 36, borderRadius: 11, flexShrink: 0, background: chip,
@@ -71047,21 +71053,20 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                               boxShadow: "inset 0 -2px 6px rgba(0,0,0,0.20)",
                             }}>{hw ? hw.emoji : wit ? wit.emoji : "▫️"}</span>
                             <span style={{ flex: 1, minWidth: 0 }}>
-                              <span style={{ display: "block", fontSize: 12.5, fontWeight: 900, color: col, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              <span style={{ display: "block", fontSize: 12.5, fontWeight: 900, color: col, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
                                 {hw ? hw.name : wit ? wit.name : "ยังไม่ได้สวมอาวุธ"}
                                 {!hw && plus > 0 && <span style={{ color: "#f5d24a" }}> +{plus}</span>}
                               </span>
-                              <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: "#c8b0c0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</span>
+                              <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, color: "#c8b0c0", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{sub}</span>
                             </span>
                             <span style={{ fontSize: 16, fontWeight: 900, color: col, flexShrink: 0 }}>›</span>
                           </button>
                         );
                       })()}
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
-                        {[["⚔️", ui.atk || 0, "#ffb98a"], ["🛡️", ui.def || 0, "#9ad0ff"], ["❤️", ui.maxHp || 0, "#ff9aa8"]].map(([ic, v, c]) => (
-                          <span key={ic} style={{ textAlign: "center", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                            fontSize: 11.5, fontWeight: 900, color: c,
-                            background: "rgba(120,60,90,0.26)", borderRadius: 12, padding: "5px 4px", border: "1px solid rgba(232,128,158,0.08)" }}>{ic} {v}</span>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
+                        {[["st_atk", ui.atk || 0, "#ffc49a"], ["st_def", ui.def || 0, "#a8d8ff"], ["st_hp", ui.maxHp || 0, "#ffa8b4"]].map(([ic, v, c]) => (
+                          <span key={ic} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 2, minWidth: 0, minHeight: 34, boxSizing: "border-box",
+                            fontSize: wide || two ? 11.5 : 12, fontWeight: 900, color: c, textShadow: "0 1px 0 #1a0f2e", ...BPAN("8px"), padding: "0 1px" }}><GIco n={ic} size={wide || two ? 18 : 22} /><span style={{ whiteSpace: "nowrap" }}>{v}</span></span>
                         ))}
                       </div>
                       {/* 🧩 คุณสมบัติเซ็ต — ใส่ของระดับเดียวกันครบ 3 / 5 / 7 ชิ้น */}
@@ -71071,19 +71076,17 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         if (!wide && !ui.setOpen) {   // 📱 v767 มือถือ: พับไว้เป็นแถวเดียว แตะเพื่อดูรายละเอียด
                           const best = SI.rows[0];
                           return (
-                            <button onClick={() => setUi((u) => ({ ...u, setOpen: true }))} style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", textAlign: "left", padding: "7px 10px", borderRadius: 12, cursor: "pointer", fontFamily: font,
-                              border: "1px solid rgba(232,128,158,0.18)", background: "linear-gradient(170deg, rgba(232,128,158,0.06), rgba(120,60,90,0.22))", color: "#ffe0ec", fontSize: 11, fontWeight: 900 }}>
+                            <button onClick={() => setUi((u) => ({ ...u, setOpen: true }))} style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", minHeight: 40, textAlign: "left", padding: "0 3px", cursor: "pointer", fontFamily: font,
+                              ...BPAN("10px"), color: "#fff", fontSize: 11.5, fontWeight: 900 }}>
                               <span>🧩 โบนัสเซ็ต</span>
-                              <span style={{ flex: 1, minWidth: 0, fontSize: 10, fontWeight: 700, color: SI.totalTxt ? "#9ae86a" : "#a89aa8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              <span style={{ flex: 1, minWidth: 0, fontSize: 10, fontWeight: 700, color: SI.totalTxt ? "#9ae86a" : "#a89aa8", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>
                                 {SI.totalTxt ? SI.totalTxt : best ? `${best.emoji} ${best.name} ${best.worn}/${SI.slots}` : "ยังไม่มีโบนัส"}</span>
                               <span style={{ color: "#c8b0c0" }}>▾</span>
                             </button>
                           );
                         }
                         return (
-                          <div style={{ borderRadius: 16, padding: "9px 10px 10px", maxHeight: 250, overflowY: "auto",
-                            background: "linear-gradient(170deg, rgba(232,128,158,0.06), rgba(120,60,90,0.22))",
-                            border: "1px solid rgba(232,128,158,0.09)" }}>
+                          <div style={{ ...BPAN("10px"), padding: "0 2px 1px", maxHeight: 250, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
                             <div style={{ fontSize: 11, fontWeight: 900, color: "#ffe0ec", marginBottom: 2, display: "flex", alignItems: "center" }}><span style={{ flex: 1 }}>🧩 คุณสมบัติเซ็ต <span style={{ color: "#8a9a88", fontWeight: 700 }}>· ครบ 3 / 5 / 7 ชิ้น</span></span>
                               {!wide && <button onClick={() => setUi((u) => ({ ...u, setOpen: false }))} style={{ border: "none", background: "rgba(255,255,255,0.1)", color: "#e0c8d8", borderRadius: 8, padding: "1px 8px", cursor: "pointer", fontFamily: font, fontSize: 10, fontWeight: 800 }}>พับ ▴</button>}</div>
                             <div style={{ fontSize: 8.5, color: "#8a9a88", marginBottom: 6 }}>ใส่ของ “ระดับเดียวกัน” ให้ครบตามจำนวน · ได้โบนัสขั้นสูงสุดที่ถึง</div>
@@ -71091,7 +71094,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                             {SI.rows.map((r) => (
                               <div key={r.rar} style={{ marginBottom: 7, background: "rgba(120,60,90,0.24)", borderRadius: 10, padding: "6px 8px", border: `1px solid ${r.color}44` }}>
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                                  <span style={{ fontSize: 10.5, fontWeight: 900, color: r.color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.emoji} {r.name}</span>
+                                  <span style={{ fontSize: 10.5, fontWeight: 900, color: r.color, whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{r.emoji} {r.name}</span>
                                   <span style={{ fontSize: 10, fontWeight: 900, color: "#d8e0c8", whiteSpace: "nowrap" }}>{r.worn}/{SI.slots}</span>
                                 </div>
                                 {r.tiers.map((t) => (
@@ -71114,8 +71117,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     {wide && (
                       <div ref={(el) => { if (el) { const r = el.getBoundingClientRect(); const f = (r.left + r.width / 2) / Math.max(1, window.innerWidth) - 0.5; if (Math.abs(f - (G._eqCamFrac || 0)) > 0.002) { G._eqCamFrac = f; G._eqCamSnap = 1; } } }}
                         style={{ flex: 1, minWidth: dollW, alignSelf: "stretch", boxSizing: "border-box",
-                        maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 106px)",
-                        borderRadius: 18, border: "2px solid rgba(255,255,255,0.86)",
+                        maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 128px)",
+                        borderRadius: 18, border: "2px solid rgba(245,197,66,0.75)",
                         background: "linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.03))",
                         boxShadow: "0 0 0 1px rgba(120,60,90,0.22), 0 12px 34px rgba(0,0,0,0.34), inset 0 0 40px rgba(255,255,255,0.05)",
                         display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "center",
@@ -71159,13 +71162,12 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         </div>
                       );
                       return (
-                        <div style={{ flexShrink: 0, width: 342, maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 106px)", overflowY: "auto",
-                          background: "linear-gradient(170deg, rgba(20,28,22,0.86), rgba(14,20,16,0.80))",
-                          border: "1px solid rgba(232,128,158,0.20)", borderRadius: 16, padding: "10px 12px 12px" }}>
+                        <div style={{ flexShrink: 0, width: 342, maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 128px)", overflowY: "auto",
+                          ...BPAN("11px"), padding: "0 1px 1px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 9 }}>
                             <span style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, background: "linear-gradient(135deg,#e0bb62,#8a6a28)" }}>{P.classEmoji || "🍒"}</span>
                             <span style={{ flex: 1, minWidth: 0 }}>
-                              <span style={{ display: "block", fontSize: 13.5, fontWeight: 900, color: "#ffe9b0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{P.name}</span>
+                              <span style={{ display: "block", fontSize: 13.5, fontWeight: 900, color: "#ffe9b0", whiteSpace: "normal", overflowWrap: "break-word", overflow: "hidden" }}>{P.name}</span>
                               <span style={{ display: "block", fontSize: 10, color: "#b0bca8" }}>{P.classEmoji} {P.className}{P.path ? ` · ${P.pathEmoji} ${P.path}` : ""} · Lv.{P.level}</span>
                             </span>
                             <span style={{ fontSize: 10.5, fontWeight: 900, color: "#f0cf7a", background: "rgba(0,0,0,0.3)", borderRadius: 999, padding: "3px 9px", flexShrink: 0 }}>⚡ {P.power}</span>
@@ -71194,15 +71196,15 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                     {/* 👗 แท็บแฟชั่น */}
                     {eqTab === "fashion" && (
                       <div style={{ flex: wide ? `0 0 ${bagW}px` : 1, minWidth: 0, boxSizing: "border-box",
-                        ...(wide ? { maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 106px)", overflowY: "auto", background: "linear-gradient(170deg, rgba(20,28,22,0.86), rgba(14,20,16,0.80))", border: "1px solid rgba(232,128,158,0.20)", borderRadius: 16, padding: "10px 11px 12px" } : {}) }}>
-                        {!wide && <div style={{ marginBottom: 8, padding: 7, borderRadius: 12, background: "rgba(0,0,0,0.22)", border: "1px solid rgba(232,128,158,0.18)" }}>
-                          <div style={{ fontSize: 10.5, fontWeight: 900, color: "#ffe0ec", marginBottom: 5 }}>👁️ การแสดงผลชุดบนตัวละคร</div>{dressRow(false)}</div>}
+                        ...(wide ? { maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 128px)", overflowY: "auto", ...BPAN("11px"), padding: "0 0 1px" } : {}) }}>
+                        {!wide && <div style={{ marginBottom: 8, ...BPAN("10px"), padding: "0 1px 1px" }}>
+                          <div style={{ fontSize: 11, fontWeight: 900, marginBottom: 5, ...GTXT }}>👁️ การแสดงผลชุดบนตัวละคร</div>{dressRow(false)}</div>}
                         <FashionTab G={G} ui={ui} font={font} wide={wide} setUi={setUi} onBack={() => setUi((u) => ({ ...u, eqTab: "bag" }))} />
                       </div>
                     )}
                     {/* กระเป๋า */}
                     <div style={{ flex: wide ? `0 0 ${bagW}px` : 1, minWidth: 0, boxSizing: "border-box", display: (wide && eqTab !== "bag") || (!wide && eqTab === "fashion") ? "none" : "flex", flexDirection: "column", gap: 7,
-                      ...(wide ? { maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 106px)", overflowY: "auto", background: "linear-gradient(170deg, rgba(20,28,22,0.86), rgba(14,20,16,0.80))", border: "1px solid rgba(232,128,158,0.20)", borderRadius: 16, padding: "10px 11px 12px" } : {}) }}>
+                      ...(wide ? { maxHeight: "calc(94vh - var(--sa-t, 0px) - var(--sa-b, 0px) - 128px)", overflowY: "auto", ...BPAN("11px"), padding: "0 0 1px" } : {}) }}>
                       {/* 🗂️ แท็บประเภทของ (แบบตลาดออนไลน์) — อุปกรณ์ · ยา · อาหาร · สมุนไพร · แร่ · ปลา · ฟาร์ม */}
                       {(() => {
                         const BD = G.bagData ? G.bagData() : { pot: [], food: [], herb: [], mat: [], fish: [], farm: [] };
@@ -71210,41 +71212,40 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         const KINDS = [["gear", "⚔️", "อุปกรณ์", new Set(ui.inv || []).size, "#ff7a6a", "#b0302a"], ["pot", "🧪", "ยา", cnt("pot"), "#b07aff", "#6a30c0"], ["food", "🍳", "อาหาร", (BD.food || []).length, "#ffa84a", "#c0601a"],
                           ["herb", "🌿", "สมุนไพร", cnt("herb"), "#3ad0a0", "#1a7a5a"], ["mat", "⛏️", "แร่", cnt("mat"), "#d0a06a", "#7a5a2a"], ["fish", "🐟", "ปลา", cnt("fish"), "#4ab8f0", "#1a68b0"], ["farm", "🌾", "ฟาร์ม", cnt("farm"), "#7ad04a", "#3a8a2a"]];
                         const bagK = ui.bagKind || "gear";
-                        return (
-                          <div style={{ display: "flex", gap: 5, flexWrap: wide && !tight ? "wrap" : "nowrap", overflowX: wide && !tight ? "visible" : "auto", paddingBottom: 3, flexShrink: 0 }}>   {/* 🗂️ v767 คอม: ขึ้นบรรทัดใหม่ได้ ไม่โดนตัด · มือถือ: เลื่อนแนวนอน */}
-                            {!wide && (   // 👗 v767 มือถือ: ปุ่มแฟชั่นย้ายมาอยู่หัวแถวแท็บ (เดิมเป็นแถบยาวเต็มความกว้าง กินที่ตารางของ)
-                              <button key="fashion" onClick={() => setUi((u) => ({ ...u, eqTab: "fashion" }))} title="แฟชั่น — ปีก · เซ็ตชุด · ฮีโร่ · รูปลักษณ์ · ย้อมสี" style={{
-                                flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "5px 10px", borderRadius: 12, cursor: "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                                border: "1.5px solid #f0cf7a", color: "#2a2416", background: "linear-gradient(135deg,rgba(224,187,98,0.95),rgba(183,141,56,0.95))" }}><span style={{ fontSize: 14 }}>👗</span>แฟชั่น</button>
-                            )}
-                            {KINDS.map(([k, ic, nm, n, c1, c2]) => { const on = bagK === k; return (
-                              <button key={k} onClick={() => setUi((u) => ({ ...u, bagKind: k, invSel: null, bagSel: null }))} style={{
-                                flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: tight ? "4px 8px" : "5px 10px", borderRadius: 12, cursor: "pointer", fontFamily: font, fontSize: tight ? 10.5 : 11.5, fontWeight: 900,
-                                border: on ? "1.5px solid #fff" : "1.5px solid rgba(255,255,255,0.14)", color: on ? "#fff" : "#d8c8d0",   // 📱 จอมือถือพื้นสว่าง — ตัวหนังสือแท็บที่ไม่ได้เลือกต้องเข้มพออ่านออก
-                                background: on ? `linear-gradient(180deg,${c1},${c2})` : "rgba(255,255,255,0.07)", boxShadow: on ? `0 3px 0 ${c2}, 0 0 12px ${c1}88` : "none", textShadow: on ? "0 1px 1px rgba(0,0,0,0.35)" : "none" }}>
-                                <span style={{ fontSize: 14 }}>{ic}</span>{nm}{n > 0 && <span style={{ fontSize: 9.5, background: on ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.12)", borderRadius: 999, padding: "0 6px" }}>{n > 999 ? "999+" : n}</span>}
-                              </button>); })}
+                        const KGI = { gear: "cat_gear", pot: "pot_hp", food: "cat_food", herb: "cat_herb", mat: "cat_mat", fish: "cat_fish", farm: "cat_farm" };
+                        const kTab = (k, gi, nm, n, on, onClick, title) => (
+                          <button key={k} title={title} onClick={onClick} style={{ position: "relative", minWidth: 0, minHeight: 50, padding: "0 1px", cursor: "pointer", fontFamily: font,
+                            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                            ...G9(on ? "tab_on" : "tab_off", "7px"), ...GTXT, fontSize: 10, fontWeight: 900, lineHeight: 1.1, textAlign: "center", overflowWrap: "break-word" }}>
+                            <GIco n={gi} size={on ? 26 : 23} />{nm}
+                            {n > 0 && <span style={{ position: "absolute", top: -4, right: -3, fontSize: 8.5, fontWeight: 900, lineHeight: "13px", color: "#ffe9a8", background: "rgba(10,5,20,0.88)", border: "1px solid rgba(245,197,66,0.6)", borderRadius: 7, padding: "0 4px", textShadow: "none" }}>{n > 999 ? "999+" : n}</span>}
+                          </button>);
+                        return (   // 🗂️ v773 แผ่นป้ายแท็บ + ไอคอนวาด · ขึ้นแถวใหม่ (ไม่เลื่อนข้าง)
+                          <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(auto-fill, minmax(64px, 1fr))" : "repeat(4, minmax(0, 1fr))", gap: 5, flexShrink: 0, paddingTop: 4 }}>
+                            {!wide && kTab("fashion", "cat_fashion", "แฟชั่น", 0, false, () => setUi((u) => ({ ...u, eqTab: "fashion" })), "แฟชั่น — ปีก · เซ็ตชุด · ฮีโร่ · รูปลักษณ์ · ย้อมสี")}
+                            {KINDS.map(([k, ic, nm, n]) => kTab(k, KGI[k], nm, n, bagK === k, () => setUi((u) => ({ ...u, bagKind: k, invSel: null, bagSel: null }))))}
                           </div>
                         );
                       })()}
                       {(ui.bagKind || "gear") === "gear" && (<>
-                      <div style={{ display: "flex", alignItems: "center", gap: 4, minHeight: 30, flexShrink: 0 }}>   {/* 🧭 v767 แถวกรองแถวเดียว — ชิปเลื่อนแนวนอน · ปุ่ม ⚡ ⇅ ☰ ติดขวาเสมอ */}
-                    <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 4, overflowX: "auto", paddingBottom: 2 }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4, minHeight: 30, flexShrink: 0 }}>   {/* 🧭 v767 แถวกรองแถวเดียว — ชิปเลื่อนแนวนอน · ปุ่ม ⚡ ⇅ ☰ ติดขวาเสมอ */}
+                    <div style={{ display: "contents" }}>
                     {[["all", `📦 ทั้งหมด ${(ui.inv || []).length}`], ...SLOTS.filter((sl) => sl !== "offhand" || hasOff).map((s) => [s, SLOT_ICON[s] + (wide && !tight ? " " + SLOT_NAMES[s] : "")])].map((pair) => catChip(pair[0], pair[1]))}
                     </div>
-                    <button key="eqview" onClick={() => { const nv = bagView === "list" ? "grid" : "list"; G.bagView = nv; try { localStorage.setItem("cherry-bag-view", nv); } catch (e) {} setUi((u) => ({ ...u, bagView: nv, equipPage: 0 })); }} title={bagView === "list" ? "แสดงแบบตาราง" : "แสดงแบบรายการ (เห็นชื่อ + ค่าพลัง)"} style={{ flexShrink: 0, width: 30, height: 26, padding: 0, borderRadius: 999, border: "1px solid #6a9ad0", cursor: "pointer", fontSize: 13, lineHeight: "24px", fontFamily: font, background: bagView === "list" ? "linear-gradient(135deg,#4a6ab0,#33497a)" : "rgba(232,128,158,0.08)", color: "#e0ecff" }}>{bagView === "list" ? "▦" : "☰"}</button>
-                    {two && !wide && <button key="eqtools" onClick={() => setUi((u) => ({ ...u, bagTools: !u.bagTools }))} title="เครื่องมือ: ขายออโต้ · แยกของซ้ำ · ระดับที่ขาย · ลำดับ" style={{ flexShrink: 0, width: 30, height: 26, padding: 0, borderRadius: 999, border: "1px solid #c9a24a66", cursor: "pointer", fontSize: 13, lineHeight: "24px", fontFamily: font, background: ui.bagTools ? "linear-gradient(135deg,#7a5a26,#5a4420)" : "rgba(232,128,158,0.08)", color: "#f5e2b0" }}>🧰</button>}
-                    <button key="eqauto" onClick={() => G.autoEquip()} title="⚡ สวมของแรงสุดให้อัตโนมัติ" style={{ flexShrink: 0, width: 30, height: 26, padding: 0, borderRadius: 999, border: "1px solid #4a9a5e", cursor: "pointer", fontSize: 13, lineHeight: "24px", fontFamily: font, background: "linear-gradient(135deg,#3a8a52,#296b3c)", color: "#e6f7d8" }}>⚡</button>
-                    <button key="eqsort" onClick={() => { G.equipSort = nextSort; if (G.saveGame) G.saveGame(); setUi((u) => ({ ...u, equipSort: nextSort, equipPage: 0 })); }} title={`เรียงของ: ${sortLabel}`} style={{ flexShrink: 0, width: 30, height: 26, padding: 0, borderRadius: 999, border: "1px solid #c9a24a66", cursor: "pointer", fontSize: 13, lineHeight: "24px", fontFamily: font, background: eqSort === "none" ? "rgba(232,128,158,0.08)" : "linear-gradient(135deg,#7a5a26,#5a4420)", color: eqSort === "none" ? "#c8d0c0" : "#f5e2b0" }}>{sortIcon}</button>
+                    <span style={{ display: "flex", gap: 4, marginLeft: "auto" }}>   {/* ☰ ⚡ ⇅ อยู่ด้วยกันเสมอ ชิดขวา */}
+                    <button key="eqview" onClick={() => { const nv = bagView === "list" ? "grid" : "list"; G.bagView = nv; try { localStorage.setItem("cherry-bag-view", nv); } catch (e) {} setUi((u) => ({ ...u, bagView: nv, equipPage: 0 })); }} title={bagView === "list" ? "แสดงแบบตาราง" : "แสดงแบบรายการ (เห็นชื่อ + ค่าพลัง)"} style={IB(bagView === "list" ? "btn_blue" : "tab_off")}>{bagView === "list" ? "▦" : "☰"}</button>
+                    {two && !wide && <button key="eqtools" onClick={() => setUi((u) => ({ ...u, bagTools: !u.bagTools }))} title="เครื่องมือ: ขายออโต้ · แยกของซ้ำ · ระดับที่ขาย · ลำดับ" style={IB(ui.bagTools ? "btn_gold" : "tab_off")}>🧰</button>}
+                    <button key="eqauto" onClick={() => G.autoEquip()} title="⚡ สวมของแรงสุดให้อัตโนมัติ" style={IB("btn_green")}>⚡</button>
+                    <button key="eqsort" onClick={() => { G.equipSort = nextSort; if (G.saveGame) G.saveGame(); setUi((u) => ({ ...u, equipSort: nextSort, equipPage: 0 })); }} title={`เรียงของ: ${sortLabel}`} style={IB(eqSort === "none" ? "tab_off" : "btn_gold")}>{sortIcon}</button></span>
                       </div>
-                      <div style={{ display: two && !wide && !ui.bagTools ? "none" : "flex", flexWrap: "nowrap", alignItems: "center", gap: 4, overflowX: "auto", paddingBottom: 2, flexShrink: 0, minHeight: 28 }}>
-                    <button onClick={() => G.autoSell()} title="ขายของเกินอัตโนมัติ (เก็บของดีสุด + สำรอง 1 ชิ้นไว้ตีบวก · ข้ามของที่ล็อก 🔐)" style={{ flexShrink: 0, whiteSpace: "nowrap", padding: "4px 10px", borderRadius: 999, border: "1px solid #d0a83e", cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, background: "linear-gradient(135deg,#c0902a,#8a6418)", color: "#fdf0c8" }}>💰 ขายออโต้</button>
-                    <button onClick={() => { G.salvageDupes(); setUi((u) => ({ ...u, inv: [...G.inv], gemDust: G.gemDust || 0 })); }} title="ทุบของซ้ำทุกชนิดเป็นผงเพชร (เก็บไว้แบบละ 1 ชิ้น · ข้ามของที่ล็อก 🔐)" style={{ flexShrink: 0, whiteSpace: "nowrap", padding: "4px 10px", borderRadius: 999, border: "1px solid #6a7ad0", cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, background: "linear-gradient(135deg,#5a5ac0,#3a6ab0)", color: "#e0ecff" }}>💠 แยกของซ้ำ {ui.gemDust || 0}</button>
-                    <button onClick={() => G.cycleSellRarity()} title="ขายเฉพาะระดับไม่เกินนี้ (แตะเปลี่ยน)" style={{ flexShrink: 0, whiteSpace: "nowrap", padding: "4px 10px", borderRadius: 999, border: "1px solid #c9a24a66", cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, background: "rgba(232,128,158,0.08)", color: "#e0d0a0" }}>🏷️ ≤{RARITY[ui.sellMaxRarity] ? RARITY[ui.sellMaxRarity].name : "หายาก"}</button>
-                    <button onClick={() => setUi((u) => ({ ...u, sellSetup: !u.sellSetup }))} title="ตั้งลำดับการขายแต่ละช่อง" style={{ flexShrink: 0, whiteSpace: "nowrap", marginLeft: "auto", padding: "4px 10px", borderRadius: 999, border: "1px solid #c9a24a66", cursor: "pointer", fontSize: 10.5, fontWeight: 800, fontFamily: font, background: ui.sellSetup ? "linear-gradient(135deg,#7a5a26,#5a4420)" : "rgba(232,128,158,0.08)", color: ui.sellSetup ? "#f5e2b0" : "#c8d0c0" }}>⚙️ ลำดับ</button>
+                      <div style={{ display: two && !wide && !ui.bagTools ? "none" : "flex", flexWrap: "wrap", alignItems: "center", gap: 4, flexShrink: 0, minHeight: 28 }}>
+                    <button onClick={() => G.autoSell()} title="ขายของเกินอัตโนมัติ (เก็บของดีสุด + สำรอง 1 ชิ้นไว้ตีบวก · ข้ามของที่ล็อก 🔐)" style={TB("btn_gold")}><GIco n="coin" size={16} style={{ margin: "-4px 2px -3px 0" }} />ขายออโต้</button>
+                    <button onClick={() => { G.salvageDupes(); setUi((u) => ({ ...u, inv: [...G.inv], gemDust: G.gemDust || 0 })); }} title="ทุบของซ้ำทุกชนิดเป็นผงเพชร (เก็บไว้แบบละ 1 ชิ้น · ข้ามของที่ล็อก 🔐)" style={TB("btn_blue")}>💠 แยกของซ้ำ {ui.gemDust || 0}</button>
+                    <button onClick={() => G.cycleSellRarity()} title="ขายเฉพาะระดับไม่เกินนี้ (แตะเปลี่ยน)" style={TB("tab_off")}>🏷️ ≤{RARITY[ui.sellMaxRarity] ? RARITY[ui.sellMaxRarity].name : "หายาก"}</button>
+                    <button onClick={() => setUi((u) => ({ ...u, sellSetup: !u.sellSetup }))} title="ตั้งลำดับการขายแต่ละช่อง" style={{ ...TB(ui.sellSetup ? "tab_on" : "tab_off"), marginLeft: "auto" }}>⚙️ ลำดับ</button>
                       </div>
                   {ui.sellSetup && (
-                    <div style={{ background: "rgba(20,26,20,0.6)", borderRadius: 10, padding: "8px 10px", marginBottom: 7, border: "1px solid #c9a24a33" }}>
+                    <div style={{ ...BPAN("10px"), padding: "0 2px 1px", marginBottom: 7 }}>
                       <div style={{ fontSize: 10, color: "#b8c0a8", marginBottom: 6, lineHeight: 1.5 }}>⚙️ ลำดับการขาย (บนก่อน) — ระบบเก็บของดีสุด + สำรอง 1 ชิ้นไว้ตีบวก แล้วขายที่เหลือ</div>
                       {(ui.sellPriority || SLOTS).map((slot, i) => (
                         <div key={slot} style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 6px", background: "rgba(232,128,158,0.05)", borderRadius: 8, marginBottom: 4 }}>
@@ -71256,9 +71257,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       ))}
                     </div>
                   )}
-                      <div style={{ borderRadius: 16, padding: 9, flexShrink: 0,
-                        background: "linear-gradient(170deg, rgba(0,0,0,0.3), rgba(0,0,0,0.15))",
-                        border: "1px solid rgba(255,200,220,0.14)" }}>
+                      <div style={{ flexShrink: 0, ...BPAN("10px"), padding: 1 }}>
                         <div style={{ display: "grid", gridTemplateColumns: bagView === "list" ? (wide && bagW >= 560 ? "1fr 1fr" : "1fr") : `repeat(${wide ? bagCols : 6}, 1fr)`, gap: 6 }}>
                           {pageCells.map(renderCell)}
                           {bagView === "list" && !pageCells.some((c) => c.id != null) && <div style={{ textAlign: "center", padding: "22px 0", color: "#c8b0c0", fontSize: 12, fontWeight: 700 }}>ยังไม่มีของในช่องนี้</div>}
@@ -71267,9 +71266,9 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexShrink: 0 }}>
                     {totalPages > 1 ? (
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <button onClick={() => setUi((u) => ({ ...u, equipPage: Math.max(0, page - 1) }))} style={{ width: 28, height: 26, borderRadius: 8, border: "1px solid #c9a24a55", cursor: page <= 0 ? "default" : "pointer", background: page <= 0 ? "rgba(232,128,158,0.04)" : "rgba(232,128,158,0.28)", color: "#fff", fontSize: 15, fontWeight: 800, opacity: page <= 0 ? 0.4 : 1, fontFamily: font }}>‹</button>
-                        <span style={{ fontSize: 11.5, fontWeight: 800, color: "#d8c898", minWidth: 34, textAlign: "center" }}>{`${page + 1}/${totalPages}`}</span>
-                        <button onClick={() => setUi((u) => ({ ...u, equipPage: Math.min(totalPages - 1, page + 1) }))} style={{ width: 28, height: 26, borderRadius: 8, border: "1px solid #c9a24a55", cursor: page >= totalPages - 1 ? "default" : "pointer", background: page >= totalPages - 1 ? "rgba(232,128,158,0.04)" : "rgba(232,128,158,0.28)", color: "#fff", fontSize: 15, fontWeight: 800, opacity: page >= totalPages - 1 ? 0.4 : 1, fontFamily: font }}>›</button>
+                        <button onClick={() => setUi((u) => ({ ...u, equipPage: Math.max(0, page - 1) }))} style={{ ...IB("btn_blue"), fontSize: 17, fontWeight: 900, cursor: page <= 0 ? "default" : "pointer", filter: page <= 0 ? "grayscale(1) brightness(0.6)" : "none" }}>‹</button>
+                        <span style={{ fontSize: 12, fontWeight: 900, minWidth: 34, textAlign: "center", ...GTXT }}>{`${page + 1}/${totalPages}`}</span>
+                        <button onClick={() => setUi((u) => ({ ...u, equipPage: Math.min(totalPages - 1, page + 1) }))} style={{ ...IB("btn_blue"), fontSize: 17, fontWeight: 900, cursor: page >= totalPages - 1 ? "default" : "pointer", filter: page >= totalPages - 1 ? "grayscale(1) brightness(0.6)" : "none" }}>›</button>
                       </div>
                     ) : <span />}
                         <span style={{ fontSize: 10.5, color: "#c8b0c0" }}>ของในกระเป๋า {(ui.inv || []).length} ชิ้น</span>
@@ -71284,7 +71283,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                         const ICON = { pot: "🧪", food: "🍳", herb: "🌿", mat: "⛏️", fish: "🐟", farm: "🌾" }[bagK];
                         return (<>
                           <div style={{ fontSize: 10.5, fontWeight: 800, color: "#e8e0f0", background: `linear-gradient(90deg,${KC[1]}cc,${KC[0]}55)`, border: `1px solid ${KC[0]}88`, borderRadius: 10, padding: "6px 9px" }}>{hint}</div>
-                          <div style={{ borderRadius: 16, padding: 9, background: "linear-gradient(170deg, rgba(0,0,0,0.3), rgba(0,0,0,0.15))", border: "1px solid rgba(255,200,220,0.14)", minHeight: 120 }}>
+                          <div style={{ ...BPAN("10px"), padding: 1, minHeight: 120 }}>
                             {!list.length ? (
                               <div style={{ textAlign: "center", padding: "26px 0", color: "#c8b0c0", fontSize: 12, fontWeight: 700 }}><div style={{ fontSize: 34, opacity: 0.55 }}>{ICON}</div>ยังไม่มีของประเภทนี้ในกระเป๋า</div>
                             ) : (
@@ -73528,41 +73527,38 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         const close = () => setUi((u) => ({ ...u, invSel: null }));
         return (
           <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(10,14,10,0.72)", zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ width: "84%", maxWidth: 320, background: "linear-gradient(180deg,#2c362e,#20281f)", borderRadius: 16, padding: 16, border: `2px solid ${col}`, boxShadow: "0 10px 40px rgba(0,0,0,0.6)" }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: "88%", maxWidth: 330, boxSizing: "border-box", ...G9("frame", "18px"), padding: "4px 6px 6px", animation: UI_POP }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ width: 58, height: 58, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34, background: `linear-gradient(135deg, ${col}33, #10160f)`, border: `2px solid ${col}` }}>{isHp ? "🧪" : "💧"}</div>
+                <div style={{ width: 58, height: 58, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(circle, ${col}55, rgba(0,0,0,0.35) 72%)`, border: "2px solid rgba(245,197,66,0.55)" }}><GIco n={isHp ? "pot_hp" : "pot_mp"} size={52} /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 900, color: col }}>{isHp ? "น้ำยาเลือด" : "น้ำยามานา"} ({meta.name})</div>
+                  <div style={{ fontSize: 15, fontWeight: 900, ...GTXT }}>{isHp ? "น้ำยาเลือด" : "น้ำยามานา"} ({meta.name})</div>
                   <div style={{ fontSize: 11, color: "#b8c0a8", fontWeight: 700 }}>{isHp ? `ฟื้นเลือด +${meta.heal}` : `ฟื้นมานา +${meta.rest}`} · มี {n} ขวด</div>
                   <div style={{ fontSize: 10, color: "#8a9080" }}>ราคาซื้อ {meta.price}💰 · ขายคืน {refund}💰</div>
                 </div>
               </div>
               <button onClick={() => { (isHp ? G.usePotion : G.useManaPotion)(sz); }} disabled={n <= 0} style={{
-                width: "100%", padding: "11px 0", marginTop: 14, borderRadius: 10, border: "none", fontFamily: font, fontSize: 13, fontWeight: 900,
-                cursor: n > 0 ? "pointer" : "not-allowed", color: "#fff",
-                background: n > 0 ? `linear-gradient(90deg,${col},${isHp ? "#f0a05a" : "#7ad0e8"})` : "#5a6450",
+                width: "100%", minHeight: 46, padding: 0, marginTop: 12, fontFamily: font, fontSize: 13.5, fontWeight: 900,
+                cursor: n > 0 ? "pointer" : "not-allowed", ...GBTN(isHp ? "btn_green" : "btn_blue", n > 0, "10px 12px"),
               }}>{isHp ? "🧪 ใช้ฟื้นเลือด" : "💧 ใช้ฟื้นมานา"}</button>
               {/* 🔢 จำนวนขาย */}
               {(() => { const q = Math.max(1, Math.min(n || 1, ui.potSellQty || 1)); return (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 10 }}>
-                <span style={{ fontSize: 11.5, fontWeight: 800, color: "#b8c0a8" }}>จำนวนขาย</span>
-                <button onClick={() => setUi((u) => ({ ...u, potSellQty: Math.max(1, (u.potSellQty || 1) - 1) }))} style={{ width: 26, height: 28, borderRadius: 7, border: "none", cursor: "pointer", fontSize: 15, fontWeight: 800, background: "rgba(201,162,74,0.28)", color: "#e8dcc0" }}>−</button>
+                <span style={{ fontSize: 11.5, fontWeight: 900, ...GTXT }}>จำนวนขาย</span>
+                <button onClick={() => setUi((u) => ({ ...u, potSellQty: Math.max(1, (u.potSellQty || 1) - 1) }))} style={{ width: 34, height: 30, padding: 0, cursor: "pointer", fontSize: 16, fontWeight: 900, ...GBTN("btn_blue", true, "7px 8px") }}>−</button>
                 <input type="number" min={1} max={n} value={q} onChange={(e) => { const v = Math.max(1, Math.floor(+e.target.value || 1)); setUi((u) => ({ ...u, potSellQty: v })); }} style={{ width: 48, textAlign: "center", padding: "4px 2px", borderRadius: 7, border: "1.5px solid #c9a24a66", fontSize: 13, fontWeight: 800, fontFamily: font, color: "#e8dcc0", background: "rgba(0,0,0,0.3)" }} />
-                <button onClick={() => setUi((u) => ({ ...u, potSellQty: Math.min(n, (u.potSellQty || 1) + 1) }))} style={{ width: 26, height: 28, borderRadius: 7, border: "none", cursor: "pointer", fontSize: 15, fontWeight: 800, background: "rgba(201,162,74,0.28)", color: "#e8dcc0" }}>+</button>
+                <button onClick={() => setUi((u) => ({ ...u, potSellQty: Math.min(n, (u.potSellQty || 1) + 1) }))} style={{ width: 34, height: 30, padding: 0, cursor: "pointer", fontSize: 16, fontWeight: 900, ...GBTN("btn_blue", true, "7px 8px") }}>+</button>
               </div> ); })()}
               <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                 <button onClick={() => { G.sellPot(pot, sz, ui.potSellQty || 1); }} disabled={n <= 0} style={{
-                  flex: 1, padding: "10px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 12.5, fontWeight: 900,
-                  cursor: n > 0 ? "pointer" : "not-allowed", color: "#fff",
-                  background: n > 0 ? "linear-gradient(90deg,#c0902a,#e0b850)" : "#5a6450",
+                  flex: 1, minWidth: 0, minHeight: 42, padding: 0, fontFamily: font, fontSize: 12, fontWeight: 900,
+                  cursor: n > 0 ? "pointer" : "not-allowed", ...GBTN("btn_gold", n > 0, "8px 10px"),
                 }}>💰 ขาย ×{Math.max(1, Math.min(n || 1, ui.potSellQty || 1))} (+{refund * Math.max(1, Math.min(n || 1, ui.potSellQty || 1))})</button>
                 <button onClick={() => { G.sellPotAll(pot, sz); }} disabled={n <= 0} style={{
-                  flex: 1, padding: "10px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 12.5, fontWeight: 900,
-                  cursor: n > 0 ? "pointer" : "not-allowed", color: "#fff",
-                  background: n > 0 ? "linear-gradient(90deg,#b0702a,#d0982a)" : "#5a6450",
+                  flex: 1, minWidth: 0, minHeight: 42, padding: 0, fontFamily: font, fontSize: 12, fontWeight: 900,
+                  cursor: n > 0 ? "pointer" : "not-allowed", ...GBTN("btn_gold", n > 0, "8px 10px"),
                 }}>💰 ขายทั้งหมด ({n})</button>
               </div>
-              <button onClick={close} style={{ width: "100%", marginTop: 8, padding: "9px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 800, color: "#d8e0c8", background: "rgba(255,255,255,0.12)" }}>ปิด</button>
+              <button onClick={close} style={{ width: "100%", marginTop: 8, minHeight: 40, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 900, ...G9("tab_off", "8px 10px"), ...GTXT }}>ปิด</button>
             </div>
           </div>
         );
@@ -73577,8 +73573,8 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         const where = kind === "herb" ? "⚗️ หม้อปรุงยา" : kind === "mat" ? "⚒️ ช่างตีเหล็ก / 🍳 ครัว" : "🍳 ครัว";
         return (
           <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(10,14,10,0.72)", zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ width: "86%", maxWidth: 340, borderRadius: 18, overflow: "hidden", background: "linear-gradient(180deg,#2c362e,#20281f)", border: `3px solid ${KC[0]}`, boxShadow: `0 0 0 2px rgba(255,255,255,0.15) inset, 0 12px 40px rgba(0,0,0,0.6), 0 0 24px ${KC[0]}55` }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: `linear-gradient(135deg,${KC[1]},${KC[0]})` }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: "88%", maxWidth: 340, boxSizing: "border-box", ...G9("frame", "18px"), padding: "4px 6px 6px", animation: UI_POP }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 12, background: `linear-gradient(135deg,${KC[1]},${KC[0]})`, border: "1.5px solid rgba(245,197,66,0.6)" }}>
                 <div style={{ width: 62, height: 62, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, background: "radial-gradient(circle,#fff 0%,rgba(255,255,255,0.6) 60%,rgba(255,255,255,0.15) 100%)", boxShadow: "0 0 16px rgba(255,255,255,0.75)" }}>{sel.emoji}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 16, fontWeight: 900, color: "#fff", textShadow: "0 2px 0 rgba(0,0,0,0.35)" }}>{sel.name}</div>
@@ -73589,15 +73585,15 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   </div>
                 </div>
               </div>
-              <div style={{ padding: "12px 14px 14px" }}>
-                <div style={{ fontSize: 12, color: "#e0e6d8", fontWeight: 700, lineHeight: 1.55, background: "rgba(255,255,255,0.07)", borderRadius: 10, padding: "8px 10px" }}>{sel.desc}{sel.sell ? <span style={{ color: "#f0c060" }}> · ราคาขาย ~{sel.sell}💰/ชิ้น</span> : null}</div>
+              <div style={{ padding: "10px 0 0" }}>
+                <div style={{ fontSize: 12, color: "#efe6ff", fontWeight: 700, lineHeight: 1.55, ...G9("panel", "9px"), padding: "0 2px" }}>{sel.desc}{sel.sell ? <span style={{ color: "#f0c060" }}> · ราคาขาย ~{sel.sell}💰/ชิ้น</span> : null}</div>
                 {sel.use ? (
-                  <button onClick={() => G.bagUse(key)} style={{ width: "100%", padding: "12px 0", marginTop: 12, borderRadius: 13, border: "none", cursor: "pointer", fontFamily: font, fontSize: 14.5, fontWeight: 900, color: "#fff", letterSpacing: 0.4,
-                    background: "linear-gradient(180deg,#5ae07a,#2a9a4a)", boxShadow: "0 4px 0 #1a6a30, 0 6px 14px rgba(40,140,70,0.4)", textShadow: "0 1px 1px rgba(0,0,0,0.3)" }}>{kind === "food" ? "🍽️ กินเลย" : "✨ ใช้งาน"}</button>
+                  <button onClick={() => G.bagUse(key)} style={{ width: "100%", minHeight: 48, padding: 0, marginTop: 12, cursor: "pointer", fontFamily: font, fontSize: 14.5, fontWeight: 900, letterSpacing: 0.4,
+                    ...GBTN("btn_green", true, "10px 12px") }}>{kind === "food" ? "🍽️ กินเลย" : "✨ ใช้งาน"}</button>
                 ) : (
-                  <div style={{ fontSize: 10.5, color: "#a8b4a0", textAlign: "center", fontWeight: 700, marginTop: 12 }}>ใช้เป็นวัตถุดิบ — นำไปใช้ที่ {where} หรือขายใน 🏪 ตลาดออนไลน์</div>
+                  <div style={{ fontSize: 10.5, color: "#e0c890", textAlign: "center", fontWeight: 700, marginTop: 12 }}>ใช้เป็นวัตถุดิบ — นำไปใช้ที่ {where} หรือขายใน 🏪 ตลาดออนไลน์</div>
                 )}
-                <button onClick={close} style={{ width: "100%", marginTop: 8, padding: "9px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 800, color: "#d8e0c8", background: "rgba(255,255,255,0.12)" }}>ปิด</button>
+                <button onClick={close} style={{ width: "100%", marginTop: 8, minHeight: 40, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 900, ...G9("tab_off", "8px 10px"), ...GTXT }}>ปิด</button>
               </div>
             </div>
           </div>
@@ -73618,13 +73614,13 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
         const popCols = window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.2;
         return (
           <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(10,14,10,0.72)", zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ width: popCols ? "94%" : "86%", maxWidth: popCols ? 640 : 340, maxHeight: "calc(100% - 16px - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", boxSizing: "border-box", background: "linear-gradient(180deg,#2c362e,#20281f)", borderRadius: 16, padding: 16, border: `2px solid ${info.rarityColor}`, boxShadow: "0 10px 40px rgba(0,0,0,0.6)", maxHeight: "88%", overflowY: "auto" }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: popCols ? "94%" : "86%", maxWidth: popCols ? 640 : 340, maxHeight: "calc(100% - 16px - var(--sa-t, 0px) - var(--sa-b, 0px))", overflowY: "auto", boxSizing: "border-box", ...G9("frame", "18px"), padding: "4px 6px 6px", maxHeight: "88%", overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", animation: UI_POP }}>
               {/* header: image + name — แถบไล่สีตามระดับของ + ไอคอนเรืองแสง */}
-              <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "-16px -16px 12px", padding: "12px 14px", background: `linear-gradient(135deg, #1a1426, ${info.rarityColor})`, borderBottom: `2px solid ${info.rarityColor}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, padding: "10px 12px", borderRadius: 12, background: `linear-gradient(135deg, #1a1426, ${info.rarityColor})`, border: "1.5px solid rgba(245,197,66,0.6)" }}>
                 <div style={{ width: 62, height: 62, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38, background: `radial-gradient(circle,#fff 0%,${info.rarityColor}88 62%,${info.rarityColor}33 100%)`, boxShadow: `0 0 18px ${info.rarityColor}` }}>{info.emoji}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 900, color: info.rarityColor }}>{info.name}{info.plus > 0 && <span style={{ color: "#f5c542" }}> +{info.plus}</span>}{(info.awk || 0) > 0 && <span style={{ color: "#ffd76a" }}> {awkStars(info.awk)}</span>}</div>
-                  <div style={{ fontSize: 10.5, color: "#b8c0a8", fontWeight: 700 }}>[{info.rarityName}] {info.slotIcon} {info.slotName}{info.count > 1 ? ` · มี ${info.count} ชิ้น` : ""}</div>
+                  <div style={{ fontSize: 15, fontWeight: 900, color: "#fff", textShadow: `0 2px 0 #1a0f2e, 0 0 8px ${info.rarityColor}` }}>{info.name}{info.plus > 0 && <span style={{ color: "#f5c542" }}> +{info.plus}</span>}{(info.awk || 0) > 0 && <span style={{ color: "#ffd76a" }}> {awkStars(info.awk)}</span>}</div>
+                  <div style={{ fontSize: 10.5, color: "#f0e6ff", fontWeight: 700 }}>[{info.rarityName}] {info.slotIcon} {info.slotName}{info.count > 1 ? ` · มี ${info.count} ชิ้น` : ""}</div>
                   {info.prefix && <div style={{ fontSize: 10, fontWeight: 800, color: "#e0b060" }}>✨ {info.prefix}</div>}
                   {info.equipped
                     ? <div style={{ display: "inline-block", fontSize: 10, fontWeight: 900, color: "#0e1a10", background: "linear-gradient(90deg,#8ae0a0,#5fc47c)", borderRadius: 999, padding: "1px 9px", marginTop: 2 }}>✓ สวมใส่อยู่</div>
@@ -73639,7 +73635,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 </div>
               )}
               {/* stats */}
-              <div style={{ background: "rgba(0,0,0,0.28)", borderRadius: 10, padding: "9px 11px", marginTop: 10 }}>
+              <div style={{ ...G9("panel", "9px"), padding: "0 2px", marginTop: 10 }}>
                 {rows.length ? rows.map(([lb, val]) => (
                   <div key={lb} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "2px 0" }}>
                     <span style={{ color: "#b8c0a8", fontWeight: 700 }}>{lb}</span>
@@ -73671,7 +73667,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                 const up = keys.filter((k) => c.diff[k] > 0).length, dn = keys.filter((k) => c.diff[k] < 0).length;
                 const verdict = up > dn ? { t: "⬆️ ดีกว่าของที่ใส่อยู่", c: "#9ae86a" } : up < dn ? { t: "⬇️ แย่กว่าของที่ใส่อยู่", c: "#e88a8a" } : { t: "➖ พอ ๆ กัน", c: "#d8d0a8" };
                 return (
-                  <div style={{ background: "rgba(0,0,0,0.30)", border: "1px solid rgba(255,255,255,0.10)", borderRadius: 10, padding: "9px 11px", marginTop: 9 }}>
+                  <div style={{ ...G9("panel", "9px"), padding: "0 2px", marginTop: 9 }}>
                     <div style={{ fontSize: 10.5, fontWeight: 900, color: "#c9d8b8", marginBottom: 5 }}>
                       ⚖️ เทียบกับที่ใส่อยู่ · <span style={{ color: c.rarityColor }}>{c.emoji} {c.name}</span>
                       {c.plus > 0 && <span style={{ color: "#f5c542" }}> +{c.plus}</span>}{c.awk > 0 && <span style={{ color: "#ffd76a" }}> {awkStars(c.awk)}</span>}
@@ -73698,53 +73694,47 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
                 {!info.equipped ? (   // 🎽 v767 ปุ่มเดียวตามสถานะ — ยังไม่สวม = สวมใส่ · สวมอยู่ = ถอด (เดิมมีสองปุ่มซึ่งปุ่มหนึ่งกดไม่ได้เสมอ)
                 <button onClick={() => { G.equipItem(id); }} disabled={info.locked} style={{
-                  flex: 1, padding: "11px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 13.5, fontWeight: 900,
-                  cursor: info.locked ? "not-allowed" : "pointer", color: "#fff",
-                  background: info.locked ? "#5a6450" : "linear-gradient(90deg,#7ba05b,#5aa06a)",
+                  flex: 1, minHeight: 46, padding: 0, fontFamily: font, fontSize: 13.5, fontWeight: 900,
+                  cursor: info.locked ? "not-allowed" : "pointer", ...GBTN("btn_green", !info.locked, "10px 12px"),
                 }}>{info.locked ? `🔒 ต้องเลเวล ${info.req}` : "🎽 สวมใส่"}</button>
                 ) : (
                 <button onClick={() => { G.unequipSlot(info.slot); }} style={{
-                  flex: 1, padding: "11px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 13.5, fontWeight: 900,
-                  cursor: "pointer", color: "#fff", background: "linear-gradient(90deg,#b06a4a,#c08a5a)",
+                  flex: 1, minHeight: 46, padding: 0, fontFamily: font, fontSize: 13.5, fontWeight: 900,
+                  cursor: "pointer", ...GBTN("btn_gold", true, "10px 12px"),
                 }}>👕 ถอดออก</button>
                 )}
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
                 <button onClick={() => { G.enhance(id); }} disabled={!info.canEnhance} title={info.canEnhance ? "" : "ต้องมีของชิ้นเดียวกันซ้ำอีก 1 ชิ้น · เพดานตามเลเวล"} style={{
-                  flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                  cursor: info.canEnhance ? "pointer" : "not-allowed", color: "#fff",
-                  background: info.canEnhance ? "linear-gradient(90deg,#59a0e8,#7ad0e8)" : "#5a6450",
+                  flex: 1, minWidth: 0, minHeight: 40, padding: 0, fontFamily: font, fontSize: 11.5, fontWeight: 900,
+                  cursor: info.canEnhance ? "pointer" : "not-allowed", ...GBTN("btn_blue", info.canEnhance, "8px 10px"),
                 }}>⚒️ ตีบวก +{info.plus + 1} ({rate}%)</button>
                 <button onClick={() => { G.enhanceDust(id); }} disabled={info.plus >= 5 || info.plus >= info.cap} title={`ตีบวกการันตีด้วยผงเพชร ${info.dustCost}💠 (มี ${info.gemDust})`} style={{
-                  flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                  cursor: (info.plus >= 5 || info.plus >= info.cap) ? "not-allowed" : "pointer", color: "#fff",
-                  background: (info.plus >= 5 || info.plus >= info.cap) ? "#5a6450" : "linear-gradient(90deg,#c0392b,#f5a623)",
+                  flex: 1, minWidth: 0, minHeight: 40, padding: 0, fontFamily: font, fontSize: 11.5, fontWeight: 900,
+                  cursor: (info.plus >= 5 || info.plus >= info.cap) ? "not-allowed" : "pointer", ...GBTN("btn_gold", !(info.plus >= 5 || info.plus >= info.cap), "8px 10px"),
                 }}>💠 การันตี ({info.dustCost})</button>
               </div>
               {/* 💰 ขาย · 💠 แยกชิ้นส่วน (ทำได้ทุกช่อง) · 🔐 ล็อก */}
               {!info.starter && (
                 <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
                   <button onClick={() => { G.sellItem(id); }} disabled={info.locked2} title={info.locked2 ? "🔐 ล็อกอยู่ — ปลดล็อกก่อนถึงจะขายได้" : "ขายชิ้นนี้ 1 ชิ้น"} style={{
-                    flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                    cursor: info.locked2 ? "not-allowed" : "pointer", color: "#fff",
-                    background: info.locked2 ? "#5a6450" : "linear-gradient(90deg,#c0902a,#e0b850)",
+                    flex: 1, minWidth: 0, minHeight: 40, padding: 0, fontFamily: font, fontSize: 11.5, fontWeight: 900,
+                    cursor: info.locked2 ? "not-allowed" : "pointer", ...GBTN("btn_gold", !info.locked2, "8px 10px"),
                   }}>💰 ขาย +{(info.sell || 0).toLocaleString()}</button>
                   <button onClick={() => { G.salvageItem(id); setUi((u) => ({ ...u, invSel: G.inv.includes(id) ? id : null })); }} disabled={info.locked2} title={info.locked2 ? "🔐 ล็อกอยู่ — ปลดล็อกก่อนถึงจะแยกได้" : "ทุบของชิ้นนี้เป็นผงเพชร (ถ้าเป็นชิ้นสุดท้ายที่ใส่อยู่จะถอดออกให้)"} style={{
-                    flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                    cursor: info.locked2 ? "not-allowed" : "pointer", color: "#fff",
-                    background: info.locked2 ? "#5a6450" : "linear-gradient(90deg,#7a6ad0,#4a86e0)",
+                    flex: 1, minWidth: 0, minHeight: 40, padding: 0, fontFamily: font, fontSize: 11.5, fontWeight: 900,
+                    cursor: info.locked2 ? "not-allowed" : "pointer", ...GBTN("btn_blue", !info.locked2, "8px 10px"),
                   }}>💠 ย่อย +{info.salvage}</button>
                 </div>
               )}
               {!info.starter && (
                 <button onClick={() => { G.toggleLock(id); }} title="ล็อกไว้กันเผลอขาย/ย่อย (รวมถึงขายออโต้และแยกของซ้ำ)" style={{
-                  width: "100%", marginTop: 6, padding: "9px 0", borderRadius: 10, border: info.locked2 ? "1px solid #f5c542" : "1px solid rgba(255,255,255,0.16)",
+                  width: "100%", marginTop: 6, minHeight: 40, padding: 0,
                   cursor: "pointer", fontFamily: font, fontSize: 11.5, fontWeight: 900,
-                  color: info.locked2 ? "#2a2410" : "#d8e0c8",
-                  background: info.locked2 ? "linear-gradient(90deg,#f5c542,#ffd76a)" : "rgba(255,255,255,0.10)",
+                  ...G9(info.locked2 ? "tab_on" : "tab_off", "8px 10px"), ...GTXT,
                 }}>{info.locked2 ? "🔐 ล็อกอยู่ — แตะเพื่อปลดล็อก" : "🔓 ล็อกไอเทมนี้ (กันขาย/ย่อย)"}</button>
               )}
-              <button onClick={close} style={{ width: "100%", marginTop: 8, padding: "9px", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 800, color: "#d8e0c8", background: "rgba(255,255,255,0.12)" }}>ปิด</button>
+              <button onClick={close} style={{ width: "100%", marginTop: 8, minHeight: 40, padding: 0, cursor: "pointer", fontFamily: font, fontSize: 12.5, fontWeight: 900, ...G9("tab_off", "8px 10px"), ...GTXT }}>ปิด</button>
               </div></div>
             </div>
           </div>
