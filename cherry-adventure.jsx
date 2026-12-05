@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v778";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v779";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -50304,6 +50304,30 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
     // 🌟 v778 ท่าไม้ตายทุกอาชีพ (ทั้งอัลติปกติ / อัลติสำรอง / อัลติขั้นสูงประจำสาย) — ย้ายมาจากลูปต่อสู้ทั้งก้อน
     //    ต่อสู้เดี่ยวกับโลกกว้างเรียกชุดเดียวกัน · uE = ศัตรู (ศึก: G.enemy · โลกกว้าง: ตัวแทนที่ส่งดาเมจให้มอนรอบเป้า)
     //    uSu = setUi (โลกกว้างกรองข้อความศึกทิ้ง) · uFin = จบท่า · uW = กำลังเล่นในโลกกว้าง
+    // 🧹 v779 ท่าไม้ตาย: เอฟเฟกต์ชุดเก่า (ทรงเรขาคณิตเรืองแสงไร้ลวดลาย — กรวย/ลูกบอล/วงแหวน/เสาแสง/ดาววงเวท) ซ้อนกับเอฟเฟกต์ภาพวาดชุดใหม่
+    //    → ซ่อนแบบเดียวกับสกิลทั่วไป (v751 oldFx) · ของที่เป็นวัตถุจริง (โน้ตบุ๊ก/เอกสาร/ดาวเทียม/ร่างแยก/ดาบยักษ์) และภาพวาดที่มีลวดลายยังแสดงตามเดิม
+    const _ultOld = (o) => { const ms = o.material; if (!ms) return; (Array.isArray(ms) ? ms : [ms]).forEach((m) => { if (m && m.blending === THREE.AdditiveBlending && !m.map && !(m.userData && m.userData._shared)) m.visible = false; }); };
+    const ultAdd = (A, g) => { scene.add(g); if (g) (A._ultG || (A._ultG = [])).push(g); };
+    // 🎨 v779 จังหวะเอฟเฟกต์ภาพวาดชุดใหม่ของท่าไม้ตายแต่ละอาชีพ (แทนฉากเรขาคณิตที่ซ่อนไป) — [ช่วงท่า 0-1, ชนิดเอฟเฟกต์, "c" = ที่ตัวเรา / "e" = ที่เป้า]
+    const ULT_PAINT = {
+      warrior: [[0.04, "healbless", "c"], [0.22, "warfrenzy", "c"], [0.4, "crossslash", "e"], [0.55, "crescent", "e"], [0.7, "swordbeam", "e"], [0.86, "hellfire", "e"]],
+      archer: [[0.06, "orb", "c"], [0.22, "arrowmulti", "e"], [0.4, "arrowpierce", "e"], [0.58, "arrowsnipe", "e"], [0.74, "arrowmulti", "e"], [0.88, "pierce", "e"]],
+      mage: [[0.05, "orb", "c"], [0.2, "thunderstorm", "e"], [0.4, "gravitycore", "e"], [0.58, "icespear", "e"], [0.74, "hellfire", "e"], [0.88, "hellfire", "e"]],
+      assassin: [[0.06, "shadow", "c"], [0.25, "shadowdance", "e"], [0.45, "bleedstab", "e"], [0.62, "crossslash", "e"], [0.8, "shadow", "e"], [0.9, "crossslash", "e"]],
+      lancer: [[0.06, "bolt", "c"], [0.22, "thunderstorm", "e"], [0.42, "spearsweep", "e"], [0.6, "bolt", "e"], [0.74, "thunderstorm", "e"], [0.88, "earthsplit", "e"]],
+      lancer_alt: [[0.06, "healbless", "c"], [0.25, "orb", "c"], [0.45, "earthsplit", "e"], [0.62, "healbless", "e"], [0.78, "hellfire", "e"], [0.9, "quake", "e"]],
+      samurai: [[0.08, "crescent", "c"], [0.3, "crossslash", "e"], [0.48, "crescent", "e"], [0.66, "crossslash", "e"], [0.84, "swordbeam", "e"]],
+      samurai_alt: [[0.06, "crescent", "c"], [0.25, "crossslash", "e"], [0.45, "crescent", "e"], [0.65, "crossslash", "e"], [0.85, "swordbeam", "e"]],
+      office: [[0.06, "overclock", "c"], [0.25, "pixel", "e"], [0.45, "bolt", "e"], [0.62, "overclock", "e"], [0.8, "punchwave", "e"], [0.9, "bolt", "e"]],
+      coder: [[0.06, "pixel", "c"], [0.25, "overclock", "e"], [0.45, "pixel", "e"], [0.62, "gravitycore", "e"], [0.82, "pixel", "e"]],
+      aegis: [[0.3, "dronebarrage", "e"], [0.5, "plasmadash", "e"], [0.7, "thunderstorm", "e"], [0.88, "hellfire", "e"]],
+      boxer: [[0.08, "kneeburst", "c"], [0.3, "punchwave", "e"], [0.5, "punchwave", "e"], [0.68, "quake", "e"], [0.86, "punchwave", "e"]],
+      tamer: [[0.05, "summonpop", "c"], [0.4, "multi", "e"], [0.7, "summonpop", "e"]],
+    };
+    const ultSweepOld = (A) => {
+      if (A._ultG) for (const g of A._ultG) { if (g && g.parent) g.traverse(_ultOld); }
+      if (magicCircle.visible) magicCircle.visible = false;                // ⭐ ดาววงเวทเรขาคณิต (ชุดเก่า) — ไม่ใช้ในท่าไม้ตายแล้ว
+    };
     const ultAnim = (A, p, t, dt, em, uE, uSu, uFin, uW) => {
             const cls = G.cls || "warrior";   // 🤖 ทุกอาชีพมีท่าไม้ตายเป็นของตัวเอง (aegis ไม่ยืมของ coder แล้ว)
             if (G.cls === "aegis" && !A._omega) { A._omega = true; const _op = char.position; spawnSkillFx("omega", _op, 0x3ad0ff); } // 👑 Omega Judgment Protocol cinematic overlay
@@ -50376,7 +50400,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const sMat = (cc, op) => new THREE.MeshBasicMaterial({ color: cc, transparent: true, opacity: op == null ? 0 : op, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
               if (!A.sg) {
                 A.sg = { fx: new THREE.Group(), parts: [], motes: [], beat: 0 };
-                scene.add(A.sg.fx);
+                ultAdd(A, A.sg.fx);
                 if (SG.aura === "ring") {
                   for (let i = 0; i < 3; i++) { const rg = new THREE.Mesh(new THREE.TorusGeometry(1.1 + i * 0.34, 0.06 - i * 0.012, 8, 34), sMat(i % 2 ? SG.c : SG.c2)); rg.rotation.x = Math.PI / 2; A.sg.fx.add(rg); A.sg.parts.push(rg); }
                 } else if (SG.aura === "pillar") {
@@ -50422,7 +50446,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const CX = () => battleCenter.x - 1.3, CZ = () => battleCenter.z;
               if (!A.dj) {
                 A.dj = { fx: new THREE.Group(), feathers: [], wings: [], slashes: [], teleT: 0, struck: 0 };
-                scene.add(A.dj.fx);
+                ultAdd(A, A.dj.fx);
                 // 🎨 เท็กซ์เจอร์วาดเองบน canvas (ครั้งเดียว) — ปีก/ขนนก/รอยฟันเป็นทรงโค้งนุ่ม ขอบฟุ้ง ไม่ใช่แผ่นสี่เหลี่ยม
                 if (!G._djTex) {
                   const mk = (w, h, draw) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); const tx = new THREE.CanvasTexture(cv); tx.minFilter = THREE.LinearFilter; return tx; };
@@ -50606,7 +50630,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const aMat = (cc, op) => new THREE.MeshBasicMaterial({ color: cc, transparent: true, opacity: op == null ? 0 : op, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
               if (!A.og) {
                 A.og = { fx: new THREE.Group(), rings: [], panels: [], recs: [], beams: [], emp: [], struck: 0 };
-                scene.add(A.og.fx);
+                ultAdd(A, A.og.fx);
                 for (let i = 0; i < 4; i++) {   // 🔵 วงแหวนโปรโตคอลรอบตัว
                   const rg = new THREE.Mesh(new THREE.TorusGeometry(0.9 + i * 0.26, 0.035, 8, 6), aMat(i % 2 ? cyanA : whiteA));
                   rg.rotation.x = Math.PI / 2; rg.visible = false; A.og.fx.add(rg); A.og.rings.push(rg);
@@ -50791,7 +50815,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const CX = () => battleCenter.x - 1.3, CZ = () => battleCenter.z;
               if (!A.se) {
                 A.se = { fx: new THREE.Group(), clones: [], slashes: [], smoke: [], teleT: 0, struck: 0 };
-                scene.add(A.se.fx);
+                ultAdd(A, A.se.fx);
                 // shadow clones (dark silhouettes)
                 for (let i = 0; i < 5; i++) {
                   const cl = new THREE.Group();
@@ -50971,7 +50995,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               // ---- one-time build of the dimensional FX rig ----
               if (!A.dp) {
                 A.dp = { fx: new THREE.Group(), portals: [], crystals: [], slashes: [], teleT: 0, teleI: 0, struck: 0 };
-                scene.add(A.dp.fx);
+                ultAdd(A, A.dp.fx);
                 A.dp.offs = [
                   new THREE.Vector3(1.9, 1.2, 0.1),
                   new THREE.Vector3(-1.3, 1.5, 0.4),
@@ -51200,7 +51224,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const CX = () => battleCenter.x - 1.3, CZ = () => battleCenter.z;
               if (!A.mk) {
                 A.mk = { fx: new THREE.Group(), petals: [], beads: [], scripts: [], seg: [], teleT: 0, struck: 0 };
-                scene.add(A.mk.fx);
+                ultAdd(A, A.mk.fx);
                 // giant golden lotus petals (two rings)
                 for (let i = 0; i < 12; i++) {
                   const pet = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 10, 0, Math.PI), new THREE.MeshBasicMaterial({ color: i % 2 ? gold : warm, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -51359,7 +51383,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const EP = em.position;
               if (!A.ds) {
                 A.ds = { fx: new THREE.Group(), seg: [], bolts: [], teleT: 0, teleI: 0, struck: 0 };
-                scene.add(A.ds.fx);
+                ultAdd(A, A.ds.fx);
                 // storm ring on the ground
                 const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.16, 14, 50), new THREE.MeshBasicMaterial({ color: elec, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
                 ring.rotation.x = Math.PI / 2;
@@ -51532,7 +51556,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const EP = em.position;
               if (!A.rr) {
                 A.rr = { fx: new THREE.Group(), windows: [], cubes: [], lasers: [], teleT: 0, teleI: 0, struck: 0 };
-                scene.add(A.rr.fx);
+                ultAdd(A, A.rr.fx);
                 // holographic code windows
                 for (let i = 0; i < 5; i++) {
                   const w = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ color: i % 2 ? cyanC : grn, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
@@ -51663,7 +51687,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const EP = em.position;
               if (!A.ot) {
                 A.ot = { fx: new THREE.Group(), docs: [], bolts: [], teleT: 0, teleI: 0, struck: 0 };
-                scene.add(A.ot.fx);
+                ultAdd(A, A.ot.fx);
                 // flying documents (paper planes)
                 for (let i = 0; i < 16; i++) {
                   const d = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.46), new THREE.MeshBasicMaterial({ color: paper, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
@@ -51804,15 +51828,15 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               if (!A.sMoon) {
                 A.sMoon = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, depthWrite: false }));
                 A.sMoon.position.set(em.position.x - 0.4, 6.5, em.position.z - 3.2);
-                A.sMoon.renderOrder = 990; oldFx(A.sMoon, { quiet: true }); scene.add(A.sMoon);
+                A.sMoon.renderOrder = 990; oldFx(A.sMoon, { quiet: true }); ultAdd(A, A.sMoon);
                 A.sMoonL = new THREE.PointLight(0xcfe0ff, 0, 16);
-                A.sMoonL.position.set(em.position.x, 5, em.position.z); oldFx(A.sMoonL, { quiet: true }); scene.add(A.sMoonL);
+                A.sMoonL.position.set(em.position.x, 5, em.position.z); oldFx(A.sMoonL, { quiet: true }); ultAdd(A, A.sMoonL);
                 // the moon's two halves (for the split)
                 A.moonHalves = [];
                 for (const sx of [-1, 1]) {
                   const h = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32, sx > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, depthWrite: false }));
                   h.position.copy(A.sMoon.position); h.renderOrder = 991; h.userData = { sx };
-                  scene.add(h); A.moonHalves.push(h);
+                  ultAdd(A, h); A.moonHalves.push(h);
                 }
               }
               // ─── Phase 1 (0 → 0.2): silence, the moon rises, sakura begins to fall, the samurai kneels ───
@@ -51868,7 +51892,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   ln.position.set(ex + (Math.random() - 0.5) * 2.6, 0.5 + Math.random() * 2.2, em.position.z + (Math.random() - 0.5) * 1.2);
                   ln.rotation.z = Math.random() * Math.PI; ln.renderOrder = 999;
                   ln.userData = { born: t };
-                  scene.add(ln); A.sLines.push(ln);
+                  ultAdd(A, ln); A.sLines.push(ln);
                 }
                 A.sLines.forEach((ln) => { const age = t - ln.userData.born; ln.material.opacity = Math.max(0, 0.95 - age * 3.5); });
                 A.sLines = A.sLines.filter((ln) => { if (ln.material.opacity <= 0.01) { scene.remove(ln); return false; } return true; });
@@ -51906,7 +51930,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
                   A.sCrescent = new THREE.Mesh(new THREE.RingGeometry(1.8, 3.1, 44, 1, Math.PI * 0.08, Math.PI * 1.05), new THREE.MeshBasicMaterial({ color: white, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
                   A.sCrescent.position.set(em.position.x, 1.4, em.position.z + 0.3);
                   A.sCrescent.rotation.z = -0.6; A.sCrescent.renderOrder = 999;
-                  oldFx(A.sCrescent, { quiet: true }); scene.add(A.sCrescent);
+                  oldFx(A.sCrescent, { quiet: true }); ultAdd(A, A.sCrescent);
                 }
                 A.sCrescent.material.opacity = Math.min(1, dp * 3);
                 A.sCrescent.scale.setScalar(0.5 + dp * 1.3);
@@ -51978,7 +52002,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const EP = em.position;
               if (!A.hs) {
                 A.hs = { fx: new THREE.Group(), petals: [], slashes: [], teleT: 0, teleI: 0, struck: 0 };
-                scene.add(A.hs.fx);
+                ultAdd(A, A.hs.fx);
                 for (let i = 0; i < 20; i++) {
                   const pt = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.22), new THREE.MeshBasicMaterial({ color: sakura, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
                   pt.userData.ph = Math.random() * Math.PI * 2; pt.userData.sp = 0.6 + Math.random() * 1.2; pt.userData.rad = 1.2 + Math.random() * 1.6;
@@ -52110,7 +52134,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const CX = () => battleCenter.x - 1.3, CZ = () => battleCenter.z;
               if (!A.bx) {
                 A.bx = { fx: new THREE.Group(), rings: [], shocks: [], sparks: [], struck: 0, lastBeat: -1 };
-                scene.add(A.bx.fx);
+                ultAdd(A, A.bx.fx);
                 // 🌀 วงลมปราณรอบตัวตอนรวมพลัง
                 for (let i = 0; i < 4; i++) {
                   const r = new THREE.Mesh(new THREE.TorusGeometry(0.9 + i * 0.28, 0.055 - i * 0.008, 10, 40),
@@ -52553,7 +52577,7 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               const CX = () => battleCenter.x - 1.3, CZ = () => battleCenter.z;
               if (!A.mg) {
                 A.mg = { fx: new THREE.Group(), runes: [], orbs: [], meteors: [], teleT: 0, struck: 0 };
-                scene.add(A.mg.fx);
+                ultAdd(A, A.mg.fx);
                 // arcane runes
                 for (let i = 0; i < 6; i++) {
                   const r = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ color: i % 2 ? cosmic : arc, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -52773,6 +52797,10 @@ const KK_HAIR = { hair_mage: { w: 1.58, h: 1.72, y: -0.62 }, hair_rogue: { w: 1.
               }
               uFin();
             }
+      { const cls2 = G.cls || "warrior", TL = ULT_PAINT[(A.altUlt && ULT_PAINT[cls2 + "_alt"]) ? cls2 + "_alt" : cls2];   // 🎨 เอฟเฟกต์ภาพวาดตามจังหวะท่า
+        if (TL) { A._pi = A._pi || 0; const uc = (CLASSES[cls2] && CLASSES[cls2].color) || 0xffd24a;
+          while (A._pi < TL.length && p >= TL[A._pi][0]) { const it = TL[A._pi++], P = it[2] === "c" ? char.position : em.position; try { spawnSkillFx(it[1], { x: P.x, z: P.z }, uc); } catch (e) {} } } }
+      ultSweepOld(A);                                                     // 🧹 v779 เอฟเฟกต์ชุดเก่าของท่าไม้ตาย — ซ่อนทุกเฟรม
       return p;
     };
     const ultBattleFinish = () => {
