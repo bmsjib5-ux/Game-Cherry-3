@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v782"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v783"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -16176,7 +16176,7 @@ function CherryAdventure() {
             curWeapon = kkKey ? kkKey : !gunM && id && weaponModels[id] ? id : (famKey && !famHasOwn && weaponModels[famKey] ? famKey : (gunM ? "cx" : (CLASS_WEAPON[G.cls] || "default")));
             {
                 const hit = (!sigHero && !gunM && G.heldOn !== false && id) ? LOOT.find((x) => x.id === id) : null; // 🖼️ v780 อาวุธที่ถือ = ภาพเดียวกับไอคอนในกระเป๋า
-                const hk = hit ? (HELD_AX[hit.look || hit.id] ? (hit.look || hit.id) : null) : null;
+                const hk = hit ? ((HELD_AX[hit.look || hit.id] && W3D_SET.has(hit.look || hit.id)) ? (hit.look || hit.id) : null) : null; // 🗡️ v783 เฉพาะอาวุธที่มีโมเดล 3D ใหม่แล้ว · ที่เหลือกลับไปใช้โมเดล 3D แบบเดิม (ไม่ใช้ภาพ 2D)
                 if (hk) {
                     const hm = ensureHeld(hk, hit);
                     if (hm)
