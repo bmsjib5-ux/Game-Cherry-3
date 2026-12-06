@@ -418,7 +418,7 @@ const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); 
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v781";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v782";   // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
   common: { name: "ทั่วไป", color: "#8a9aa8" },
   rare: { name: "หายาก", color: "#59a0e8" },
@@ -1164,6 +1164,9 @@ const itIcoKey = (it) => {
 const ITI_SRC = (k) => "assets/higgsfield/items/" + k + ".webp";
 // 🖼️🗡️ v780 อาวุธที่ถือจริง = ภาพเดียวกับไอคอน (assets/higgsfield/held/<key>.webp 256px) · [ปลายด้าม x,y , ปลายใบ x,y] ในพิกัดภาพ
 //   มีดคู่ (ไอคอนเป็นคู่ไขว้) ใช้ภาพมีดเดี่ยวลายเดียวกัน · นวมมวยสวมสองมือ ใช้โมเดล 3D เดิม
+// 🗡️ v782 อาวุธที่มีโมเดล 3 มิติจริง (Higgsfield Hunyuan3D จากภาพไอคอนเดียวกัน) — assets/higgsfield/wpn3d/<key>.glb
+//    จัดแนวไว้แล้ว: ปลายด้าม y=0 · ปลายอาวุธชี้ +Y · ความยาว 1 หน่วย · ด้านแบนหัน ±Z · ระหว่างโหลดใช้ภาพ 2 มิติไปก่อน
+const W3D_SET = new Set("kl2 wfw wfm".split(" "));
 const HELD_AX = {st_w:[0.105,0.929,0.915,0.052],st_a:[0.137,0.942,0.861,0.06],st_m:[0.116,0.934,0.897,0.052],st_s:[0.109,0.927,0.912,0.048],st_l:[0.086,0.938,0.923,0.047],st_k:[0.092,0.931,0.921,0.056],st_o:[0.112,0.951,0.866,0.06],st_c:[0.189,0.777,0.804,0.225],st_x:[0.1,0.871,0.884,0.16],st_t:[0.06,0.876,0.867,0.191],kf:[0.092,0.932,0.88,0.103],ki:[0.102,0.935,0.895,0.062],kw:[0.101,0.935,0.899,0.061],kl:[0.084,0.937,0.898,0.065],kl2:[0.093,0.935,0.895,0.069],kd:[0.161,0.932,0.869,0.06],tmr:[0.067,0.87,0.833,0.148],tme:[0.065,0.891,0.882,0.169],tms:[0.077,0.937,0.819,0.092],wfw:[0.067,0.945,0.934,0.047],wiw:[0.064,0.948,0.924,0.047],wew:[0.082,0.94,0.924,0.053],www:[0.055,0.946,0.855,0.051],wlw:[0.081,0.925,0.823,0.078],wfa:[0.181,0.843,0.885,0.058],wia:[0.099,0.912,0.913,0.066],wea:[0.12,0.943,0.941,0.047],wwa:[0.081,0.952,0.944,0.063],wla:[0.088,0.93,0.906,0.074],wfm:[0.119,0.949,0.836,0.066],wim:[0.115,0.95,0.749,0.078],wtm:[0.111,0.948,0.827,0.089],wwm:[0.085,0.952,0.823,0.137],wlm:[0.15,0.948,0.792,0.129],wfs:[0.072,0.943,0.946,0.051],wis:[0.074,0.946,0.929,0.05],wes:[0.074,0.946,0.936,0.05],wws:[0.08,0.945,0.914,0.08],wls:[0.096,0.94,0.913,0.074],wDs:[0.084,0.947,0.929,0.053],wfo:[0.054,0.951,0.89,0.089],wio:[0.066,0.951,0.891,0.085],weo:[0.111,0.789,0.938,0.088],wwo:[0.181,0.829,0.92,0.062],wlo:[0.105,0.95,0.864,0.071],wfc:[0.144,0.854,0.846,0.202],wic:[0.125,0.771,0.875,0.178],wec:[0.128,0.815,0.841,0.223],wwc:[0.069,0.772,0.826,0.233],wlc:[0.129,0.855,0.821,0.249],wfl:[0.052,0.948,0.944,0.045],wil:[0.046,0.945,0.949,0.053],wel:[0.05,0.95,0.95,0.046],wwl:[0.053,0.922,0.953,0.07],wll:[0.074,0.951,0.892,0.119],wDw:[0.046,0.94,0.947,0.054],wDa:[0.091,0.927,0.905,0.085],wDm:[0.098,0.947,0.833,0.047],wDl:[0.092,0.95,0.899,0.044],wDo:[0.097,0.954,0.841,0.133],wDc:[0.163,0.783,0.867,0.118],wDx:[0.143,0.885,0.918,0.128],wDt:[0.07,0.919,0.848,0.133],oh1:[0.193,0.822,0.799,0.166],oh2:[0.187,0.824,0.812,0.171],oh4:[0.326,0.855,0.785,0.124],oh7:[0.306,0.8,0.853,0.216],ohD:[0.271,0.793,0.812,0.206],ohA1:[0.096,0.947,0.875,0.082],ohA2:[0.085,0.943,0.918,0.07],ohA3:[0.106,0.93,0.925,0.054],ohA4:[0.089,0.941,0.857,0.093],ohAD:[0.187,0.923,0.828,0.041],ohM1:[0.17,0.929,0.892,0.106],oh3:[0.208,0.841,0.616,0.077],oh5:[0.214,0.865,0.764,0.06],oh6:[0.209,0.931,0.766,0.155],ohMD:[0.295,0.93,0.786,0.104],fg_sword:[0.09,0.938,0.923,0.046],fg_great:[0.068,0.942,0.939,0.049],fg_shield:[0.381,0.861,0.82,0.182],fg_bow:[0.145,0.948,0.864,0.051],fg_dagger:[0.081,0.94,0.928,0.045],fg_spear:[0.071,0.949,0.927,0.044],lego_sword:[0.112,0.915,0.918,0.049],lego_hammer:[0.134,0.917,0.827,0.274],tech_saber:[0.058,0.944,0.915,0.07],tech_spear:[0.079,0.949,0.906,0.054],god_wpn:[0.044,0.945,0.934,0.038],fg_mace:[0.092,0.931,0.836,0.084],fg_saber:[0.112,0.937,0.884,0.071],fg_katana:[0.125,0.939,0.892,0.059],fg_whip:[0.068,0.899,0.826,0.167],fg_staff:[0.102,0.949,0.866,0.082],fg_book:[0.103,0.828,0.896,0.115],fg_orb:[0.142,0.863,0.759,0.15],lg_ow:[0.067,0.952,0.912,0.061],lg_oa:[0.131,0.952,0.922,0.069],lg_os:[0.061,0.942,0.926,0.063],lg_ol:[0.078,0.949,0.917,0.046],lg_om:[0.086,0.952,0.82,0.056],lg_ok:[0.089,0.928,0.914,0.066],lg_oo:[0.106,0.951,0.843,0.052],lg_oc:[0.155,0.799,0.842,0.242],lg_ox:[0.129,0.843,0.899,0.152],lg_ot:[0.067,0.887,0.862,0.154]};
 const ItIco = ({ it, id, size = 28, fill, style, fb }) => {
   const o = id ? lootById(id) : it;
@@ -6887,10 +6890,28 @@ export default function CherryAdventure() {
     const HELD_FACE = { sword: Math.PI / 2, katana: Math.PI / 2, dagger: Math.PI / 2, spear: Math.PI / 2, staff: 0, pen: Math.PI / 2, whip: 0, bow: 0, keyboard: 0, blaster: Math.PI / 2, compact: 0 };
     G.heldOn = (() => { try { return localStorage.getItem("cherry_heldPic") !== "0"; } catch (e) { return true; } })();
     G.setHeldPic = (on) => { G.heldOn = !!on; try { localStorage.setItem("cherry_heldPic", on ? "1" : "0"); } catch (e) {} if (G.setWeaponVisual) G.setWeaponVisual((G.equip || {}).weapon); };
+    const w3dSrc = {};   // key → Promise<scene> (โหลดครั้งเดียว ใช้ซ้ำทุกตัวละคร/มือซ้าย)
+    const upgradeHeld3D = (g, key, it, fam) => {
+      let spec = HELD_FAM[fam] || HELD_FAM.sword; const ov = HELD_ITEM[key];
+      if (typeof ov === "string") spec = HELD_FAM[ov]; else if (ov) spec = { ...spec, ...ov };
+      if (spec.flat || spec.gun || !THREE.GLTFLoader) return;
+      if (!w3dSrc[key]) w3dSrc[key] = new Promise((res, rej) => new THREE.GLTFLoader().load("assets/higgsfield/wpn3d/" + key + ".glb", (gl) => res(gl.scene), undefined, rej));
+      w3dSrc[key].then((src) => {
+        const L = spec.len * HELD_TIER(it), m = src.clone(true);
+        m.traverse((o) => { if (!o.isMesh || !o.material) return; o.castShadow = false; o.userData.heldPic = true;
+          const mt = o.material = o.material.clone(); mt.side = THREE.DoubleSide; mt.metalness = Math.min(mt.metalness == null ? 0 : mt.metalness, 0.25); mt.roughness = Math.max(mt.roughness == null ? 0.6 : mt.roughness, 0.5);
+          if (mt.map) { mt.map.encoding = THREE.sRGBEncoding; mt.emissive = new THREE.Color(0xffffff); mt.emissiveMap = mt.map; mt.emissiveIntensity = 0.16; } mt.needsUpdate = true; });
+        m.scale.setScalar(L); m.position.y = -spec.f * L;                 // จุดจับ (สัดส่วนจากปลายด้าม) อยู่ที่จุดหมุนของมือพอดี
+        const face = new THREE.Group(); face.name = "held3d"; face.rotation.y = HELD_FACE[fam] != null ? HELD_FACE[fam] : Math.PI / 2; face.add(m);
+        const pic = g.userData.face || g.getObjectByName("heldFace"); if (pic) pic.visible = false;
+        g.userData.face = null; g.userData.w3d = true; g.add(face);       // ไม่ต้องหมุนหันจอแล้ว — เป็นทรง 3 มิติจริง
+        if (G._dualL && G._dualL.userData.src === g) { if (G._dualL.parent) G._dualL.parent.remove(G._dualL); G._dualL = null; if (G.setWeaponVisual) G.setWeaponVisual((G.equip || {}).weapon); }   // ⚔️⚔️ ดาบเล่มซ้ายโคลนใหม่เป็น 3D ด้วย
+      }).catch(() => {});                                                  // โหลดไม่ได้ = ใช้ภาพ 2 มิติต่อ
+    };
     const ensureHeld = (key, it) => {
       const fam = heldFamOf(it); if (fam === "glove") return null;
       const k = `hs_${fam}_${key}`;
-      if (!weaponModels[k]) { const m = mkHeld(key, it, fam); if (!m) return null; m.visible = false; wand.add(m); weaponModels[k] = m; }
+      if (!weaponModels[k]) { const m = mkHeld(key, it, fam); if (!m) return null; m.visible = false; wand.add(m); weaponModels[k] = m; if (W3D_SET.has(key)) upgradeHeld3D(m, key, it, fam); }
       return k;
     };
     // ⚔️⚔️ มุมคาตานะเล่มซ้ายของซามูไรขั้น 4 (หมุนเสริมจากท่าจับของมือขวา) — วัดจากภาพทดสอบ
@@ -11106,7 +11127,7 @@ export default function CherryAdventure() {
         if (dual && !G._dualL) {
           const piv = new THREE.Group(); piv.name = "dualKatanaL"; piv.userData.src = model; piv.userData.m3d = !!G.heroModelId;
           const c = model.clone(true); c.visible = true; c.traverse((o) => { o.matrixAutoUpdate = true; o.userData = Object.assign({}, o.userData, { _frzM: 0 }); });
-          if (c.userData.heldKey) c.userData.face = c.getObjectByName("heldFace") || null;   // 🩹 v781 clone() แปลง userData เป็น JSON — ผูกกลุ่มหันหน้าภาพของเล่มซ้ายใหม่ (เดิมพังทุกเฟรม)
+          if (c.userData.heldKey) c.userData.face = c.userData.w3d ? null : (c.getObjectByName("heldFace") || null);   // 🩹 v781 clone() แปลง userData เป็น JSON — ผูกกลุ่มหันหน้าภาพของเล่มซ้ายใหม่ (เดิมพังทุกเฟรม)
           piv.add(c); wandL.add(piv); G._dualL = piv;
         }
         if (G._dualL) { const R = G.heroModelId ? DUAL_L_3D : DUAL_L_CHIBI; G._dualL.rotation.set(R.x, R.y, R.z); G._dualL.position.set(R.px || 0, R.py || 0, R.pz || 0); G._dualL.children[0].position.copy(model.position); G._dualL.children[0].scale.copy(model.scale); G._dualL.children[0].rotation.set(grip.x, grip.y, grip.z); }

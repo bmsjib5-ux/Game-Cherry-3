@@ -1,5 +1,5 @@
 // 🍒 Cherry Adventure — service worker (offline shell + fast loads)
-const CACHE = "cherry-adventure-v781";
+const CACHE = "cherry-adventure-v782";
 const SHELL = [
   "./",
   "./index.html",
