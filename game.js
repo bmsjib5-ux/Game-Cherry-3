@@ -477,7 +477,7 @@ const HERO_SWING = {
 const smK = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 const EVOLVED = { mochi: "โมจิคิง", baibua: "บัวหลวง", mekha: "พายุเมฆ", plerng: "อัคคีวัต", kirara: "โนวา", phi: "ภูตราชัน", nam: "วารีนาคี", khiao: "หมาป่าจันทรา", ngu: "พญานาคา", paksi: "สุบรรณราช", saming: "เสือสมิงราชันย์", garuda: "มหาครุฑเทพ", wayu: "สไลม์พายุเทพ", taara: "จักรวาลเทพ" };
 // ---------- Loot: weapons & outfits ----------
-const GAME_BUILD = "v780"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
+const GAME_BUILD = "v781"; // 🏷️ ป้ายเวอร์ชัน (โชว์ในหน้ากระเป๋า) — ขยับพร้อม CACHE ใน sw.js
 const RARITY = {
     common: { name: "ทั่วไป", color: "#8a9aa8" },
     rare: { name: "หายาก", color: "#59a0e8" },
@@ -504,6 +504,35 @@ const ENH_RATE = (cur) => (cur < 3 ? 1 : Math.max(0.05, 0.75 - (cur - 3) * 0.04)
 // 💢 พลาดสะสม — ทุกครั้งที่พลาด เก็บครึ่งหนึ่งของโอกาสฐานไปบวกครั้งต่อไป จนกว่าจะสำเร็จ
 const ENH_PITY_STEP = (cur) => ENH_RATE(cur) * 0.5;
 // 🔮 สีวงเวทใต้เท้าตอนร่าย — ไฟแดง · น้ำแข็งฟ้า · สายฟ้าเหลือง
+// 🎨 v781 เอฟเฟคตามธีมสายอาชีพ — [โลกกว้าง, ต่อสู้เดี่ยว] (null = ใช้ค่าเดิม)
+//    แก้สกิลที่เคยได้ "พื้นแตกลาวา" เพียงเพราะมีสถานะสตัน / "สายฟ้าฟาด" เพียงเพราะป้าย fx เป็น bolt / "ลูกธนู" ทั้งที่เป็นปืนหรือโค้ด
+const FX_THEME = {
+    // ⚔️ ซามูไร — รอยฟันดาบเร็วดั่งสายฟ้าแลบ แทนสายฟ้าจริง
+    x_iai_1: ["crossslash", "crossslash"], x_iai_2: ["crossslash", "crossslash"], x_iai_4: ["crossslash", "crossslash"],
+    x_twn_3: ["crossslash", "crossslash"], x_ken_4: ["crossslash", "crossslash"], p_flash: ["crossslash", "crossslash"], x_ken_2: [null, "crescent"],
+    // 🥊 นักมวย — คลื่นหมัด/ลำพลังพุ่งขึ้น แทนพื้นแตกลาวา
+    x_wch_2: ["kneeburst", "kneeburst"], x_wch_4: ["punchwave", "punchwave"], x_box_2: [null, "punchwave"], x_box_3: [null, "kneeburst"], x_box_4: [null, "punchwave"],
+    x_mua_1: [null, "punchwave"], x_mua_4: [null, "kneeburst"], b_kick: [null, "punchwave"], b_knee: [null, "kneeburst"], p_koblow: [null, "punchwave"],
+    // 🐾 นักฝึกสัตว์ — คำราม = คลื่นเสียง · ขย้ำ/จ่าฝูง = รอยเขี้ยวเล็บ
+    t_roar: ["punchwave", "punchwave"], x_bst_2: ["punchwave", "punchwave"], x_bst_4: ["bleedstab", "bleedstab"], p_alpha: ["bleedstab", "bleedstab"],
+    // 🤖 อีจีส — โดรน/แขนกล/หลุมดำ/เรลกัน
+    x_kil_3: ["multi", "multi"], x_kil_4: ["snipe", null], g_drone: [null, "dronebarrage"], g_grav: [null, "gravitycore"], x_nov_2: [null, "dronebarrage"],
+    x_nov_3: ["gravitycore", "gravitycore"], p_ironfist: ["punchwave", "punchwave"], x_nov_1: ["pierce", null], p_railgun: ["pierce", null],
+    // 🔮 จอมเวท/นักบวช — หลุมดำ = แรงโน้มถ่วง · แสงศักดิ์สิทธิ์ไม่ใช่สายฟ้า · พิพากษาสายฟ้าใช้พายุสายฟ้าให้ตรงชื่อ
+    x_arc_2: ["gravitycore", "gravitycore"], x_elm_3: [null, "thunderstorm"], x_pri_1: ["snipe", null], x_pri_3: ["snipe", "snipe"],
+    // 🛡️ นักรบ — ดาบครูเสด/ขวาน = รอยฟัน · โล่เทวฑูต = โล่กระแทก · แสงชำระบาป = แสง ไม่ใช่ไฟ
+    x_pal_1: [null, "crescent"], x_pal_2: ["shieldbash", "shieldbash"], x_pal_3: ["snipe", "snipe"], x_ber_1: [null, "crescent"],
+    // 🥷 นักฆ่า — สายเงาใช้วังวนเงา
+    x_shd_3: ["shadow", "shadow"], x_shd_4: ["shadow", "shadow"], x_rea_3: ["shadow", null], p_execute: ["shadow", "shadow"],
+    // 🏹 นักธนู/มือปืน — ปืนไม่ใช้ภาพลูกธนู · หมาป่า = รอยเขี้ยว
+    x_gun_2: ["pierce", null], x_gun_3: [null, "multi"], x_gun_4: ["snipe", null], x_shp_3: [null, "snipe"], x_shp_4: ["arrowsnipe", "arrowsnipe"],
+    x_rng_3: ["bleedstab", "bleedstab"], a_weak: [null, "arrowsnipe"],
+    // 💻 โค้ดเดอร์ — พิกเซลแตก/โค้ด แทนลูกธนู น้ำแข็ง พิษ หรือสายฟ้า
+    x_hck_1: ["pixel", "pixel"], x_hck_3: ["pixel", "pixel"], x_hck_4: ["pixel", "pixel"], c_inject: ["pixel", "pixel"], c_crash: ["pixel", "pixel"],
+    c_matrix: ["pixel", "pixel"], p_zeroday: ["pixel", "pixel"], p_singularity: ["gravitycore", "gravitycore"], x_ai_4: ["snipe", "snipe"],
+    // 💼 พนักงานออฟฟิศ — เอกสารไม่ใช่ลูกธนู · หมดไฟ = ไฟ · เดดไลน์ทมิฬ = เงามืด
+    o_deadline: ["snipe", null], p_burnout: ["fire", "fire"], x_wrk_3: ["shadow", "shadow"], x_wrk_2: [null, "multi"], o_paper: ["multi", "multi"],
+};
 const CAST_RING_COL = { m_fire: 0xff2a10, m_ice: 0x2f9dff, m_bolt: 0xffd21a,
     x_elm_1: 0xff2a10, x_elm_2: 0x2f9dff, x_elm_3: 0xffd21a, x_frz_1: 0x2f9dff, x_frz_2: 0x2f9dff };
 const ELEM_GLOW = {
@@ -2174,9 +2203,9 @@ const PATH_ADV = {
         ] },
     k_iai: { ult: { name: "ชักดาบเทพสายฟ้าหมื่นสาย", emoji: "⚡👹", mul: 1.7, defDown: 15, stun: true, buffTeam: true, desc: "อัญเชิญเทพอสนีบาต ชักดาบดึงสายฟ้าทั้งฟ้า — กายภาพ+สายฟ้ามหาศาล ทะลุเกราะ+เวทป้องกัน สตันทั้งสนาม + Thunder Iaido (คริ/ความเร็วทีม)" }, skills: [
             { id: "x_iai_1", cost: 7, name: "ชักดาบแรกพบ", emoji: "⚡", color: 0x4a9ae8, mult: 2.0, perLv: 0.42, stun: true, critBonus: 0.3, fx: "bolt", desc: "ชักดาบเปิดศึกเร็วกว่าแสง สตัน + คริสูง" },
-            { id: "x_iai_2", cost: 10, name: "ฟ้าแลบสองจังหวะ", emoji: "🌩️", color: 0xf5d24a, mult: 1.0, perLv: 0.22, hits: 4, stun: true, slow: true, fx: "bolt", desc: "ฟ้าแลบลูกโซ่ ×4 สตัน + ลดความเร็วโจมตี" },
-            { id: "x_iai_3", cost: 13, name: "ดาบเทพลงทัณฑ์", emoji: "👹", color: 0xe0503a, mult: 2.2, perLv: 0.46, stun: true, defDown: 8, critBonus: 0.4, fx: "stab", desc: "เทพดาบสายฟ้าฟันจากฟ้า AoE ทุ่มลอย + ทำลายเกราะ" },
-            { id: "x_iai_4", cost: 16, name: "อสนีบาตสุดท้าย", emoji: "🌩️", color: 0x9a6ad0, mult: 3.2, perLv: 0.66, stun: true, pierce: true, defDown: 10, fx: "bolt", desc: "ฟ้าผ่าหมื่นสายพร้อมกัน เจาะเกราะเวท สตัน + ทำลายเกราะ" }
+            { id: "x_iai_2", cost: 10, name: "ฟ้าแลบสองจังหวะ", emoji: "🌩️", color: 0xf5d24a, mult: 1.0, perLv: 0.22, hits: 4, stun: true, slow: true, fx: "bolt", desc: "ก้าวฟันต่อเนื่องเร็วดั่งฟ้าแลบ ×4 สตัน + ลดความเร็วโจมตี" },
+            { id: "x_iai_3", cost: 13, name: "ดาบเทพลงทัณฑ์", emoji: "👹", color: 0xe0503a, mult: 2.2, perLv: 0.46, stun: true, defDown: 8, critBonus: 0.4, fx: "stab", desc: "อัญเชิญดาบเทพฟันจากฟ้า AoE ทุ่มลอย + ทำลายเกราะ" },
+            { id: "x_iai_4", cost: 16, name: "อสนีบาตสุดท้าย", emoji: "🌩️", color: 0x9a6ad0, mult: 3.2, perLv: 0.66, stun: true, pierce: true, defDown: 10, fx: "bolt", desc: "ชักดาบครั้งเดียว รอยฟันหมื่นสายพร้อมกัน เจาะเกราะเวท สตัน + ทำลายเกราะ" }
         ] },
     c_hacker: { ult: { name: "ล่มระบบทั้งจักรวาล", emoji: "🕶️🌐", mul: 1.7, defDown: 15, stun: true, slow: true, buffTeam: true, desc: "SYSTEM OVERRIDE — พายุข้อมูลกลืนทั้งสนาม ดาเมจไซเบอร์มหาศาล สตันทั้งหมด ลดเกราะ/ความเร็ว + Cyber Overclock (เร่งร่ายสกิลทีม)" }, skills: [
             { id: "x_hck_1", cost: 7, name: "สคริปต์มืด", emoji: "🕶️", color: 0x9a4ad0, mult: 1.6, perLv: 0.34, defDown: 6, stun: true, slow: true, fx: "shot", desc: "โซ่ข้อมูลพันธนาการ (Bind) ลดเกราะ + ลดพลัง/ความเร็ว" },
@@ -2366,7 +2395,7 @@ const CLASS_SKILLS = {
     samurai: [
         { id: "k_slash", cost: 6, name: "ฟันเฉียง", emoji: "⚔️", color: 0x9ad8f0, mult: 1.4, perLv: 0.32, critBonus: 0.25, fx: "slash", desc: "ท่าไอไอโด ก้าวฟันทแยงคมกริบ · คริสูง 💨" },
         { id: "k_double", cost: 9, name: "ดาบคู่ฟ้า", emoji: "🌸", color: 0x7ab8e8, mult: 1.5, perLv: 0.32, hits: 2, critBonus: 0.3, fx: "slash", desc: "พุ่งฟันไขว้ นอน+ตั้ง เป็นกากบาท ×2 · คริสูง 🌸" },
-        { id: "k_iai", cost: 12, name: "ชักดาบสายฟ้า", emoji: "⚡", color: 0x4a9ae8, mult: 2.0, perLv: 0.44, critBonus: 0.3, stun: true, fx: "bolt", desc: "ไอไอจุตสึสายฟ้า ชักดาบเสี้ยววินาที ×2 · คริสูง + โอกาสสตัน ⚡" },
+        { id: "k_iai", cost: 12, name: "ชักดาบสายฟ้า", emoji: "⚡", color: 0x4a9ae8, mult: 2.0, perLv: 0.44, critBonus: 0.3, stun: true, fx: "crossslash", desc: "ไอไอจุตสึ พุ่งทะลุเร็วดั่งสายฟ้าแลบ ชักดาบฟันผ่านในพริบตา ×2 · คริสูง + โอกาสสตัน ⚔️" },
         { id: "k_moon", cost: 13, name: "เพลงดาบจันทรา", emoji: "🌙", color: 0xbfd8f0, mult: 1.0, perLv: 0.22, hits: 5, critBonus: 0.35, bleed: 4, fx: "slash", desc: "ระบำดาบใต้จันทร์ ฟันรัว 5 ครั้ง · คริสูง + เลือดไหล 🌙" },
     ],
     office: [
@@ -2582,7 +2611,7 @@ const CLASS_PATHS = {
         { id: "k_iai", name: "จอมชักดาบ", emoji: "⚡🗡️", tint: 0x4a9ae8,
             desc: "สายไอไอ — ดาบเดียวจบ ดาเมจมหาศาล", perk: "ดาเมจครั้งแรกของศึก ×2",
             mul: { atk: 1.34, def: 0.92, hp: 0.98, crit: 10 }, firstStrike: 2,
-            skill: { id: "p_flash", cost: 14, name: "ชักดาบอสูร", emoji: "⚡🗡️", color: 0x4a9ae8, mult: 3.0, perLv: 0.62, critBonus: 0.6, stun: true, fx: "bolt", desc: "ชักดาบเสี้ยววินาที ดาเมจมหาศาล ⚡" } },
+            skill: { id: "p_flash", cost: 14, name: "ชักดาบอสูร", emoji: "⚡🗡️", color: 0x4a9ae8, mult: 3.0, perLv: 0.62, critBonus: 0.6, stun: true, fx: "bolt", desc: "ชักดาบเสี้ยววินาที ดาเมจมหาศาล ⚔️" } },
     ],
     coder: [
         { id: "c_hacker", name: "แฮกเกอร์เงา", emoji: "🕶️💻", tint: 0x2ae84a,
@@ -2699,11 +2728,13 @@ const SK_ARCH = {
     c_inject: "codeinject", c_wall: "firewall", c_drone: "aidrone", c_crash: "systemcrash", c_matrix: "matrixrain", // 💻 โปรแกรมเมอร์      // 💻 โปรแกรมเมอร์
     g_dash: "dash", g_drone: "summon", g_grav: "beam", g_over: "buff", // 🤖 จักรกลพิทักษ์
     x_ttn_1: "rocketfist", x_ttn_2: "energyshield", x_ttn_3: "shouldercannon", x_ttn_4: "titanstomp", // 🦾⚙️ ไททันเหล็กกล้า
-    x_bst_1: "wolfcall", x_bst_2: "summon", x_bst_3: "cobraclaw", x_bst_4: "meteordive", // 🐺👑 จอมพลสัตว์ป่า
+    x_bst_1: "wolfcall", x_bst_2: "summon", x_bst_3: "cobraclaw", x_bst_4: "skyleap", /* v781 กระโจนตะครุบ — เดิมยืมท่าอุกกาบาตเพลิง (ไฟ+เผาไหม้ ไม่ใช่สัตว์ป่า) */ // 🐺👑 จอมพลสัตว์ป่า
     x_grv_1: "vine", x_grv_2: "blessing", x_grv_3: "naturecata", x_grv_4: "rootcurse", x_grv_5: "summon", // 🌿🛡️ ผู้พิทักษ์พงไพร
     x_nov_1: "railgun", x_nov_2: "dronelock", x_nov_3: "blackhole", x_nov_4: "satellite", // 🛰️🔫 โนวาสไตรก์                            // 🤖 AI Mecha
 };
 // 🥷 v776 ท่าพื้นฐานนักฆ่าที่ใช้โค้ดท่าเดียวกับต่อสู้เดี่ยว — dur = ความยาวท่า (วิ · เท่าในสนาม) · hits = จังหวะลงดาเมจ (สัดส่วนของท่า)
+// ⚔️ v781 ท่าพื้นฐานซามูไร 4 ท่า — ระยะเวลา/จังหวะดาเมจเดียวกับต่อสู้เดี่ยว (ชักดาบสายฟ้า = ฟันทุกตัวในแนวที่พุ่งผ่าน)
+const SAM_BASE = { k_slash: { dur: 1.1, hits: [0.52] }, k_double: { dur: 1.3, hits: [0.68] }, k_iai: { dur: 1.9, hits: [0.58], line: 1 }, k_moon: { dur: 2.6, hits: [0.82] } };
 const ASN_BASE = { s_double: { dur: 1.2, hits: [0.48, 0.68] }, s_poison: { dur: 1.4, hits: [0.46, 0.60, 0.74] },
     s_shadow: { dur: 2.2, hits: [0.875] }, s_evade: { dur: 1.5, hits: [0.30, 0.45, 0.60, 0.75], aoe: 2.4 } };
 // สายที่ "พุ่งเข้าหาเป้า" ก่อนออกท่า (ที่เหลือร่ายอยู่กับที่)
@@ -8497,6 +8528,7 @@ function CherryAdventure() {
             inner.add(plane);
             inner.rotation.z = Math.PI / 2 - ang; // แกนด้าม→ปลาย (หรือลำกล้อง) ชี้ +Y
             const face = new THREE.Group();
+            face.name = "heldFace";
             face.add(inner);
             face.rotation.y = HELD_FACE[fam] != null ? HELD_FACE[fam] : Math.PI / 2; // หันหน้าภาพออกด้านข้างตัวละคร
             if (spec.lie) {
@@ -8521,7 +8553,7 @@ function CherryAdventure() {
             _hlM.copy(m.matrixWorld).invert();
             _hlV.copy(camera.position).applyMatrix4(_hlM);
             m.userData.face.rotation.y = Math.atan2(_hlV.x, _hlV.z);
-            if (G._dualL && G._dualL.children[0] && G._dualL.children[0].userData.face) {
+            if (G._dualL && G._dualL.children[0] && G._dualL.children[0].userData.face && G._dualL.children[0].userData.face.isObject3D) {
                 const c = G._dualL.children[0];
                 c.updateWorldMatrix(true, false);
                 _hlM.copy(c.matrixWorld).invert();
@@ -16171,6 +16203,8 @@ function CherryAdventure() {
                     const c = model.clone(true);
                     c.visible = true;
                     c.traverse((o) => { o.matrixAutoUpdate = true; o.userData = Object.assign({}, o.userData, { _frzM: 0 }); });
+                    if (c.userData.heldKey)
+                        c.userData.face = c.getObjectByName("heldFace") || null; // 🩹 v781 clone() แปลง userData เป็น JSON — ผูกกลุ่มหันหน้าภาพของเล่มซ้ายใหม่ (เดิมพังทุกเฟรม)
                     piv.add(c);
                     wandL.add(piv);
                     G._dualL = piv;
@@ -57486,11 +57520,24 @@ function CherryAdventure() {
                         });
                     }
                     else if (t === "quake") { // 🌍 รอยแยกลาวาแผ่ + วงฝุ่น + ควัน/ดินกระเด็น (Kenney)
-                        const cr = A(hD("hf_crack", 0xffffff, 3.6, 0.06, { core: 0.3 })), crR = Math.random() * 6;
-                        const rg = A(hD("hf_ringw", 0xffd09a, 1, 0.08, { core: 0.4 }));
-                        const sm = [0, 1, 2, 3].map((k) => { const m = add(kSprite("smoke_05", 0xa89478, 1.2, { normal: true, rot: Math.random() * 6 })); m.userData = { a: (k / 4) * Math.PI * 2 + Math.random() }; return m; });
+                        // 🎨 v781 หลายท่าใช้ "quake" เป็นแค่ "คลื่นกระแทก" (ลม/น้ำแข็ง/ไฟฟ้า/แสง) — รอยแยกลาวาสีส้มเฉพาะโทนดิน/ไฟ · สีเย็นได้วงคลื่นย้อมสีแทน
+                        const qh = (() => { if (cw)
+                            return null; const r = ((col >> 16) & 255) / 255, g2 = ((col >> 8) & 255) / 255, b = (col & 255) / 255, mx = Math.max(r, g2, b), mn = Math.min(r, g2, b); if (mx - mn < 0.18)
+                            return null; let h = mx === r ? ((g2 - b) / (mx - mn)) % 6 : mx === g2 ? (b - r) / (mx - mn) + 2 : (r - g2) / (mx - mn) + 4; h *= 60; return h < 0 ? h + 360 : h; })();
+                        const lava = qh == null || qh <= 40 || qh >= 335; // แดง-ส้ม-น้ำตาล = ดิน/ไฟ · เหลือง/ทอง/ฟ้า/ม่วง = คลื่นพลัง
+                        const cr = lava ? A(hD("hf_crack", 0xffffff, 3.6, 0.06, { core: 0.3 })) : { set: () => { } }, crR = Math.random() * 6;
+                        const rg = A(hD("hf_ringw", lava ? 0xffd09a : col, 1, 0.08, { core: 0.4 }));
+                        if (!lava) {
+                            const fl = A(hS("hf_impactw", col, 1.6, { core: 0.6, rot: Math.random() * 6 }));
+                            fl.sp.position.y = 0.6;
+                            const r2 = A(hD("hf_ringw", col, 1, 0.1, { core: 0.3 }));
+                            kx.push((pr) => { fl.set(1 - kEase(pr, 0.1, 0.6), 1.0 + hEaseOut(pr / 0.3) * 1.2); r2.set((1 - kEase(pr, 0.35, 1)) * 0.75, 0.6 + hEaseOut(Math.max(0, pr - 0.12) / 0.7) * 3.2); });
+                        }
+                        const sm = [0, 1, 2, 3].map((k) => { const m = add(kSprite("smoke_05", lava ? 0xa89478 : 0xdfe8f0, 1.2, { normal: true, rot: Math.random() * 6 })); m.userData = { a: (k / 4) * Math.PI * 2 + Math.random() }; return m; });
                         const dr = add(kSprite("dirt_02", 0xa88a5a, 1.6, { normal: true }));
                         dr.position.y = 0.5;
+                        if (!lava)
+                            dr.visible = false; // ลม/น้ำแข็ง/ไฟฟ้า ไม่มีดินกระเด็น
                         kx.push((pr) => {
                             cr.set(Math.min(1, pr * 10) * (1 - kEase(pr, 0.55, 1)), 2.4 + hEaseOut(pr / 0.25) * 1.4, crR);
                             rg.set((1 - kEase(pr, 0.2, 0.9)) * 0.9, 1.0 + hEaseOut(pr / 0.6) * 4.0);
@@ -66292,13 +66339,43 @@ function CherryAdventure() {
         const ghostGeo = (o) => {
             if (!o.isSkinnedMesh)
                 return o.geometry;
-            const src = o.geometry, pos = src.attributes.position, n = pos.count, out = new Float32Array(n * 3);
-            for (let i = 0; i < n; i++) {
-                _sv.fromBufferAttribute(pos, i);
-                o.boneTransform(i, _sv);
-                out[i * 3] = _sv.x;
-                out[i * 3 + 1] = _sv.y;
-                out[i * 3 + 2] = _sv.z;
+            const src = o.geometry, pos = src.attributes.position, si = src.attributes.skinIndex, sw = src.attributes.skinWeight, n = pos.count, out = new Float32Array(n * 3);
+            // 🩹 v781 โมเดลฮีโร่ถูกบีบอัดแบบ quantized (ค่าตำแหน่ง/น้ำหนักกระดูกเป็นจำนวนเต็ม normalized) — boneTransform ของ three r128 ไม่แปลงกลับ
+            //    ร่างเงาจึงใหญ่ผิดขนาดหลายร้อยเท่าและหลุดจอ → คำนวณสกินเองแบบเดียวกับ GPU (แปลงค่ากลับ + คูณเมทริกซ์กระดูกที่คำนวณล่วงหน้าครั้งเดียว)
+            const dq = (a) => { if (!a || !a.normalized)
+                return 1; const r = a.array; return r instanceof Int16Array ? 1 / 32767 : r instanceof Uint16Array ? 1 / 65535 : r instanceof Int8Array ? 1 / 127 : r instanceof Uint8Array ? 1 / 255 : 1; };
+            if (!si || !sw || !o.skeleton) {
+                for (let i = 0; i < n; i++) {
+                    _sv.fromBufferAttribute(pos, i);
+                    o.boneTransform(i, _sv);
+                    out[i * 3] = _sv.x;
+                    out[i * 3 + 1] = _sv.y;
+                    out[i * 3 + 2] = _sv.z;
+                }
+            }
+            else {
+                const ps = dq(pos), ws = dq(sw), bones = o.skeleton.bones, binv = o.skeleton.boneInverses;
+                const BM = bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b ? b.matrixWorld : new THREE.Matrix4(), binv[i] || new THREE.Matrix4()));
+                const B = o.bindMatrix, BI = o.bindMatrixInverse, base = new THREE.Vector3(), tv = new THREE.Vector3();
+                for (let i = 0; i < n; i++) {
+                    base.set(pos.getX(i) * ps, pos.getY(i) * ps, pos.getZ(i) * ps).applyMatrix4(B);
+                    _sv.set(0, 0, 0);
+                    const W = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)], I = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)];
+                    let tw = 0;
+                    for (let k = 0; k < 4; k++) {
+                        const w = W[k] * ws;
+                        if (w > 0 && BM[I[k]]) {
+                            _sv.addScaledVector(tv.copy(base).applyMatrix4(BM[I[k]]), w);
+                            tw += w;
+                        }
+                    }
+                    if (tw > 0 && Math.abs(tw - 1) > 0.02)
+                        _sv.multiplyScalar(1 / tw);
+                    _sv.applyMatrix4(BI);
+                    out[i * 3] = _sv.x;
+                    out[i * 3 + 1] = _sv.y;
+                    out[i * 3 + 2] = _sv.z;
+                }
             }
             const gg = new THREE.BufferGeometry();
             gg.setAttribute("position", new THREE.BufferAttribute(out, 3));
@@ -66336,6 +66413,63 @@ function CherryAdventure() {
             g.scale.copy(char.scale);
             g.userData._shadowMat = mat;
             return n ? { g, mat } : null;
+        };
+        // ⚡ v781 เงาความเร็ว — ร่างจางสีขาวเงินค้างตามทางพุ่งแล้วจางหาย (ใช้ได้ทั้งต่อสู้เดี่ยว/โลกกว้าง · ไม่ผ่าน oldFx จึงไม่ถูกซ่อน)
+        G.dashGhost = (col, life, op) => {
+            try {
+                char.updateWorldMatrix(true, true);
+                const mat = new THREE.MeshBasicMaterial({ color: col || 0xe6f2ff, transparent: true, opacity: op || 0.42, depthWrite: false });
+                const g = new THREE.Group(), xm = [];
+                let n = 0;
+                char.traverse((o) => {
+                    if (n > 40 || !o.isMesh || (o.userData && o.userData._outlShell) || !o.geometry)
+                        return;
+                    let pp = o, vis = o.visible;
+                    while (vis && pp && pp !== char) {
+                        if (!pp.visible)
+                            vis = false;
+                        pp = pp.parent;
+                    }
+                    if (!vis)
+                        return;
+                    const sm = Array.isArray(o.material) ? o.material[0] : o.material;
+                    let mm = mat;
+                    if (sm && sm.map && sm.alphaTest > 0) {
+                        mm = new THREE.MeshBasicMaterial({ color: col || 0xe6f2ff, map: sm.map, alphaTest: sm.alphaTest, transparent: true, opacity: mat.opacity, depthWrite: false, side: THREE.DoubleSide });
+                        xm.push(mm);
+                    } // 🗡️ รูปอาวุธที่ถือ — คงรูปทรงตามภาพ
+                    const m = new THREE.Mesh(ghostGeo(o), mm);
+                    m.matrixAutoUpdate = false;
+                    m.matrix.copy(o.matrixWorld);
+                    m.raycast = () => { };
+                    m.renderOrder = 2;
+                    g.add(m);
+                    n++;
+                });
+                if (!n) {
+                    mat.dispose();
+                    xm.forEach((x) => x.dispose());
+                    return;
+                }
+                scene.add(g);
+                const L = (life || 0.3) * 1000, O = mat.opacity, t0 = performance.now();
+                const step = () => {
+                    const k = 1 - (performance.now() - t0) / L;
+                    if (k <= 0 || !g.parent) {
+                        if (g.parent)
+                            g.parent.remove(g);
+                        G.freeBaked(g);
+                        mat.dispose();
+                        xm.forEach((x) => x.dispose());
+                        return;
+                    }
+                    mat.opacity = O * k * k;
+                    xm.forEach((x) => { x.opacity = mat.opacity; });
+                    requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            }
+            catch (e) { }
         };
         G.freeCharShadow = (sh) => { if (!sh)
             return; if (sh.g.parent)
@@ -71561,15 +71695,18 @@ function CherryAdventure() {
             }
         } };
         // 🎬 map a skill to its signature battle FX so open-world casts look like the 1-v-1 arena
-        const worldFxFor = (sk) => {
+        const worldFxFor = (sk, raw) => {
             if (!sk)
                 return "default";
+            if (!raw && FX_THEME[sk.id] && FX_THEME[sk.id][0])
+                return FX_THEME[sk.id][0]; // 🎨 v781 ธีมสายอาชีพ
             const m = {
                 m_fire: "hellfire", w_cleave: "crescent", w_bash: "shieldbash", w_rage: "warfrenzy", w_quake: "earthsplit",
                 m_ice: "icespear", m_bolt: "thunderstorm", m_heal: "healbless",
                 a_power: "arrowpierce", a_snipe: "arrowsnipe", a_multi: "arrowmulti", a_poison: "arrowpoison", a_weak: "arrowsnipe",
                 s_double: "bleedstab", s_poison: "poisonknives", s_shadow: "shadow", s_evade: "shadowdance",
                 l_thrust: "pierce", l_sweep: "spearsweep", l_quake: "earthsplit",
+                k_iai: "crossslash", // ⚔️ v781 ชักดาบพุ่งทะลุ — รอยฟัน ไม่ใช่สายฟ้า
                 // 🥊 นักมวย — หมัดใช้คลื่นหมัด · เข่า/ศอก/อัปเปอร์ใช้ลำพลังพุ่งขึ้น
                 b_jab: "punchwave", b_kick: "punchwave", b_knee: "kneeburst", b_combo: "punchwave", b_iron: "punchwave",
                 x_box_1: "punchwave", x_box_2: "punchwave", x_box_3: "kneeburst", x_box_4: "punchwave", p_koblow: "punchwave",
@@ -72329,8 +72466,760 @@ function CherryAdventure() {
                 }
             }
         };
+        // ⚔️ v781 ท่าซามูไรของต่อสู้เดี่ยว — ย้ายมาเป็นฟังก์ชันเดียวใช้ร่วมกับโลกกว้าง (แบบเดียวกับนักฆ่า v776)
+        //    ในโลกกว้างส่ง "เวทีจำลอง" (ตัวแทนตัวละคร/ศัตรู + ฉากย่อย) แล้วค่อยแปลงตำแหน่งกลับเป็นพิกัดโลก
+        const samBaseAnim = (skId0, p, t, A, X) => {
+            const { char, em, battleCenter, burst, fireSlash, scene, spawnSkillFx } = X;
+            const skId = skId0;
+            // ⚔️ katana held at the kenjutsu stance angle (no snap between idle and attacking)
+            wand.position.set(0.05, -0.52, 0.14);
+            wand.rotation.set(1.74, 0.12, -0.08);
+            char.position.x = battleCenter.x - 1.3; // ⚔️ stand firm, only the body & katana move
+            const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+            const easeIn = (x) => x * x * x;
+            if (skId === "k_double") {
+                // 🌸⚔️ TWIN SKY BLOSSOM — dash in, horizontal cut then vertical cut forming a glowing cross
+                const skyBlue = 0x7ab8e8, white = 0xffffff, petal = 0xffc0d8;
+                const ex = battleCenter.x + (G.enemyX || 1.3);
+                if (A.tsHits == null)
+                    A.tsHits = 0;
+                // build the cross (one horizontal bar + one vertical bar) once
+                if (!A.crossBars) {
+                    A.crossBars = [];
+                    for (const rot of [0, Math.PI / 2]) { // horizontal, then vertical
+                        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.13, 0.13), new THREE.MeshBasicMaterial({ color: skyBlue, transparent: true, opacity: 0, depthWrite: false }));
+                        bar.position.set(em.position.x, 1.2, em.position.z + 0.25);
+                        bar.rotation.z = rot;
+                        bar.renderOrder = 999;
+                        oldFx(bar, { quiet: true });
+                        scene.add(bar);
+                        A.crossBars.push(bar); // 🧹 v781 แท่งเรขาคณิตสีเทา — ซ่อน (รอยฟันกากบาทภาพวาดเล่นแทน)
+                    }
+                }
+                // ─── dash toward the enemy ───
+                if (p < 0.2) {
+                    const dp = p / 0.2;
+                    const e = 1 - Math.pow(1 - dp, 3);
+                    char.position.set(battleCenter.x - 1.3 + e * 1.3, 0, battleCenter.z);
+                    char.rotation.z = 0.12 * e;
+                    armR.rotation.z = 0.12 + e * 1.3;
+                    armR.rotation.y = -e * 1.1; // wind up for the horizontal cut
+                    armR.rotation.x = 0.3;
+                    armL.rotation.x = -0.4;
+                    for (let k = 0; k < 2; k++)
+                        burst(new THREE.Vector3(char.position.x - 0.3 - k * 0.3, 0.9 + Math.random() * 0.5, battleCenter.z), k ? skyBlue : petal, 0.28);
+                }
+                // ─── slash 1: HORIZONTAL ───
+                else if (p < 0.46) {
+                    const s = 1 - Math.pow(1 - (p - 0.2) / 0.26, 4);
+                    char.position.set(battleCenter.x, 0, battleCenter.z);
+                    armR.rotation.z = 1.42; // blade held level
+                    armR.rotation.y = -1.1 + s * 2.2; // sweep across horizontally
+                    armR.rotation.x = 0.3;
+                    char.rotation.z = 0.12 - s * 0.24;
+                    A.crossBars[0].material.opacity = s > 0.4 ? 0.95 : 0;
+                    A.crossBars[0].scale.x = Math.min(1, s * 1.8);
+                    for (let k = 0; k < 2; k++)
+                        burst(new THREE.Vector3(em.position.x - 0.8 + s * 1.6, 1.2 + (Math.random() - 0.5) * 0.3, em.position.z), k ? skyBlue : white, 0.32);
+                    if (s > 0.6 && A.tsHits <= 0) {
+                        A.tsHits = 1;
+                        fireSlash(em.position, skyBlue);
+                        G._camShake = Math.max(G._camShake || 0, 0.22);
+                        burst(em.position, white, 1.2); // bright flash
+                        if (G.sfx)
+                            G.sfx.slash && G.sfx.slash();
+                    }
+                }
+                // ─── slash 2: VERTICAL (completes the cross) ───
+                else if (p < 0.74) {
+                    const s = 1 - Math.pow(1 - (p - 0.46) / 0.28, 4);
+                    char.position.set(battleCenter.x, 0, battleCenter.z);
+                    armR.rotation.y = 0;
+                    armR.rotation.z = 2.9 - s * 4.0; // cleave straight down
+                    armR.rotation.x = -0.3 + s * 0.6;
+                    char.rotation.z = -0.12 + s * 0.2;
+                    A.crossBars[0].material.opacity = 0.95;
+                    A.crossBars[1].material.opacity = s > 0.4 ? 0.95 : 0;
+                    A.crossBars[1].scale.x = Math.min(1, s * 1.8);
+                    for (let k = 0; k < 2; k++)
+                        burst(new THREE.Vector3(em.position.x, 2.2 - s * 1.8, em.position.z), k ? skyBlue : white, 0.32);
+                    if (s > 0.6 && A.tsHits <= 1) {
+                        A.tsHits = 2;
+                        fireSlash(em.position, white);
+                        try {
+                            spawnSkillFx("crossslash", em.position, white);
+                        }
+                        catch (e2) { } // ✝️ v781 กากบาทดาบภาพวาด (แทนแท่งเรขาคณิตสีเทา)
+                        G._camShake = Math.max(G._camShake || 0, 0.35);
+                        burst(em.position, white, 1.5); // second bright flash
+                        if (G.sfx)
+                            G.sfx.crit && G.sfx.crit();
+                        // 🌸 petal explosion outward
+                        for (let k = 0; k < 12; k++)
+                            setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.4, 0.4 + Math.random() * 2, em.position.z + (Math.random() - 0.5) * 2.4), k % 2 ? petal : skyBlue, 0.5 + Math.random() * 0.4), k * 16);
+                    }
+                }
+                // ─── the cross flares, blossoms swirl, step back ───
+                else {
+                    const rp = (p - 0.74) / 0.26;
+                    char.position.set(battleCenter.x - rp * 1.3, 0, battleCenter.z);
+                    char.rotation.z = 0.08 * (1 - rp);
+                    armR.rotation.z = -1.1 + rp * 1.22;
+                    armR.rotation.x = 0.3 - rp * 0.18;
+                    armR.rotation.y = 0;
+                    armL.rotation.x = -0.4 + rp * 0.4;
+                    A.crossBars.forEach((b) => { b.material.opacity = Math.max(0, 0.95 - rp * 1.5); b.scale.y = 1 + rp * 4; });
+                    // 🌸 cherry blossoms swirling around the enemy
+                    if (Math.random() < 0.7) {
+                        const a = t * 3 + Math.random() * 6.28, r = 0.8 + Math.random() * 1.2;
+                        burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.3 + Math.random() * 2, em.position.z + Math.sin(a) * r), petal, 0.3 * (1 - rp * 0.5));
+                    }
+                }
+                if (p >= 1 && A.crossBars) {
+                    A.crossBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
+                    A.crossBars = null;
+                }
+            }
+            else if (skId === "k_iai") {
+                // ⚡⚔️ v781 FLASH DRAW — ไม่มีสายฟ้าแล้ว: ตั้งท่าชักดาบ → พุ่งทะลุเป้าเร็วเหมือนสายฟ้าแลบ (ทิ้งเงาตามทาง) → ยืนนิ่งหลังเป้า → รอยฟันปะทุ → เก็บดาบ → พุ่งกลับ
+                const steel = 0xeaf4ff, white = 0xffffff, edge = 0xbfd8f0;
+                const sx = battleCenter.x - 1.3, ex2 = battleCenter.x + (G.enemyX || 1.3), past = ex2 + 0.65; // หยุดเลยเป้าไปพอให้ยังอยู่ในเฟรม (มือถือแนวตั้ง)
+                char.rotation.y = Math.PI / 2;
+                // ─── ตั้งท่าไอไอ — ย่อต่ำ มือแตะด้ามดาบ นิ่งสนิท ───
+                if (p < 0.3) {
+                    const w = easeIn(p / 0.3);
+                    char.position.set(sx, -0.12 * w, battleCenter.z);
+                    armR.rotation.z = 0.12 - 1.1 * w;
+                    armR.rotation.x = -0.9 * w;
+                    armR.rotation.y = -0.5 * w;
+                    armL.rotation.x = -0.2 - w * 0.4;
+                    armL.rotation.z = -0.3 - w * 0.25;
+                    if (armL.userData.elbow)
+                        armL.userData.elbow.rotation.x = -0.6 * w;
+                    char.rotation.z = -0.28 * w;
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = w * 0.45;
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = w * 0.5;
+                    if (p > 0.22 && !A.iaiGlint) {
+                        A.iaiGlint = true;
+                        burst(new THREE.Vector3(sx + 0.15, 0.95, battleCenter.z), white, 0.95);
+                    } // ✨ ประกายวาบที่ด้ามดาบก่อนพุ่ง
+                }
+                // ─── พุ่งทะลุ! — เร็วเหมือนสายฟ้าแลบ ทิ้งเงาไว้ตามทาง ───
+                else if (p < 0.42) {
+                    const dp = (p - 0.3) / 0.12, rush = 1 - Math.pow(1 - Math.min(1, dp), 5);
+                    if (!A.iaiDash) {
+                        A.iaiDash = true;
+                        try {
+                            spawnSkillFx("pierce", { x: ex2, z: battleCenter.z }, steel);
+                        }
+                        catch (e2) { } // 🖌️ เส้นความเร็วภาพวาดพาดผ่านเป้า
+                        if (G.speedLines)
+                            G.speedLines(520);
+                        if (G.sfx)
+                            G.sfx.slash && G.sfx.slash();
+                        G._camShake = Math.max(G._camShake || 0, 0.22);
+                    }
+                    char.position.set(sx + (past - sx) * rush, -0.12 * (1 - rush), battleCenter.z);
+                    char.rotation.z = -0.28 + 0.5 * rush;
+                    armR.rotation.z = -1.0 + 3.9 * rush;
+                    armR.rotation.x = -0.9 + 1.3 * rush;
+                    armR.rotation.y = -0.5 + 0.5 * rush; // ชักดาบฟันตัดผ่านในจังหวะเดียว
+                    armL.rotation.x = -0.6 + rush * 0.4;
+                    armL.rotation.z = -0.55 + rush * 0.35;
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = 0.45 * (1 - rush);
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = 0.5 * (1 - rush);
+                    if (G.dashGhost && char.position.x - (A.iaiGx != null ? A.iaiGx : -99) > 0.55 && dp < 1) {
+                        A.iaiGx = char.position.x;
+                        G.dashGhost(0xe6f2ff, 0.42, 0.5);
+                    } // 👥 เงาความเร็วทิ้งไว้ตามทางพุ่ง
+                }
+                // ─── ยืนนิ่งหลังเป้า ปลายดาบชี้ค้าง… รอยฟันปะทุตามหลัง (จังหวะดาเมจ) ───
+                else if (p < 0.62) {
+                    const hp2 = (p - 0.42) / 0.2;
+                    char.position.set(past, 0, battleCenter.z);
+                    char.rotation.z = 0.22 - hp2 * 0.1;
+                    armR.rotation.z = 2.9;
+                    armR.rotation.x = 0.4;
+                    armR.rotation.y = 0;
+                    armL.rotation.x = -0.2;
+                    armL.rotation.z = -0.2;
+                    if (p > 0.55 && !A.iaiCut) {
+                        A.iaiCut = true;
+                        fireSlash(em.position, white);
+                    }
+                }
+                // ─── เก็บดาบเข้าฝัก "แกร๊ก" ───
+                else if (p < 0.8) {
+                    const hp3 = (p - 0.62) / 0.18;
+                    char.position.set(past, 0, battleCenter.z);
+                    char.rotation.z = 0.12 - hp3 * 0.12;
+                    armR.rotation.z = 2.9 - hp3 * 2.78;
+                    armR.rotation.x = 0.4 - hp3 * 0.4;
+                }
+                // ─── พุ่งกลับจุดยืนเดิมแบบแว้บเดียว ───
+                else {
+                    const bp = Math.min(1, (p - 0.8) / 0.12), back = 1 - Math.pow(1 - bp, 4);
+                    char.position.set(past + (sx - past) * back, 0, battleCenter.z);
+                    char.rotation.z = 0;
+                    armR.rotation.z = 0.12;
+                    armR.rotation.x = 0;
+                    if (G.dashGhost && bp < 0.85 && (A.iaiGx2 == null || A.iaiGx2 - char.position.x > 0.9)) {
+                        A.iaiGx2 = char.position.x;
+                        G.dashGhost(0xd8e8ff, 0.3, 0.32);
+                    }
+                }
+                if (p >= 1) {
+                    char.position.set(sx, 0, battleCenter.z);
+                    char.rotation.z = 0;
+                }
+            }
+            else if (skId === "k_moon") {
+                // 🌙🌸 MOONLIGHT DANCE — a full moon rises, afterimages swarm, then one giant crescent
+                const moonW = 0xeef4ff, iceBlue = 0xbfd8f0, petal = 0xffc0d8, deepBlue = 0x6a9ad8;
+                const ex = battleCenter.x + (G.enemyX || 1.3);
+                if (A.mnHits == null)
+                    A.mnHits = 0;
+                // 🌕 the full moon hanging over the battlefield
+                if (!A.moon) {
+                    A.moon = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, depthWrite: false }));
+                    A.moon.position.set(em.position.x - 0.5, 6.2, em.position.z - 3);
+                    A.moon.renderOrder = 990;
+                    oldFx(A.moon, { quiet: true });
+                    scene.add(A.moon);
+                    A.moonLight = new THREE.PointLight(0xcfe0ff, 0, 14);
+                    A.moonLight.position.set(em.position.x, 5, em.position.z);
+                    oldFx(A.moonLight, { quiet: true });
+                    scene.add(A.moonLight);
+                }
+                // ─── the moon rises, the katana lifts, blossoms start falling ───
+                if (p < 0.26) {
+                    const w = easeOut(p / 0.26);
+                    char.position.set(battleCenter.x - 1.3, 0, battleCenter.z);
+                    char.rotation.y = Math.PI / 2;
+                    char.traverse((o) => { if (o.isMesh && o.material) {
+                        o.material.transparent = true;
+                        o.material.opacity = 1;
+                    } });
+                    armR.rotation.z = 0.12 + w * 3.0; // raise the katana slowly, elegantly
+                    armR.rotation.x = -w * 0.4;
+                    armL.rotation.x = -0.3 * w;
+                    char.rotation.z = w * 0.18;
+                    A.moon.material.opacity = w * 0.9;
+                    A.moon.scale.setScalar(0.7 + w * 0.3);
+                    A.moonLight.intensity = w * 2.2;
+                    if (scene.fog)
+                        scene.fog.color.lerp(new THREE.Color(0x2a3550), 0.05); // moonlit night
+                    if (Math.random() < 0.7)
+                        burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.5, battleCenter.z + (Math.random() - 0.5) * 2), petal, 0.3);
+                }
+                // ─── vanish: afterimages surround the enemy and slash from every angle ───
+                else if (p < 0.72) {
+                    const dp = (p - 0.26) / 0.46;
+                    char.traverse((o) => { if (o.isMesh && o.material)
+                        o.material.opacity = 0.1; }); // the samurai disappears
+                    A.moon.material.opacity = 0.9;
+                    A.moonLight.intensity = 2.2;
+                    // 👥 afterimages ringing the enemy
+                    if (!A.ghosts) {
+                        A.ghosts = [];
+                        for (let k = 0; k < 6; k++) {
+                            const gh = new THREE.Group();
+                            const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 9, 9), new THREE.MeshBasicMaterial({ color: iceBlue, transparent: true, opacity: 0.4 }));
+                            body.scale.set(1, 1.5, 0.7);
+                            body.position.y = 0.85;
+                            const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 9, 9), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0.45 }));
+                            head.position.y = 1.48;
+                            gh.add(body, head);
+                            gh.userData = { ang: (k / 6) * Math.PI * 2 };
+                            scene.add(gh);
+                            A.ghosts.push(gh);
+                        }
+                    }
+                    A.ghosts.forEach((gh, k) => {
+                        gh.visible = true;
+                        const a = gh.userData.ang + t * 2.2;
+                        const r = 1.7;
+                        gh.position.set(ex + Math.cos(a) * r, 0, battleCenter.z + Math.sin(a) * r);
+                        gh.rotation.y = -a + Math.PI / 2;
+                        gh.children.forEach((c) => (c.material.opacity = 0.42 * Math.min(1, dp * 2) * (1 - dp * 0.3)));
+                    });
+                    // 🌙 elegant slashes raining in — moon-shaped sword waves
+                    if (Math.random() < 0.85) {
+                        const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.2;
+                        burst(new THREE.Vector3(ex + Math.cos(a) * r, 0.4 + Math.random() * 1.8, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? moonW : iceBlue, 0.34);
+                    }
+                    if (Math.random() < 0.5)
+                        burst(new THREE.Vector3(ex + (Math.random() - 0.5) * 3, 0.3 + Math.random() * 2.5, battleCenter.z + (Math.random() - 0.5) * 2), petal, 0.3);
+                    // dozens of quick hits from the dance
+                    [0.15, 0.32, 0.5, 0.68].forEach((hp2, i) => {
+                        if (dp >= hp2 && A.mnHits <= i) {
+                            A.mnHits = i + 1;
+                            fireSlash(em.position, i % 2 ? moonW : iceBlue);
+                            G._camShake = Math.max(G._camShake || 0, 0.15);
+                            if (G.sfx)
+                                G.sfx.slash && G.sfx.slash();
+                        }
+                    });
+                }
+                // ─── everything freezes — the final giant crescent ───
+                else {
+                    const fp = (p - 0.72) / 0.28;
+                    if (A.ghosts)
+                        A.ghosts.forEach((gh) => (gh.visible = false));
+                    // reappear behind the enemy for the final cut
+                    char.position.set(ex + 1.0, 0, battleCenter.z);
+                    char.rotation.y = -Math.PI / 2;
+                    char.traverse((o) => { if (o.isMesh && o.material)
+                        o.material.opacity = Math.min(1, fp * 3); });
+                    const s = 1 - Math.pow(1 - Math.min(1, fp * 1.6), 3);
+                    armR.rotation.z = 3.12 - s * 4.2; // the great cleave
+                    armR.rotation.x = -0.4 + s * 0.8;
+                    char.rotation.z = 0.2 - s * 0.5;
+                    // 🌙 giant crescent moon blade
+                    if (!A.crescent) {
+                        A.crescent = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.6, 40, 1, Math.PI * 0.1, Math.PI * 1.0), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+                        A.crescent.position.set(em.position.x, 1.3, em.position.z + 0.3);
+                        A.crescent.rotation.z = -0.5;
+                        A.crescent.renderOrder = 999;
+                        oldFx(A.crescent, { quiet: true });
+                        scene.add(A.crescent);
+                    }
+                    A.crescent.material.opacity = Math.min(1, fp * 3) * (1 - Math.max(0, fp - 0.5) * 2);
+                    A.crescent.scale.setScalar(0.5 + fp * 1.2);
+                    A.crescent.rotation.z = -0.5 + fp * 0.8;
+                    if (!A.moonBoom && fp > 0.35) {
+                        A.moonBoom = true;
+                        if (G.sfx) {
+                            G.sfx.crit && G.sfx.crit();
+                            G.sfx.boom && G.sfx.boom();
+                        } // 💣 real explosion
+                        G._camShake = 0.6;
+                        // 💥 massive white-blue explosion + cherry blossom storm
+                        for (let k = 0; k < 22; k++)
+                            setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 3.5, 0.3 + Math.random() * 3, em.position.z + (Math.random() - 0.5) * 3.5), k % 3 === 0 ? moonW : k % 3 === 1 ? iceBlue : petal, 0.9 + Math.random() * 0.6), k * 18);
+                        spawnSkillFx("punchwave", em.position, deepBlue); // wind shockwave (v781: วงคลื่นลม ไม่ใช่พื้นแตก)
+                        if (em.userData.body)
+                            em.userData._stagger = 0.8;
+                    }
+                    // 🌸 blossom storm keeps swirling under the moonlight
+                    if (Math.random() < 0.7) {
+                        const a = t * 2 + Math.random() * 6.28, r = 0.8 + Math.random() * 2;
+                        burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.2 + Math.random() * 2.5, em.position.z + Math.sin(a) * r), petal, 0.32);
+                    }
+                    A.moon.material.opacity = 0.9 * (1 - fp * 0.5);
+                    A.moonLight.intensity = 2.2 * (1 - fp * 0.5);
+                    if (fp > 0.6 && scene.fog && G.biomeFog)
+                        scene.fog.color.lerp(G.biomeFog, 0.05);
+                }
+                // cleanup
+                if (p >= 1) {
+                    if (A.moon) {
+                        scene.remove(A.moon);
+                        disposeObj3D(A.moon);
+                        scene.remove(A.moonLight);
+                        disposeObj3D(A.moonLight);
+                        A.moon = null;
+                        A.moonLight = null;
+                    }
+                    if (A.ghosts) {
+                        A.ghosts.forEach((g2) => { scene.remove(g2); disposeObj3D(g2); });
+                        A.ghosts = null;
+                    }
+                    if (A.crescent) {
+                        scene.remove(A.crescent);
+                        disposeObj3D(A.crescent);
+                        A.crescent = null;
+                    }
+                }
+            }
+            else if (skId && (skId.indexOf("x_ken") === 0 || skId.indexOf("x_iai") === 0)) {
+                // ⚔️⚡ SAMURAI ADVANCED — ท่าเฉพาะแต่ละสกิล (เคนเซย์/จอมชักดาบ)
+                const bx = battleCenter.x - 1.3, ex = battleCenter.x + (G.enemyX || 1.3), EPl = em.position;
+                const sakura = 0xffc0d8, blade = 0xcfe0ff, white = 0xffffff, gold = 0xf5d24a, windG = 0xb8e8c0, bolt = 0x4a9ae8, deep = 0x2a4ad0, dpurp = 0x9a6ad0, demonR = 0xe0503a;
+                const showBody = (o) => { if (o.isMesh && o.material) {
+                    o.material.transparent = true;
+                    o.material.opacity = 1;
+                } };
+                // ── KENSEI ──
+                if (skId === "x_ken_1") { // ⚔️ ดาบไร้กระบวนท่า — ล่องหนฟันรอบตัวศัตรูไร้รูปแบบ ×5
+                    if (p < 0.15) {
+                        const vp = p / 0.15;
+                        char.traverse((o) => { if (o.isMesh && o.material) {
+                            o.material.transparent = true;
+                            o.material.opacity = Math.max(0.08, 1 - vp);
+                        } });
+                        if (Math.random() < 0.8)
+                            burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5), 0.3 + Math.random() * 1.4, battleCenter.z), Math.random() < 0.5 ? blade : sakura, 0.35);
+                    }
+                    else if (p < 0.85) {
+                        const sp = (p - 0.15) / 0.7, seg = Math.min(4, Math.floor(sp * 5)), a = seg / 5 * Math.PI * 2 + 0.6;
+                        char.traverse(showBody);
+                        char.position.set(ex + Math.cos(a) * 1.3, 0, battleCenter.z + Math.sin(a) * 1.3);
+                        char.rotation.y = -a;
+                        const sw = Math.sin(sp * Math.PI * 5);
+                        armR.rotation.z = 0.5 + sw * 2.2;
+                        if (A._kSeg !== seg) {
+                            A._kSeg = seg;
+                            fireSlash(EPl, seg % 2 ? white : blade);
+                            G._camShake = 0.22;
+                            for (let k = 0; k < 4; k++)
+                                burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 1.6, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? blade : sakura, 0.4);
+                        }
+                    }
+                    else {
+                        const rp = (p - 0.85) / 0.15;
+                        char.traverse(showBody);
+                        char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
+                        char.rotation.y = Math.PI / 2;
+                        armR.rotation.z = 0.12;
+                    }
+                }
+                else if (skId === "x_ken_2") { // 🌙 จันทร์เสี้ยวคู่ — กวาดดาบคลื่นจันทร์เสี้ยวไป-กลับ ×3
+                    char.position.x = bx + 0.3;
+                    char.rotation.y = Math.PI / 2;
+                    const wv = (p * 3) % 1, dir = Math.floor(p * 3) % 2 ? -1 : 1;
+                    armR.rotation.z = 1.4;
+                    armR.rotation.y = dir * (-1.1 + wv * 2.2);
+                    char.rotation.z = dir * Math.sin(wv * Math.PI) * 0.2;
+                    if (A._kSeg !== Math.floor(p * 3)) {
+                        A._kSeg = Math.floor(p * 3);
+                        fireSlash(EPl, blade);
+                        G._camShake = 0.3;
+                    }
+                    if (Math.random() < 0.9) {
+                        const cx = bx + 0.6 + wv * (EPl.x - bx - 0.6);
+                        burst(new THREE.Vector3(cx, 1.2 + dir * Math.sin(wv * Math.PI) * 0.8, battleCenter.z), Math.random() < 0.5 ? blade : 0xb0b8f0, 0.4);
+                    }
+                }
+                else if (skId === "x_ken_3") { // 🌪️ ลมดาบพันลี้ — หมุนตัวปั่นพายุใบมีดลม ×4
+                    char.position.x = bx + 0.5;
+                    char.rotation.y = Math.PI / 2 + p * Math.PI * 8;
+                    armR.rotation.z = 1.4;
+                    armR.rotation.x = 0.2;
+                    if (A._kSeg !== Math.floor(p * 4)) {
+                        A._kSeg = Math.floor(p * 4);
+                        fireSlash(EPl, windG);
+                        G._camShake = 0.24;
+                    }
+                    if (Math.random() < 0.92) {
+                        const a = t * 10 + Math.random() * 6.28, r = 0.8 + Math.random() * 1.4;
+                        burst(new THREE.Vector3(EPl.x + Math.cos(a) * r, 0.3 + Math.random() * 2, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? windG : blade, 0.4);
+                    }
+                }
+                else if (skId === "x_ken_4") { // 🗡️ เคนเซย์สังหาร — ท่าชักดาบลึก → พุ่งชักดาบครั้งเดียว รอยฟันทั่วร่าง
+                    if (p < 0.45) {
+                        const cp = p / 0.45;
+                        char.position.set(bx, -0.14 * cp, battleCenter.z);
+                        char.rotation.z = -0.3 * cp;
+                        armR.rotation.z = 0.12 - 1.2 * cp;
+                        armR.rotation.x = -0.9 * cp;
+                        if (legR.userData.knee)
+                            legR.userData.knee.rotation.x = cp * 0.5;
+                        if (Math.random() < 0.8) {
+                            const a = t * 8 + Math.random() * 6.28, r = 0.5 * (1 - cp) + 0.1;
+                            burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? gold : white, 0.3);
+                        }
+                    }
+                    else if (p < 0.62) {
+                        const cp = (p - 0.45) / 0.17, e = 1 - Math.pow(1 - cp, 4);
+                        char.position.set(bx + e * (ex + 1.0 - bx), -0.14 + e * 0.14, battleCenter.z);
+                        char.rotation.z = -0.3 + e * 0.7;
+                        armR.rotation.z = -1.1 + e * 3.6;
+                        if (G.dashGhost && e < 0.95 && char.position.x - (A._gx != null ? A._gx : -99) > 0.6) {
+                            A._gx = char.position.x;
+                            G.dashGhost(0xfff4d8, 0.38, 0.42);
+                        }
+                        if (e > 0.5 && !A._kHit) {
+                            A._kHit = true;
+                            fireSlash(EPl, gold);
+                            G._camShake = 0.7;
+                            for (let k = 0; k < 10; k++)
+                                setTimeout(() => burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 0.4 + Math.random() * 2.2, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? gold : white, 0.6 + Math.random() * 0.4), k * 22);
+                        }
+                    }
+                    else {
+                        const rp = (p - 0.62) / 0.38;
+                        char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
+                        char.rotation.z = 0.4 * (1 - rp);
+                        armR.rotation.z = 2.5 - rp * 2.4;
+                        if (rp < 0.5 && Math.random() < 0.5)
+                            burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 0.3 + Math.random() * 2, EPl.z), gold, 0.4);
+                    }
+                }
+                // ── IAIDO ──
+                else if (skId === "x_iai_1") { // ⚡ ชักดาบแรกพบ — ชักดาบดั่งสายฟ้า พุ่งทะลุครั้งเดียว
+                    if (p < 0.35) {
+                        const cp = p / 0.35;
+                        char.position.set(bx, 0, battleCenter.z);
+                        armR.rotation.z = 0.12 - cp * 1.0;
+                        armR.rotation.x = -0.8 * cp;
+                        char.rotation.z = -0.2 * cp;
+                        if (Math.random() < 0.85) {
+                            const a = t * 10 + Math.random() * 6.28, r = 0.5 * (1 - cp) + 0.08;
+                            burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? bolt : white, 0.28);
+                        }
+                    }
+                    else if (p < 0.6) {
+                        const cp = (p - 0.35) / 0.25, e = 1 - Math.pow(1 - cp, 4);
+                        char.position.set(bx + e * (ex + 1.0 - bx), 0, battleCenter.z);
+                        char.rotation.z = -0.2 + e * 0.5;
+                        armR.rotation.z = -0.9 + e * 3.4;
+                        if (e > 0.4 && !A._kHit) {
+                            A._kHit = true;
+                            fireSlash(EPl, white);
+                            spawnSkillFx("crossslash", EPl, white);
+                            G._camShake = 0.5;
+                        }
+                        if (G.dashGhost && e < 0.95 && char.position.x - (A._gx != null ? A._gx : -99) > 0.6) {
+                            A._gx = char.position.x;
+                            G.dashGhost(0xe6f2ff, 0.38, 0.45);
+                        }
+                    }
+                    else {
+                        const rp = (p - 0.6) / 0.4;
+                        char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
+                        char.rotation.z = 0.3 * (1 - rp);
+                        armR.rotation.z = 2.5 - rp * 2.4;
+                    }
+                }
+                else if (skId === "x_iai_2") { // 🌩️ ฟ้าแลบสองจังหวะ — ก้าวฟันฟ้าแลบลูกโซ่ ×4
+                    const seg = Math.min(3, Math.floor(p * 4)), local = (p * 4) % 1, dir = seg % 2 ? -1 : 1;
+                    char.position.x = bx + 0.3 + seg * 0.35;
+                    char.rotation.y = Math.PI / 2;
+                    armR.rotation.z = dir * (-0.8 + local * 3.0);
+                    armR.rotation.x = -0.3 + local * 0.6;
+                    char.rotation.z = dir * 0.12;
+                    if (A._kSeg !== seg) {
+                        A._kSeg = seg;
+                        fireSlash(EPl, seg % 2 ? gold : white);
+                        spawnSkillFx("crescent", new THREE.Vector3(EPl.x + (seg - 1.5) * 0.4, EPl.y, EPl.z), seg % 2 ? gold : white);
+                        if (G.dashGhost)
+                            G.dashGhost(0xe6f2ff, 0.3, 0.35);
+                        G._camShake = 0.3;
+                    }
+                    if (Math.random() < 0.85)
+                        burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2.2, 0.4 + Math.random() * 2.4, EPl.z + (Math.random() - 0.5) * 1.4), Math.random() < 0.5 ? bolt : gold, 0.4);
+                }
+                else if (skId === "x_iai_3") { // 👹 ดาบเทพลงทัณฑ์ — ชูดาบสู่ฟ้า อัญเชิญดาบเทพสายฟ้าฟันจากฟ้า
+                    char.position.x = bx + 0.4;
+                    char.rotation.y = Math.PI / 2;
+                    if (p < 0.5) {
+                        const cp = p / 0.5;
+                        armR.rotation.x = -2.6 * cp;
+                        armR.rotation.z = 0.15;
+                        char.rotation.z = -0.1 * cp;
+                        if (scene.fog)
+                            scene.fog.color.lerp(new THREE.Color(0x2a1420), 0.05);
+                        if (Math.random() < 0.7)
+                            burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5), 2.4 + Math.random() * 1.4, battleCenter.z), Math.random() < 0.5 ? demonR : bolt, 0.35);
+                    }
+                    else {
+                        const cp = (p - 0.5) / 0.5;
+                        armR.rotation.x = -2.6 + cp * 3.4;
+                        char.rotation.z = 0.12 * (1 - cp);
+                        if (cp < 0.2 && !A._kHit) {
+                            A._kHit = true;
+                            fireSlash(EPl, demonR);
+                            spawnSkillFx("crossslash", EPl, demonR);
+                            G._camShake = 0.7;
+                        }
+                        if (Math.random() < 0.9)
+                            burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 5.5 - ((cp * 2) % 1) * 5.5 + Math.random(), EPl.z + (Math.random() - 0.5) * 1.2), Math.random() < 0.5 ? demonR : bolt, 0.5 + Math.random() * 0.5);
+                        if (scene.fog && G.biomeFog)
+                            scene.fog.color.lerp(G.biomeFog, 0.04);
+                    }
+                }
+                else if (skId === "x_iai_4") { // 🌩️ อสนีบาตสุดท้าย — ท่าอัดพลังลึก → ชักดาบครั้งเดียว ฟ้าผ่าหมื่นสายพร้อมกัน
+                    if (p < 0.5) {
+                        const cp = p / 0.5;
+                        char.position.set(bx, -0.16 * cp, battleCenter.z);
+                        char.rotation.z = -0.34 * cp;
+                        armR.rotation.z = 0.12 - 1.3 * cp;
+                        armR.rotation.x = -1.0 * cp;
+                        if (legR.userData.knee)
+                            legR.userData.knee.rotation.x = cp * 0.55;
+                        if (scene.fog)
+                            scene.fog.color.lerp(new THREE.Color(0x181430), 0.06);
+                        if (Math.random() < 0.85) {
+                            const a = t * 9 + Math.random() * 6.28, r = 0.6 * (1 - cp) + 0.1;
+                            burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? dpurp : bolt, 0.3);
+                        }
+                    }
+                    else if (p < 0.66) {
+                        const cp = (p - 0.5) / 0.16, e = 1 - Math.pow(1 - cp, 4);
+                        char.position.set(bx + e * (ex + 1.0 - bx), -0.16 + e * 0.16, battleCenter.z);
+                        char.rotation.z = -0.34 + e * 0.74;
+                        armR.rotation.z = -1.2 + e * 3.8;
+                        if (G.dashGhost && e < 0.95 && char.position.x - (A._gx != null ? A._gx : -99) > 0.6) {
+                            A._gx = char.position.x;
+                            G.dashGhost(0xe6f2ff, 0.4, 0.45);
+                        }
+                        if (e > 0.4 && !A._kHit) {
+                            A._kHit = true;
+                            fireSlash(EPl, dpurp);
+                            try {
+                                spawnSkillFx("crossslash", EPl, 0xffffff);
+                                setTimeout(() => { try {
+                                    spawnSkillFx("crescent", EPl, dpurp);
+                                }
+                                catch (_) { } }, 160);
+                            }
+                            catch (_) { }
+                            G._camShake = 0.8;
+                            for (let k = 0; k < 16; k++) {
+                                const fx = EPl.x - 4 + (8 * k) / 15;
+                                setTimeout(() => { burst(new THREE.Vector3(fx, 0.4 + Math.random() * 3, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? dpurp : bolt, 0.7 + Math.random() * 0.5); }, k * 18);
+                            }
+                        }
+                    }
+                    else {
+                        const rp = (p - 0.66) / 0.34;
+                        char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
+                        char.rotation.z = 0.4 * (1 - rp);
+                        armR.rotation.z = 2.6 - rp * 2.5;
+                        if (rp < 0.6 && Math.random() < 0.6)
+                            burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 3, 0.3 + Math.random() * 2.4, EPl.z + (Math.random() - 0.5) * 1.6), Math.random() < 0.5 ? dpurp : bolt, 0.45);
+                        if (scene.fog && G.biomeFog)
+                            scene.fog.color.lerp(G.biomeFog, 0.05);
+                    }
+                }
+            }
+            else {
+                // ⚔️💨 SWIFT SLASH — iaido stance, wind gathers on the blade, one stepping diagonal draw-cut
+                const iceBlue = 0x9ad8f0, white = 0xffffff, petal = 0xffc0d8;
+                // ─── iaido stance: left hand grips the scabbard, blade glows white-blue, wind gathers ───
+                if (p < 0.34) {
+                    const cp = p / 0.34;
+                    char.position.set(battleCenter.x - 1.3, -cp * 0.1, battleCenter.z);
+                    char.rotation.z = -0.16 * cp;
+                    // 🤚 scabbard hand (left) pulls back at the hip — classic iaido
+                    armL.rotation.x = -0.15 - cp * 0.5;
+                    armL.rotation.z = -0.3 - cp * 0.3;
+                    if (armL.userData.elbow)
+                        armL.userData.elbow.rotation.x = -0.7 * cp;
+                    // sword hand settles on the hilt, coiled low
+                    armR.rotation.z = 0.12 + cp * 0.5;
+                    armR.rotation.x = -cp * 0.45;
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = cp * 0.35;
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = cp * 0.4;
+                    // 💨 blue wind spiralling onto the blade + white-blue glow
+                    if (Math.random() < 0.85) {
+                        const a = t * 6 + Math.random() * 6.28, r = 0.6 * (1 - cp) + 0.1;
+                        burst(new THREE.Vector3(char.position.x + 0.3 + Math.cos(a) * r * 0.6, 1.0 + Math.sin(a) * r, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? iceBlue : white, 0.26);
+                    }
+                    // 🌸 petals drifting in as the samurai focuses
+                    if (Math.random() < 0.3)
+                        burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5) * 2, 0.5 + Math.random() * 2, battleCenter.z + (Math.random() - 0.5) * 1.5), petal, 0.28);
+                }
+                // ─── step in and cut: one crisp diagonal draw-cut ───
+                else if (p < 0.62) {
+                    const s = 1 - Math.pow(1 - (p - 0.34) / 0.28, 4); // explosive, precise
+                    char.position.set(battleCenter.x - 1.3 + s * 1.15, -0.1 + s * 0.1, battleCenter.z); // instant step forward
+                    char.rotation.z = -0.16 + s * 0.42;
+                    armR.rotation.z = 0.62 - s * 2.4; // slash upper-right → lower-left
+                    armR.rotation.x = -0.45 + s * 1.0;
+                    armL.rotation.x = -0.65 + s * 0.4;
+                    armL.rotation.z = -0.6 + s * 0.4; // scabbard hand releases
+                    if (armL.userData.elbow)
+                        armL.userData.elbow.rotation.x = -0.7 * (1 - s);
+                    if (legL.userData.knee)
+                        legL.userData.knee.rotation.x = 0.35 * (1 - s);
+                    if (legR.userData.knee)
+                        legR.userData.knee.rotation.x = 0.4 * (1 - s);
+                    // ✨ flowing ribbon of light that sweeps along with the blade
+                    if (!A.slashArc) {
+                        A.slashArc = [];
+                        // 3 nested arcs: bright core + two softer echoes = a rippling, flowing look
+                        for (let k = 0; k < 3; k++) {
+                            const arc = new THREE.Mesh(new THREE.RingGeometry(1.0 + k * 0.16, 1.3 + k * 0.16, 36, 1, Math.PI * 0.1, Math.PI * 0.85), new THREE.MeshBasicMaterial({ color: k === 0 ? white : iceBlue, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+                            arc.position.set(em.position.x - 0.35, 1.25, em.position.z + 0.3 - k * 0.02);
+                            arc.rotation.z = -0.95; // diagonal, matching the cut
+                            arc.renderOrder = 999;
+                            scene.add(arc);
+                            A.slashArc.push(arc);
+                        }
+                    }
+                    A.slashArc.forEach((arc, k) => {
+                        const lead = Math.max(0, s - k * 0.09); // each echo lags slightly = flowing tail
+                        // the arc "unfurls" as the blade travels
+                        arc.scale.set(Math.min(1, lead * 1.5), Math.min(1, lead * 1.5), 1);
+                        arc.rotation.z = -0.95 + lead * 0.5;
+                        // ✨ shimmer — opacity ripples so the light looks alive
+                        const shimmer = 0.75 + Math.sin(t * 30 + k * 1.6) * 0.25;
+                        arc.material.opacity = (k === 0 ? 0.95 : 0.5) * lead * shimmer * (1 - Math.max(0, s - 0.75) * 3);
+                    });
+                    // 🌸 petals scattered by the cut
+                    if (Math.random() < 0.6)
+                        burst(new THREE.Vector3(char.position.x + Math.random() * 2, 0.4 + Math.random() * 1.8, battleCenter.z + (Math.random() - 0.5) * 1.2), petal, 0.3);
+                }
+                // ─── follow-through: hold the finish, blossoms settle, step back ───
+                else {
+                    const rp = (p - 0.62) / 0.38;
+                    char.position.set(battleCenter.x - 0.15 - rp * 1.15, 0, battleCenter.z);
+                    char.rotation.z = 0.26 * (1 - rp);
+                    armR.rotation.z = -1.78 + rp * 1.9;
+                    armR.rotation.x = 0.55 - rp * 0.55;
+                    armL.rotation.x = -0.25 + rp * 0.25;
+                    armL.rotation.z = -0.2 + rp * 0.08;
+                    if (armL.userData.elbow)
+                        armL.userData.elbow.rotation.x = 0;
+                    // ✨ the light ribbon shimmers out
+                    if (A.slashArc)
+                        A.slashArc.forEach((arc, k) => {
+                            const shimmer = 0.7 + Math.sin(t * 24 + k * 1.6) * 0.3;
+                            arc.material.opacity = Math.max(0, (k === 0 ? 0.9 : 0.45) * (1 - rp * 1.8) * shimmer);
+                            arc.scale.multiplyScalar(1.006); // drifts outward as it fades
+                        });
+                    if (rp < 0.6 && Math.random() < 0.5)
+                        burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2, 0.4 + Math.random() * 1.8, em.position.z + (Math.random() - 0.5) * 1.5), petal, 0.28);
+                }
+                if (p >= 1 && A.slashArc) {
+                    A.slashArc.forEach((a2) => { scene.remove(a2); disposeObj3D(a2); });
+                    A.slashArc = null;
+                }
+            }
+        };
         const asnHit = (S, i, B) => {
             const n = B.hits.length, tgt = wilds.indexOf(S.focus) >= 0 ? S.focus : null;
+            if (S.sam) { // ⚔️ ซามูไร — รอยฟัน/จุดปะทะแบบเดียวกับต่อสู้เดี่ยว
+                try {
+                    fireSlash(new THREE.Vector3(S.tp.x, 1.0, S.tp.z), S.col);
+                    spawnSkillFx(S.fk || "snipe", S.tp, S.col);
+                }
+                catch (e) { }
+                G._hitStop = Math.max(G._hitStop || 0, 0.06);
+                G._camShake = Math.max(G._camShake || 0, 0.3);
+            }
+            if (B.line) { // ⚔️ พุ่งทะลุ — ทุกตัวในแนวจากจุดเริ่มถึงจุดหยุดหลังเป้าโดนฟัน
+                const a = S.frame.localToWorld(new THREE.Vector3(-1.4, 0, 0)), b2 = S.frame.localToWorld(new THREE.Vector3(1.3 + 0.75, 0, 0));
+                const vx = b2.x - a.x, vz = b2.z - a.z, L2 = vx * vx + vz * vz || 1;
+                let g = [];
+                for (const m of wilds) {
+                    if (m.userData.shy > 0 || (m.userData.whp != null && m.userData.whp <= 0))
+                        continue;
+                    const u = ((m.position.x - a.x) * vx + (m.position.z - a.z) * vz) / L2;
+                    if (u < -0.05 || u > 1.1)
+                        continue;
+                    if (Math.hypot(m.position.x - (a.x + vx * u), m.position.z - (a.z + vz * u)) > 1.5)
+                        continue;
+                    g.push(m);
+                }
+                if (!g.length && tgt)
+                    g = [tgt];
+                g.forEach((m) => { S.applyDmg(m, 1 / n); if (m !== tgt) {
+                    try {
+                        spawnSkillFx("crossslash", m.position, 0xffffff);
+                    }
+                    catch (e) { }
+                } });
+                return;
+            }
             if (B.aoe) {
                 let g = wildsInRadius(S.tp.x, S.tp.z, B.aoe);
                 if (!g.length && tgt)
@@ -72346,7 +73235,7 @@ function CherryAdventure() {
                 catch (e) { }
             } // ☠️ หมอกพิษจริงของโลกกว้าง
         };
-        const startAsnCast = (sk, focus, applyDmg, col) => {
+        const startAsnCast = (sk, focus, applyDmg, col, sam) => {
             const tp = focus.position.clone();
             const dx = tp.x - char.position.x, dz = tp.z - char.position.z, d = Math.hypot(dx, dz) || 1;
             const fx = dx / d, fz = dz / d, yaw0 = Math.atan2(dx, dz);
@@ -72359,7 +73248,8 @@ function CherryAdventure() {
             const mats = new Map();
             char.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && !mats.has(o.material))
                 mats.set(o.material, { o: o.material.opacity, tr: o.material.transparent }); });
-            const S = { asn: true, sk, col, focus, applyDmg, tp, yaw0, frame, mats, t: 0, dur: ASN_BASE[sk.id].dur, hitN: 0, A: { skill: sk },
+            const TB = sam ? SAM_BASE : ASN_BASE;
+            const S = { asn: true, sam: !!sam, tb: TB, anim: sam ? samBaseAnim : asnBaseAnim, fk: worldFxFor(sk), sk, col, focus, applyDmg, tp, yaw0, frame, mats, t: 0, dur: TB[sk.id].dur, hitN: 0, A: { skill: sk },
                 off: new THREE.Vector3(char.position.x - (tp.x - fx * 2.6), 0, char.position.z - (tp.z - fz * 2.6)), // ระยะจริงต่างจากในสนาม → ค่อย ๆ ชดเชยช่วงต้นท่า
                 fog0: scene.fog ? scene.fog.color.clone() : null, mcParent: magicCircle.parent };
             S.vChar = { position: new THREE.Vector3(-1.3, 0, 0), rotation: { x: 0, y: Math.PI / 2, z: 0 }, traverse: (fn) => char.traverse(fn) };
@@ -72368,6 +73258,7 @@ function CherryAdventure() {
             magicCircle.visible = false;
             S.X = { char: S.vChar, em: S.vEm, battleCenter: new THREE.Vector3(0, 0, 0), magicCircle,
                 burst: (v, c, y) => burst(toW(v), c, y), fireSlash: (v, c) => fireSlash(toW(v), c),
+                spawnSkillFx: (k, v, c) => { const w = toW({ x: v.x, y: v.y || 0, z: v.z }); return spawnSkillFx(k, w, c); },
                 scene: { add: (o) => frame.add(o), remove: (o) => frame.remove(o), fog: scene.fog } };
             G._skCast = S;
             G._asnLive = S;
@@ -72382,10 +73273,10 @@ function CherryAdventure() {
             const ex0 = G.enemyX;
             G.enemyX = 1.3; // ตำแหน่งเป้าในเวทีจำลอง (ค่าจากศึกก่อนหน้าไม่ให้ปน)
             try {
-                asnBaseAnim(S.sk.id, p, performance.now() / 1000, S.A, S.X);
+                S.anim(S.sk.id, p, performance.now() / 1000, S.A, S.X);
             }
             catch (e) {
-                console.warn("asn anim", e);
+                console.warn("stage anim", e);
             }
             G.enemyX = ex0;
             if (p >= 1)
@@ -72394,7 +73285,7 @@ function CherryAdventure() {
             const camQ = camera.getWorldQuaternion(new THREE.Quaternion()), inv = S.frame.quaternion.clone().invert();
             const bb = (o, roll) => { o.quaternion.copy(inv).multiply(camQ); if (roll)
                 o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll)); };
-            [S.A.xBars, S.A.sxBars].forEach((arr) => arr && arr.forEach((o) => { if (o.userData.roll == null)
+            [S.A.xBars, S.A.sxBars, S.A.crossBars, S.A.slashArc, S.A.crescent ? [S.A.crescent] : null, S.A.moon ? [S.A.moon] : null].forEach((arr) => arr && arr.forEach((o) => { if (o.userData.roll == null)
                 o.userData.roll = o.rotation.z; bb(o, o.userData.roll); }));
             if (magicCircle.visible && magicCircle.parent === S.frame)
                 bb(magicCircle, 0);
@@ -72407,7 +73298,7 @@ function CherryAdventure() {
             char.rotation.y = S.yaw0 + (V.rotation.y - Math.PI / 2);
             char.rotation.z = V.rotation.z || 0;
             yaw = char.rotation.y;
-            const B = ASN_BASE[S.sk.id];
+            const B = S.tb[S.sk.id];
             while (S.hitN < B.hits.length && p >= B.hits[S.hitN]) {
                 asnHit(S, S.hitN, B);
                 S.hitN++;
@@ -72423,7 +73314,7 @@ function CherryAdventure() {
                 const ex0 = G.enemyX;
                 G.enemyX = 1.3;
                 try {
-                    asnBaseAnim(S.sk.id, 1, performance.now() / 1000, S.A, S.X);
+                    S.anim(S.sk.id, 1, performance.now() / 1000, S.A, S.X);
                 }
                 catch (e) { }
                 G.enemyX = ex0;
@@ -72487,7 +73378,7 @@ function CherryAdventure() {
                 return;
             }
             const aoe = isAoeSkill(sk);
-            const fk0 = worldFxFor(sk), arch0 = skillArch(sk, fk0);
+            const fkR = worldFxFor(sk, true), fk0 = worldFxFor(sk), arch0 = skillArch(sk, fkR); // ท่าทางยึดตามชนิดเดิม · เอฟเฟคตามธีม
             const advFx = sk.id && sk.id.indexOf("x_") === 0; // 🌟 สกิลขั้นสูง/ขั้น 4 — วงเวท + จุดปะทะแบบเดียวกับในสนามรบ
             // 🥷 ประหารเงา = ท่าระยะไกล — เล็งได้ไกลกว่าสกิลประชิดของนักฆ่ามาก
             const focus = nearestWild(worldRange() + (arch0 === "shadow3" ? 8 : arch0 === "knives" ? 5 : aoe ? 3 : 2));
@@ -72527,7 +73418,7 @@ function CherryAdventure() {
             G.player.mp -= cost;
             G.startCd(sk); // ⏳ begin cooldown
             // 💫☠️🚀 ทุกดาเมจที่เกิดจากสกิลนี้ (ช่วงท่า ~2.5 วิ) ติดสถานะตามสกิล — สตัน/มึน/พิษ/ทุบลอย
-            G._stSk = { sk, until: performance.now() + 2500, heavy: fk0 === "quake" || fk0 === "bash" || (sk.mult || 0) >= 2.3 };
+            G._stSk = { sk, until: performance.now() + 2500, heavy: fkR === "quake" || fkR === "bash" || (sk.mult || 0) >= 2.3 };
             char.rotation.y = Math.atan2(focus.position.x - char.position.x, focus.position.z - char.position.z);
             if (G.sfx && G.sfx.skill)
                 G.sfx.skill(); // ✨ เสียงร่ายสกิลในโลกกว้าง
@@ -72558,6 +73449,13 @@ function CherryAdventure() {
             if (G.cls === "assassin" && !G.heroId && ASN_BASE[sk.id]) {
                 G._stSk.until = performance.now() + ASN_BASE[sk.id].dur * 1000 + 600; // สถานะ (เลือดไหล/พิษ) ติดครบทุกจังหวะ
                 startAsnCast(sk, focus, applyDmg, col);
+                syncPlayer();
+                return;
+            }
+            // ⚔️ v781 ซามูไร: ท่าสกิลพื้นฐานในโลกกว้าง = ท่าเดียวกับตอนต่อสู้เดี่ยว
+            if (G.cls === "samurai" && !G.heroId && SAM_BASE[sk.id]) {
+                G._stSk.until = performance.now() + SAM_BASE[sk.id].dur * 1000 + 600;
+                startAsnCast(sk, focus, applyDmg, col, true);
                 syncPlayer();
                 return;
             }
@@ -73273,6 +74171,40 @@ function CherryAdventure() {
                 toast(`${sk.emoji || "🐒"} ${sk.name} — เข่าคู่ถวายแหวน ${group.length} ตัว! ฟื้น +${hl9}`);
             };
             // ⚡ ชักดาบแรกพบ — วาบเดียวเปิดศึก สตัน + คริสูง
+            // ⚔️ v781 ชักดาบพุ่งทะลุ (ไม่มีสายฟ้า) — ทุกตัวที่อยู่ในแนวที่พุ่งผ่านโดนฟัน · รอยฟันปะทุตามหลัง
+            const iaiDashFire = arch !== "iai" ? null : () => {
+                const S2 = G._skCast || {}, x0 = S2.sx != null ? S2.sx : char.position.x, z0 = S2.sz != null ? S2.sz : char.position.z;
+                const vx = char.position.x - x0, vz = char.position.z - z0, L2 = vx * vx + vz * vz;
+                const hit = [];
+                if (L2 > 0.25)
+                    for (const m of wilds) {
+                        if (m.userData.shy > 0 || isArenaFoe(m) || offScope(m))
+                            continue;
+                        const u = ((m.position.x - x0) * vx + (m.position.z - z0) * vz) / L2;
+                        if (u < -0.08 || u > 1.12)
+                            continue;
+                        if (Math.hypot(m.position.x - (x0 + vx * u), m.position.z - (z0 + vz * u)) > 1.5)
+                            continue;
+                        hit.push(m);
+                    }
+                if (!hit.length && wilds.indexOf(focus) >= 0)
+                    hit.push(focus);
+                hit.forEach((m, i) => {
+                    applyDmg(m);
+                    if (sk.stun && Math.random() < 0.35)
+                        m.userData.frzT = Math.max(m.userData.frzT || 0, 1.0); // 💫 โอกาสสตัน
+                    monGlow(m, 0xeaf4ff, 0.9);
+                    if (m !== focus)
+                        hfAt("crossslash", m.position.x, m.position.z, 0xffffff, 0.05 + i * 0.06);
+                    hfAt("crescent", m.position.x, m.position.z, 0xffffff, 0.16 + i * 0.06);
+                });
+                if (G.speedLines)
+                    G.speedLines(460);
+                G._camShake = Math.max(G._camShake || 0, 0.38);
+                G._hitStop = Math.max(G._hitStop || 0, 0.06);
+                if (hit.length > 1)
+                    toast(`${sk.emoji || "⚔️"} ${sk.name} — ฟันผ่าน ${hit.length} ตัว!`);
+            };
             const iaiFirstFire = arch !== "iaifirst" ? null : () => {
                 const dyA = char.rotation.y;
                 spawnIaiFlash(dyA, col, 5.8);
@@ -73295,6 +74227,24 @@ function CherryAdventure() {
                 toast(`${sk.emoji || "⚡"} ${sk.name} — ชักดาบเปิดศึก ${line.length} ตัว!`);
             };
             // 🌩️ ฟ้าแลบสองจังหวะ — ฟ้าแลบลูกโซ่ ×4 สตัน + ลดความเร็วโจมตี
+            // ⚔️ v781 ฟันต่อเนื่องไล่ทีละตัว (แทนสายฟ้าลูกโซ่ของซามูไร) — รอยฟันภาพวาด + เงาความเร็ว แล้วค่อยลงดาเมจตามจังหวะ
+            const slashChain = (nodes, c2, onNode) => {
+                if (G.dashGhost)
+                    G.dashGhost(0xe6f2ff, 0.32, 0.4);
+                nodes.forEach((nd, i) => setTimeout(() => {
+                    if (G.mode !== "explore")
+                        return;
+                    try {
+                        spawnSkillFx(i % 2 ? "crescent" : "crossslash", { x: nd.x, z: nd.z }, i % 2 ? c2 : 0xffffff);
+                    }
+                    catch (_) { }
+                    try {
+                        if (onNode)
+                            onNode(i, nd);
+                    }
+                    catch (_) { }
+                }, 40 + i * 90));
+            };
             const twinBoltFire = arch !== "twinbolt" ? null : (idx) => {
                 const at = focus.position;
                 let chain = wildsInRadius(at.x, at.z, 5.2);
@@ -73307,7 +74257,7 @@ function CherryAdventure() {
                 const nodes = [{ x: start.position.x, y: 1.05, z: start.position.z }];
                 chain.forEach((m) => { if (m !== start)
                     nodes.push({ x: m.position.x, y: 1.05, z: m.position.z }); });
-                spawnBoltChain(nodes, idx % 2 ? 0xffffff : col, (i5, nd) => {
+                slashChain(nodes, idx % 2 ? 0xffffff : col, (i5, nd) => {
                     wildsInRadius(nd.x, nd.z, 1.9).forEach((m) => {
                         applyDmg(m, 1 / 4 / Math.max(1, nodes.length));
                         m.userData.frzT = Math.max(m.userData.frzT || 0, 1.1); // ⚡ สตันสั้นๆ
@@ -73319,7 +74269,7 @@ function CherryAdventure() {
                 });
                 G._camShake = Math.max(G._camShake || 0, idx >= 3 ? 0.4 : 0.18);
                 if (idx === 0)
-                    toast(`${sk.emoji || "🌩️"} ${sk.name} — ฟ้าแลบลูกโซ่ ×4 · ตีช้าลง!`);
+                    toast(`${sk.emoji || "⚔️"} ${sk.name} — ก้าวฟันต่อเนื่อง ×4 · ตีช้าลง!`);
             };
             // 👹 ดาบเทพลงทัณฑ์ — ดาบยักษ์ฟันจากฟ้า AoE ทุ่มลอย + ทำลายเกราะ
             const godBladeFire = arch !== "godblade" ? null : () => {
@@ -73364,15 +74314,21 @@ function CherryAdventure() {
                         burst(new THREE.Vector3(m.position.x, 1.05, m.position.z), col, 1.0);
                     });
                 };
-                group.slice(0, 8).forEach((m, i6) => spawnLightPillar(m.position.x, m.position.z, col, i6 * 0.035, (hx, hz) => hitOnce(hx, hz, 1 / Math.max(1, Math.min(8, group.length)))));
-                for (let k = 0; k < 8; k++) { // 🌩️ สายฟ้าเสริมกระจายทั่ววง
-                    const a22 = Math.random() * Math.PI * 2, rr = 1.6 + Math.random() * 4.4;
-                    spawnLightPillar(cxf + Math.cos(a22) * rr, czf + Math.sin(a22) * rr, k % 2 ? 0xffffff : col, 0.05 + Math.random() * 0.3, null);
+                if (G.dashGhost)
+                    G.dashGhost(0xe6f2ff, 0.4, 0.45);
+                group.slice(0, 8).forEach((m, i6) => { const hx = m.position.x, hz = m.position.z; setTimeout(() => { if (G.mode !== "explore")
+                    return; try {
+                    spawnSkillFx("crossslash", { x: hx, z: hz }, 0xffffff);
+                }
+                catch (_) { } hitOnce(hx, hz, 1 / Math.max(1, Math.min(8, group.length))); }, 60 + i6 * 45); }); // ⚔️ v781 รอยฟันไขว้ลงทุกตัวพร้อมกัน (เดิมเป็นเสาฟ้าผ่า)
+                for (let k = 0; k < 6; k++) { // 🌸 รอยฟันเสี้ยวจันทร์กระจายทั่ววง
+                    const a22 = Math.random() * Math.PI * 2, rr = 1.6 + Math.random() * 4.0;
+                    hfAt("crescent", cxf + Math.cos(a22) * rr, czf + Math.sin(a22) * rr, k % 2 ? 0xffffff : col, 0.08 + Math.random() * 0.3);
                 }
                 spawnHolyRing(cxf, czf, 0x9a6ad0, 6.0);
                 G._camShake = Math.max(G._camShake || 0, 0.75);
                 G._hitStop = Math.max(G._hitStop || 0, 0.1);
-                toast(`${sk.emoji || "🌩️"} ${sk.name} — ฟ้าผ่าหมื่นสาย! เจาะเกราะ ${Math.min(8, group.length)} ตัว`);
+                toast(`${sk.emoji || "⚔️"} ${sk.name} — รอยฟันหมื่นสาย! เจาะเกราะ ${Math.min(8, group.length)} ตัว`);
             };
             // ☕ กาแฟช็อตคู่ — กระดกดื่มแล้วพุ่งชน เร่งความเร็ว + หลบหลีก + ฟื้นพลัง
             const coffeeDashFire = arch !== "coffeedash" ? null : () => {
@@ -75410,6 +76366,10 @@ function CherryAdventure() {
                 else if (arch === "hanumanknee") {
                     if (hanumanFire)
                         hanumanFire(); // 🐒 เข่าคู่ถวายแหวน + ดูด HP
+                }
+                else if (arch === "iai") {
+                    if (iaiDashFire)
+                        iaiDashFire(); // ⚔️ v781 ชักดาบพุ่งทะลุทั้งแนว
                 }
                 else if (arch === "iaifirst") {
                     if (iaiFirstFire)
@@ -90207,8 +91167,9 @@ function CherryAdventure() {
                                 const dd = Math.hypot(ddx, ddz) || 1;
                                 // 🥷 ลอบสังหารพุ่งทะลุไปโผล่ "หลัง" เป้า · ท่าอื่นหยุดหน้ามอนสเตอร์ ~1.15 หน่วย (พุ่งไกลสุด 7)
                                 const travel = arch === "backstab" ? Math.min(dd + 1.15, 8)
-                                    : (arch === "skyleap" || arch === "meteordive" || arch === "titanstomp" || arch === "flyknee" || arch === "hanumanknee") ? Math.max(0, Math.min(dd - 0.4, 8)) // 🐉🦿 ดิ่ง/กระทืบลงคร่อมตัวเป้า
-                                        : Math.max(0, Math.min(dd - 1.15, 7));
+                                    : arch === "iai" ? Math.min(dd + 1.7, 8.5) // ⚔️ v781 ชักดาบพุ่งทะลุผ่านเป้าไปหยุดด้านหลัง
+                                        : (arch === "skyleap" || arch === "meteordive" || arch === "titanstomp" || arch === "flyknee" || arch === "hanumanknee") ? Math.max(0, Math.min(dd - 0.4, 8)) // 🐉🦿 ดิ่ง/กระทืบลงคร่อมตัวเป้า
+                                            : Math.max(0, Math.min(dd - 1.15, 7));
                                 S.tx = (ddx / dd) * travel;
                                 S.tz = (ddz / dd) * travel;
                                 char.rotation.y = Math.atan2(ddx, ddz); // หันหน้าเข้าหาเป้าก่อนพุ่ง
@@ -90278,7 +91239,12 @@ function CherryAdventure() {
                             const dvCol = arch === "meteordive" ? 0xff7a2a : arch === "skyleap" ? 0xffb04a : S.col; // 🐉☄️ ท่าดิ่งจากฟ้าทิ้งหางไฟ
                             if (S.ghT <= 0 && (S.tx || S.tz)) {
                                 S.ghT = 0.035;
-                                spawnBodyGhost(0.24, dvCol);
+                                if (arch === "iai" && G.dashGhost) {
+                                    S.ghT = 0.022;
+                                    G.dashGhost(0xe6f2ff, 0.34, 0.45);
+                                }
+                                else
+                                    spawnBodyGhost(0.24, dvCol);
                             } // ③ เงาซ้อนทั้งตัว
                         }
                         // ✨ วงเวทย์ + ประกายพลังหดเข้าหาตัว (เฉพาะช่วงสะสม)
@@ -97421,8 +98387,10 @@ function CherryAdventure() {
                                             burst(new THREE.Vector3(ex + (Math.random() - 0.5) * 0.9, 4.0, battleCenter.z), dark, 0.85);
                                         if (p > 0.35 && Math.random() < 0.85)
                                             burst(new THREE.Vector3(ex + (Math.random() - 0.5) * 2.4, 0.3 + Math.random() * 2.4, battleCenter.z + (Math.random() - 0.5) * 2), Math.random() < 0.5 ? purple : neon, 0.5);
-                                        if (p > 0.42 && p < 0.5)
-                                            spawnSkillFx("bolt", em.position, purple);
+                                        if (p > 0.42 && p < 0.5 && !A._eclFx) {
+                                            A._eclFx = true;
+                                            spawnSkillFx("shadow", em.position, purple);
+                                        }
                                         G._camShake = Math.max(G._camShake || 0, 0.3);
                                     }
                                 }
@@ -97960,7 +98928,7 @@ function CherryAdventure() {
                                             char.rotation.z = -0.15 + cp * 0.3;
                                             if (cp > 0.2 && !A._lHit) {
                                                 A._lHit = true;
-                                                spawnSkillFx("bolt", EPl, voidP);
+                                                spawnSkillFx("icespear", EPl, voidP);
                                                 G._camShake = 0.4;
                                             }
                                             if (cp > 0.2 && Math.random() < 0.8) {
@@ -98305,7 +99273,7 @@ function CherryAdventure() {
                                             char.rotation.z = -cp * 0.12;
                                             if (cp < 0.15 && !A._cHit) {
                                                 A._cHit = true;
-                                                spawnSkillFx("bolt", EP, err);
+                                                spawnSkillFx("pixel", EP, err);
                                                 G._camShake = 0.6;
                                             }
                                             if (Math.random() < 0.9)
@@ -99372,725 +100340,7 @@ function CherryAdventure() {
                                 }
                             }
                             else if (cls === "samurai") {
-                                const skId = A.skill ? A.skill.id : null;
-                                // ⚔️ katana held at the kenjutsu stance angle (no snap between idle and attacking)
-                                wand.position.set(0.05, -0.52, 0.14);
-                                wand.rotation.set(1.74, 0.12, -0.08);
-                                char.position.x = battleCenter.x - 1.3; // ⚔️ stand firm, only the body & katana move
-                                const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-                                const easeIn = (x) => x * x * x;
-                                if (skId === "k_double") {
-                                    // 🌸⚔️ TWIN SKY BLOSSOM — dash in, horizontal cut then vertical cut forming a glowing cross
-                                    const skyBlue = 0x7ab8e8, white = 0xffffff, petal = 0xffc0d8;
-                                    const ex = battleCenter.x + (G.enemyX || 1.3);
-                                    if (A.tsHits == null)
-                                        A.tsHits = 0;
-                                    // build the cross (one horizontal bar + one vertical bar) once
-                                    if (!A.crossBars) {
-                                        A.crossBars = [];
-                                        for (const rot of [0, Math.PI / 2]) { // horizontal, then vertical
-                                            const bar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.13, 0.13), new THREE.MeshBasicMaterial({ color: skyBlue, transparent: true, opacity: 0, depthWrite: false }));
-                                            bar.position.set(em.position.x, 1.2, em.position.z + 0.25);
-                                            bar.rotation.z = rot;
-                                            bar.renderOrder = 999;
-                                            scene.add(bar);
-                                            A.crossBars.push(bar);
-                                        }
-                                    }
-                                    // ─── dash toward the enemy ───
-                                    if (p < 0.2) {
-                                        const dp = p / 0.2;
-                                        const e = 1 - Math.pow(1 - dp, 3);
-                                        char.position.set(battleCenter.x - 1.3 + e * 1.3, 0, battleCenter.z);
-                                        char.rotation.z = 0.12 * e;
-                                        armR.rotation.z = 0.12 + e * 1.3;
-                                        armR.rotation.y = -e * 1.1; // wind up for the horizontal cut
-                                        armR.rotation.x = 0.3;
-                                        armL.rotation.x = -0.4;
-                                        for (let k = 0; k < 2; k++)
-                                            burst(new THREE.Vector3(char.position.x - 0.3 - k * 0.3, 0.9 + Math.random() * 0.5, battleCenter.z), k ? skyBlue : petal, 0.28);
-                                    }
-                                    // ─── slash 1: HORIZONTAL ───
-                                    else if (p < 0.46) {
-                                        const s = 1 - Math.pow(1 - (p - 0.2) / 0.26, 4);
-                                        char.position.set(battleCenter.x, 0, battleCenter.z);
-                                        armR.rotation.z = 1.42; // blade held level
-                                        armR.rotation.y = -1.1 + s * 2.2; // sweep across horizontally
-                                        armR.rotation.x = 0.3;
-                                        char.rotation.z = 0.12 - s * 0.24;
-                                        A.crossBars[0].material.opacity = s > 0.4 ? 0.95 : 0;
-                                        A.crossBars[0].scale.x = Math.min(1, s * 1.8);
-                                        for (let k = 0; k < 2; k++)
-                                            burst(new THREE.Vector3(em.position.x - 0.8 + s * 1.6, 1.2 + (Math.random() - 0.5) * 0.3, em.position.z), k ? skyBlue : white, 0.32);
-                                        if (s > 0.6 && A.tsHits <= 0) {
-                                            A.tsHits = 1;
-                                            fireSlash(em.position, skyBlue);
-                                            G._camShake = Math.max(G._camShake || 0, 0.22);
-                                            burst(em.position, white, 1.2); // bright flash
-                                            if (G.sfx)
-                                                G.sfx.slash && G.sfx.slash();
-                                        }
-                                    }
-                                    // ─── slash 2: VERTICAL (completes the cross) ───
-                                    else if (p < 0.74) {
-                                        const s = 1 - Math.pow(1 - (p - 0.46) / 0.28, 4);
-                                        char.position.set(battleCenter.x, 0, battleCenter.z);
-                                        armR.rotation.y = 0;
-                                        armR.rotation.z = 2.9 - s * 4.0; // cleave straight down
-                                        armR.rotation.x = -0.3 + s * 0.6;
-                                        char.rotation.z = -0.12 + s * 0.2;
-                                        A.crossBars[0].material.opacity = 0.95;
-                                        A.crossBars[1].material.opacity = s > 0.4 ? 0.95 : 0;
-                                        A.crossBars[1].scale.x = Math.min(1, s * 1.8);
-                                        for (let k = 0; k < 2; k++)
-                                            burst(new THREE.Vector3(em.position.x, 2.2 - s * 1.8, em.position.z), k ? skyBlue : white, 0.32);
-                                        if (s > 0.6 && A.tsHits <= 1) {
-                                            A.tsHits = 2;
-                                            fireSlash(em.position, white);
-                                            G._camShake = Math.max(G._camShake || 0, 0.35);
-                                            burst(em.position, white, 1.5); // second bright flash
-                                            if (G.sfx)
-                                                G.sfx.crit && G.sfx.crit();
-                                            // 🌸 petal explosion outward
-                                            for (let k = 0; k < 12; k++)
-                                                setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.4, 0.4 + Math.random() * 2, em.position.z + (Math.random() - 0.5) * 2.4), k % 2 ? petal : skyBlue, 0.5 + Math.random() * 0.4), k * 16);
-                                        }
-                                    }
-                                    // ─── the cross flares, blossoms swirl, step back ───
-                                    else {
-                                        const rp = (p - 0.74) / 0.26;
-                                        char.position.set(battleCenter.x - rp * 1.3, 0, battleCenter.z);
-                                        char.rotation.z = 0.08 * (1 - rp);
-                                        armR.rotation.z = -1.1 + rp * 1.22;
-                                        armR.rotation.x = 0.3 - rp * 0.18;
-                                        armR.rotation.y = 0;
-                                        armL.rotation.x = -0.4 + rp * 0.4;
-                                        A.crossBars.forEach((b) => { b.material.opacity = Math.max(0, 0.95 - rp * 1.5); b.scale.y = 1 + rp * 4; });
-                                        // 🌸 cherry blossoms swirling around the enemy
-                                        if (Math.random() < 0.7) {
-                                            const a = t * 3 + Math.random() * 6.28, r = 0.8 + Math.random() * 1.2;
-                                            burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.3 + Math.random() * 2, em.position.z + Math.sin(a) * r), petal, 0.3 * (1 - rp * 0.5));
-                                        }
-                                    }
-                                    if (p >= 1 && A.crossBars) {
-                                        A.crossBars.forEach((b) => { scene.remove(b); disposeObj3D(b); });
-                                        A.crossBars = null;
-                                    }
-                                }
-                                else if (skId === "k_iai") {
-                                    // ⚡⚔️ THUNDER DRAW — iaijutsu: silence, lightning gathers, one draw, then the cut erupts
-                                    const bolt = 0x4a9ae8, white = 0xdff0ff, deep = 0x2a4ad0;
-                                    // ─── eyes closed, silence, lightning gathers, the field darkens ───
-                                    if (p < 0.4) {
-                                        const w = easeIn(p / 0.4);
-                                        char.position.set(battleCenter.x - 1.3, -0.12 * w, battleCenter.z);
-                                        armR.rotation.z = 0.12 - 1.1 * w; // sink the sheathed blade low & back
-                                        armR.rotation.x = -0.9 * w;
-                                        armR.rotation.y = -0.5 * w;
-                                        armL.rotation.x = -0.2 - w * 0.4;
-                                        armL.rotation.z = -0.3 - w * 0.25; // scabbard hand
-                                        if (armL.userData.elbow)
-                                            armL.userData.elbow.rotation.x = -0.6 * w;
-                                        char.rotation.z = -0.28 * w; // deep coil
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = w * 0.45;
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = w * 0.5;
-                                        // 🌑 the battlefield darkens into silence
-                                        if (scene.fog)
-                                            scene.fog.color.lerp(new THREE.Color(0x1c2233), 0.06);
-                                        // ⚡ lightning gathering around the sheathed katana
-                                        if (Math.random() < 0.85) {
-                                            const a = t * 8 + Math.random() * 6.28, r = 0.5 * (1 - w) + 0.08;
-                                            burst(new THREE.Vector3(char.position.x - 0.15 + Math.cos(a) * r, 0.85 + Math.sin(a) * r, battleCenter.z + Math.sin(a) * r * 0.5), Math.random() < 0.5 ? bolt : white, 0.28);
-                                        }
-                                    }
-                                    // ─── INSTANT DRAW — a blur of high-speed cuts, then the giant lightning slash ───
-                                    else if (p < 0.62) {
-                                        const dp = (p - 0.4) / 0.22;
-                                        // 🗡️ the samurai flashes THROUGH the enemy while cutting
-                                        const rush = 1 - Math.pow(1 - Math.min(1, dp * 1.6), 4);
-                                        char.position.set(battleCenter.x - 1.3 + rush * 2.4, -0.12 + rush * 0.12, battleCenter.z);
-                                        char.rotation.z = -0.28 + rush * 0.6;
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = 0.45 * (1 - rush);
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = 0.5 * (1 - rush);
-                                        armL.rotation.x = -0.6 + rush * 0.4;
-                                        armL.rotation.z = -0.55 + rush * 0.35;
-                                        if (armL.userData.elbow)
-                                            armL.userData.elbow.rotation.x = -0.6 * (1 - rush);
-                                        // ⚡ FOUR blindingly fast cuts — the arm whips through a full arc on each one
-                                        const CUTS = 4;
-                                        const cutF = dp * CUTS; // 0→4 across the draw
-                                        const idx = Math.min(CUTS - 1, Math.floor(cutF));
-                                        const local = cutF - idx; // 0→1 within the current cut
-                                        const dir = idx % 2 ? -1 : 1; // alternate up-cut / down-cut
-                                        armR.rotation.z = dir * (-1.0 + local * 4.2); // whip the blade across
-                                        armR.rotation.x = -0.9 + local * 1.4;
-                                        armR.rotation.y = -0.5 + local * 1.0;
-                                        // 👥 motion-blur afterimages left behind by the speed
-                                        if (Math.random() < 0.9)
-                                            burst(new THREE.Vector3(char.position.x - 0.3 - Math.random() * 0.7, 0.8 + Math.random() * 0.9, battleCenter.z), Math.random() < 0.5 ? bolt : white, 0.34);
-                                        // ⚔️ a visible slash arc lands on every cut
-                                        if (local > 0.55 && A.iaiCuts !== idx + 1) {
-                                            A.iaiCuts = idx + 1;
-                                            fireSlash(em.position, idx % 2 ? white : bolt);
-                                            G._camShake = Math.max(G._camShake || 0, 0.16 + idx * 0.05);
-                                            for (let k = 0; k < 4; k++)
-                                                burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.8, 0.5 + Math.random() * 1.8, em.position.z + (Math.random() - 0.5) * 1.2), k % 2 ? bolt : white, 0.45);
-                                            if (G.sfx)
-                                                G.sfx.slash && G.sfx.slash();
-                                        }
-                                        // ⚡ the giant lightning cut forms across the field as the cuts land
-                                        if (!A.boltCut) {
-                                            A.boltCut = new THREE.Mesh(new THREE.BoxGeometry(11, 0.24, 0.24), new THREE.MeshBasicMaterial({ color: white, transparent: true, opacity: 0, depthWrite: false }));
-                                            A.boltCut.position.set(em.position.x, 1.25, em.position.z + 0.3);
-                                            A.boltCut.rotation.z = 0.3;
-                                            A.boltCut.renderOrder = 999;
-                                            oldFx(A.boltCut, { quiet: true });
-                                            scene.add(A.boltCut);
-                                        }
-                                        A.boltCut.material.opacity = Math.min(1, dp * 2);
-                                        A.boltCut.scale.x = Math.min(1, dp * 1.6);
-                                        for (let k = 0; k < 3; k++)
-                                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 5, 1.25 + (Math.random() - 0.5) * 1.2, em.position.z), k ? bolt : white, 0.35);
-                                    }
-                                    // ─── sheathe the sword — one beat of held silence ───
-                                    else if (p < 0.78) {
-                                        const hp2 = (p - 0.62) / 0.16;
-                                        char.position.set(battleCenter.x + 1.1, 0, battleCenter.z); // stopped past the enemy
-                                        char.rotation.z = 0.32 - hp2 * 0.32;
-                                        armR.rotation.z = 3.2 - hp2 * 3.08; // sheathe
-                                        armR.rotation.x = 0.5 - hp2 * 0.5;
-                                        armR.rotation.y = 0;
-                                        armL.rotation.x = -0.2;
-                                        armL.rotation.z = -0.2;
-                                        if (A.boltCut)
-                                            A.boltCut.material.opacity = 0.95; // the cut just hangs there
-                                    }
-                                    // ─── ...then lightning erupts from the slash ───
-                                    else {
-                                        const bp = (p - 0.78) / 0.22;
-                                        char.position.set(battleCenter.x + 1.1 - bp * 2.4, 0, battleCenter.z); // walk back to the mark
-                                        char.rotation.z = 0;
-                                        armR.rotation.z = 0.12;
-                                        armR.rotation.x = 0;
-                                        if (!A.iaiBoom) {
-                                            A.iaiBoom = true;
-                                            if (G.sfx) {
-                                                G.sfx.crit && G.sfx.crit();
-                                                G.sfx.boom && G.sfx.boom();
-                                            } // 💣 real explosion
-                                            G._camShake = 0.6;
-                                            // ⚡ lightning erupting along the whole cut line
-                                            for (let k = 0; k < 14; k++) {
-                                                const fx = em.position.x - 4 + (8 * k) / 13;
-                                                setTimeout(() => burst(new THREE.Vector3(fx, 0.5 + Math.random() * 2.2, em.position.z + (Math.random() - 0.5) * 0.8), k % 2 ? bolt : white, 0.85 + Math.random() * 0.5), k * 20);
-                                            }
-                                        }
-                                        if (A.boltCut) {
-                                            A.boltCut.material.opacity = Math.max(0, 0.95 - bp * 1.5);
-                                            A.boltCut.scale.y = 1 + bp * 6;
-                                        }
-                                        if (Math.random() < 0.6)
-                                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.4, 0.3 + Math.random() * 2, em.position.z + (Math.random() - 0.5) * 2.4), Math.random() < 0.5 ? bolt : deep, 0.45);
-                                        if (scene.fog && G.biomeFog)
-                                            scene.fog.color.lerp(G.biomeFog, 0.06); // light returns
-                                    }
-                                    if (p >= 1 && A.boltCut) {
-                                        scene.remove(A.boltCut);
-                                        disposeObj3D(A.boltCut);
-                                        A.boltCut = null;
-                                    }
-                                }
-                                else if (skId === "k_moon") {
-                                    // 🌙🌸 MOONLIGHT DANCE — a full moon rises, afterimages swarm, then one giant crescent
-                                    const moonW = 0xeef4ff, iceBlue = 0xbfd8f0, petal = 0xffc0d8, deepBlue = 0x6a9ad8;
-                                    const ex = battleCenter.x + (G.enemyX || 1.3);
-                                    if (A.mnHits == null)
-                                        A.mnHits = 0;
-                                    // 🌕 the full moon hanging over the battlefield
-                                    if (!A.moon) {
-                                        A.moon = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, depthWrite: false }));
-                                        A.moon.position.set(em.position.x - 0.5, 6.2, em.position.z - 3);
-                                        A.moon.renderOrder = 990;
-                                        oldFx(A.moon, { quiet: true });
-                                        scene.add(A.moon);
-                                        A.moonLight = new THREE.PointLight(0xcfe0ff, 0, 14);
-                                        A.moonLight.position.set(em.position.x, 5, em.position.z);
-                                        oldFx(A.moonLight, { quiet: true });
-                                        scene.add(A.moonLight);
-                                    }
-                                    // ─── the moon rises, the katana lifts, blossoms start falling ───
-                                    if (p < 0.26) {
-                                        const w = easeOut(p / 0.26);
-                                        char.position.set(battleCenter.x - 1.3, 0, battleCenter.z);
-                                        char.rotation.y = Math.PI / 2;
-                                        char.traverse((o) => { if (o.isMesh && o.material) {
-                                            o.material.transparent = true;
-                                            o.material.opacity = 1;
-                                        } });
-                                        armR.rotation.z = 0.12 + w * 3.0; // raise the katana slowly, elegantly
-                                        armR.rotation.x = -w * 0.4;
-                                        armL.rotation.x = -0.3 * w;
-                                        char.rotation.z = w * 0.18;
-                                        A.moon.material.opacity = w * 0.9;
-                                        A.moon.scale.setScalar(0.7 + w * 0.3);
-                                        A.moonLight.intensity = w * 2.2;
-                                        if (scene.fog)
-                                            scene.fog.color.lerp(new THREE.Color(0x2a3550), 0.05); // moonlit night
-                                        if (Math.random() < 0.7)
-                                            burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.5, battleCenter.z + (Math.random() - 0.5) * 2), petal, 0.3);
-                                    }
-                                    // ─── vanish: afterimages surround the enemy and slash from every angle ───
-                                    else if (p < 0.72) {
-                                        const dp = (p - 0.26) / 0.46;
-                                        char.traverse((o) => { if (o.isMesh && o.material)
-                                            o.material.opacity = 0.1; }); // the samurai disappears
-                                        A.moon.material.opacity = 0.9;
-                                        A.moonLight.intensity = 2.2;
-                                        // 👥 afterimages ringing the enemy
-                                        if (!A.ghosts) {
-                                            A.ghosts = [];
-                                            for (let k = 0; k < 6; k++) {
-                                                const gh = new THREE.Group();
-                                                const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 9, 9), new THREE.MeshBasicMaterial({ color: iceBlue, transparent: true, opacity: 0.4 }));
-                                                body.scale.set(1, 1.5, 0.7);
-                                                body.position.y = 0.85;
-                                                const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 9, 9), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0.45 }));
-                                                head.position.y = 1.48;
-                                                gh.add(body, head);
-                                                gh.userData = { ang: (k / 6) * Math.PI * 2 };
-                                                scene.add(gh);
-                                                A.ghosts.push(gh);
-                                            }
-                                        }
-                                        A.ghosts.forEach((gh, k) => {
-                                            gh.visible = true;
-                                            const a = gh.userData.ang + t * 2.2;
-                                            const r = 1.7;
-                                            gh.position.set(ex + Math.cos(a) * r, 0, battleCenter.z + Math.sin(a) * r);
-                                            gh.rotation.y = -a + Math.PI / 2;
-                                            gh.children.forEach((c) => (c.material.opacity = 0.42 * Math.min(1, dp * 2) * (1 - dp * 0.3)));
-                                        });
-                                        // 🌙 elegant slashes raining in — moon-shaped sword waves
-                                        if (Math.random() < 0.85) {
-                                            const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.2;
-                                            burst(new THREE.Vector3(ex + Math.cos(a) * r, 0.4 + Math.random() * 1.8, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? moonW : iceBlue, 0.34);
-                                        }
-                                        if (Math.random() < 0.5)
-                                            burst(new THREE.Vector3(ex + (Math.random() - 0.5) * 3, 0.3 + Math.random() * 2.5, battleCenter.z + (Math.random() - 0.5) * 2), petal, 0.3);
-                                        // dozens of quick hits from the dance
-                                        [0.15, 0.32, 0.5, 0.68].forEach((hp2, i) => {
-                                            if (dp >= hp2 && A.mnHits <= i) {
-                                                A.mnHits = i + 1;
-                                                fireSlash(em.position, i % 2 ? moonW : iceBlue);
-                                                G._camShake = Math.max(G._camShake || 0, 0.15);
-                                                if (G.sfx)
-                                                    G.sfx.slash && G.sfx.slash();
-                                            }
-                                        });
-                                    }
-                                    // ─── everything freezes — the final giant crescent ───
-                                    else {
-                                        const fp = (p - 0.72) / 0.28;
-                                        if (A.ghosts)
-                                            A.ghosts.forEach((gh) => (gh.visible = false));
-                                        // reappear behind the enemy for the final cut
-                                        char.position.set(ex + 1.0, 0, battleCenter.z);
-                                        char.rotation.y = -Math.PI / 2;
-                                        char.traverse((o) => { if (o.isMesh && o.material)
-                                            o.material.opacity = Math.min(1, fp * 3); });
-                                        const s = 1 - Math.pow(1 - Math.min(1, fp * 1.6), 3);
-                                        armR.rotation.z = 3.12 - s * 4.2; // the great cleave
-                                        armR.rotation.x = -0.4 + s * 0.8;
-                                        char.rotation.z = 0.2 - s * 0.5;
-                                        // 🌙 giant crescent moon blade
-                                        if (!A.crescent) {
-                                            A.crescent = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.6, 40, 1, Math.PI * 0.1, Math.PI * 1.0), new THREE.MeshBasicMaterial({ color: moonW, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-                                            A.crescent.position.set(em.position.x, 1.3, em.position.z + 0.3);
-                                            A.crescent.rotation.z = -0.5;
-                                            A.crescent.renderOrder = 999;
-                                            oldFx(A.crescent, { quiet: true });
-                                            scene.add(A.crescent);
-                                        }
-                                        A.crescent.material.opacity = Math.min(1, fp * 3) * (1 - Math.max(0, fp - 0.5) * 2);
-                                        A.crescent.scale.setScalar(0.5 + fp * 1.2);
-                                        A.crescent.rotation.z = -0.5 + fp * 0.8;
-                                        if (!A.moonBoom && fp > 0.35) {
-                                            A.moonBoom = true;
-                                            if (G.sfx) {
-                                                G.sfx.crit && G.sfx.crit();
-                                                G.sfx.boom && G.sfx.boom();
-                                            } // 💣 real explosion
-                                            G._camShake = 0.6;
-                                            // 💥 massive white-blue explosion + cherry blossom storm
-                                            for (let k = 0; k < 22; k++)
-                                                setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 3.5, 0.3 + Math.random() * 3, em.position.z + (Math.random() - 0.5) * 3.5), k % 3 === 0 ? moonW : k % 3 === 1 ? iceBlue : petal, 0.9 + Math.random() * 0.6), k * 18);
-                                            spawnSkillFx("quake", em.position, deepBlue); // wind shockwave
-                                            if (em.userData.body)
-                                                em.userData._stagger = 0.8;
-                                        }
-                                        // 🌸 blossom storm keeps swirling under the moonlight
-                                        if (Math.random() < 0.7) {
-                                            const a = t * 2 + Math.random() * 6.28, r = 0.8 + Math.random() * 2;
-                                            burst(new THREE.Vector3(em.position.x + Math.cos(a) * r, 0.2 + Math.random() * 2.5, em.position.z + Math.sin(a) * r), petal, 0.32);
-                                        }
-                                        A.moon.material.opacity = 0.9 * (1 - fp * 0.5);
-                                        A.moonLight.intensity = 2.2 * (1 - fp * 0.5);
-                                        if (fp > 0.6 && scene.fog && G.biomeFog)
-                                            scene.fog.color.lerp(G.biomeFog, 0.05);
-                                    }
-                                    // cleanup
-                                    if (p >= 1) {
-                                        if (A.moon) {
-                                            scene.remove(A.moon);
-                                            disposeObj3D(A.moon);
-                                            scene.remove(A.moonLight);
-                                            disposeObj3D(A.moonLight);
-                                            A.moon = null;
-                                            A.moonLight = null;
-                                        }
-                                        if (A.ghosts) {
-                                            A.ghosts.forEach((g2) => { scene.remove(g2); disposeObj3D(g2); });
-                                            A.ghosts = null;
-                                        }
-                                        if (A.crescent) {
-                                            scene.remove(A.crescent);
-                                            disposeObj3D(A.crescent);
-                                            A.crescent = null;
-                                        }
-                                    }
-                                }
-                                else if (skId && (skId.indexOf("x_ken") === 0 || skId.indexOf("x_iai") === 0)) {
-                                    // ⚔️⚡ SAMURAI ADVANCED — ท่าเฉพาะแต่ละสกิล (เคนเซย์/จอมชักดาบ)
-                                    const bx = battleCenter.x - 1.3, ex = battleCenter.x + (G.enemyX || 1.3), EPl = em.position;
-                                    const sakura = 0xffc0d8, blade = 0xcfe0ff, white = 0xffffff, gold = 0xf5d24a, windG = 0xb8e8c0, bolt = 0x4a9ae8, deep = 0x2a4ad0, dpurp = 0x9a6ad0, demonR = 0xe0503a;
-                                    const showBody = (o) => { if (o.isMesh && o.material) {
-                                        o.material.transparent = true;
-                                        o.material.opacity = 1;
-                                    } };
-                                    // ── KENSEI ──
-                                    if (skId === "x_ken_1") { // ⚔️ ดาบไร้กระบวนท่า — ล่องหนฟันรอบตัวศัตรูไร้รูปแบบ ×5
-                                        if (p < 0.15) {
-                                            const vp = p / 0.15;
-                                            char.traverse((o) => { if (o.isMesh && o.material) {
-                                                o.material.transparent = true;
-                                                o.material.opacity = Math.max(0.08, 1 - vp);
-                                            } });
-                                            if (Math.random() < 0.8)
-                                                burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5), 0.3 + Math.random() * 1.4, battleCenter.z), Math.random() < 0.5 ? blade : sakura, 0.35);
-                                        }
-                                        else if (p < 0.85) {
-                                            const sp = (p - 0.15) / 0.7, seg = Math.min(4, Math.floor(sp * 5)), a = seg / 5 * Math.PI * 2 + 0.6;
-                                            char.traverse(showBody);
-                                            char.position.set(ex + Math.cos(a) * 1.3, 0, battleCenter.z + Math.sin(a) * 1.3);
-                                            char.rotation.y = -a;
-                                            const sw = Math.sin(sp * Math.PI * 5);
-                                            armR.rotation.z = 0.5 + sw * 2.2;
-                                            if (A._kSeg !== seg) {
-                                                A._kSeg = seg;
-                                                fireSlash(EPl, seg % 2 ? white : blade);
-                                                G._camShake = 0.22;
-                                                for (let k = 0; k < 4; k++)
-                                                    burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 1.6, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? blade : sakura, 0.4);
-                                            }
-                                        }
-                                        else {
-                                            const rp = (p - 0.85) / 0.15;
-                                            char.traverse(showBody);
-                                            char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
-                                            char.rotation.y = Math.PI / 2;
-                                            armR.rotation.z = 0.12;
-                                        }
-                                    }
-                                    else if (skId === "x_ken_2") { // 🌙 จันทร์เสี้ยวคู่ — กวาดดาบคลื่นจันทร์เสี้ยวไป-กลับ ×3
-                                        char.position.x = bx + 0.3;
-                                        char.rotation.y = Math.PI / 2;
-                                        const wv = (p * 3) % 1, dir = Math.floor(p * 3) % 2 ? -1 : 1;
-                                        armR.rotation.z = 1.4;
-                                        armR.rotation.y = dir * (-1.1 + wv * 2.2);
-                                        char.rotation.z = dir * Math.sin(wv * Math.PI) * 0.2;
-                                        if (A._kSeg !== Math.floor(p * 3)) {
-                                            A._kSeg = Math.floor(p * 3);
-                                            fireSlash(EPl, blade);
-                                            G._camShake = 0.3;
-                                        }
-                                        if (Math.random() < 0.9) {
-                                            const cx = bx + 0.6 + wv * (EPl.x - bx - 0.6);
-                                            burst(new THREE.Vector3(cx, 1.2 + dir * Math.sin(wv * Math.PI) * 0.8, battleCenter.z), Math.random() < 0.5 ? blade : 0xb0b8f0, 0.4);
-                                        }
-                                    }
-                                    else if (skId === "x_ken_3") { // 🌪️ ลมดาบพันลี้ — หมุนตัวปั่นพายุใบมีดลม ×4
-                                        char.position.x = bx + 0.5;
-                                        char.rotation.y = Math.PI / 2 + p * Math.PI * 8;
-                                        armR.rotation.z = 1.4;
-                                        armR.rotation.x = 0.2;
-                                        if (A._kSeg !== Math.floor(p * 4)) {
-                                            A._kSeg = Math.floor(p * 4);
-                                            fireSlash(EPl, windG);
-                                            G._camShake = 0.24;
-                                        }
-                                        if (Math.random() < 0.92) {
-                                            const a = t * 10 + Math.random() * 6.28, r = 0.8 + Math.random() * 1.4;
-                                            burst(new THREE.Vector3(EPl.x + Math.cos(a) * r, 0.3 + Math.random() * 2, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? windG : blade, 0.4);
-                                        }
-                                    }
-                                    else if (skId === "x_ken_4") { // 🗡️ เคนเซย์สังหาร — ท่าชักดาบลึก → พุ่งชักดาบครั้งเดียว รอยฟันทั่วร่าง
-                                        if (p < 0.45) {
-                                            const cp = p / 0.45;
-                                            char.position.set(bx, -0.14 * cp, battleCenter.z);
-                                            char.rotation.z = -0.3 * cp;
-                                            armR.rotation.z = 0.12 - 1.2 * cp;
-                                            armR.rotation.x = -0.9 * cp;
-                                            if (legR.userData.knee)
-                                                legR.userData.knee.rotation.x = cp * 0.5;
-                                            if (Math.random() < 0.8) {
-                                                const a = t * 8 + Math.random() * 6.28, r = 0.5 * (1 - cp) + 0.1;
-                                                burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? gold : white, 0.3);
-                                            }
-                                        }
-                                        else if (p < 0.62) {
-                                            const cp = (p - 0.45) / 0.17, e = 1 - Math.pow(1 - cp, 4);
-                                            char.position.set(bx + e * (ex + 1.0 - bx), -0.14 + e * 0.14, battleCenter.z);
-                                            char.rotation.z = -0.3 + e * 0.7;
-                                            armR.rotation.z = -1.1 + e * 3.6;
-                                            if (e > 0.5 && !A._kHit) {
-                                                A._kHit = true;
-                                                fireSlash(EPl, gold);
-                                                G._camShake = 0.7;
-                                                for (let k = 0; k < 10; k++)
-                                                    setTimeout(() => burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 0.4 + Math.random() * 2.2, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? gold : white, 0.6 + Math.random() * 0.4), k * 22);
-                                            }
-                                        }
-                                        else {
-                                            const rp = (p - 0.62) / 0.38;
-                                            char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
-                                            char.rotation.z = 0.4 * (1 - rp);
-                                            armR.rotation.z = 2.5 - rp * 2.4;
-                                            if (rp < 0.5 && Math.random() < 0.5)
-                                                burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 0.3 + Math.random() * 2, EPl.z), gold, 0.4);
-                                        }
-                                    }
-                                    // ── IAIDO ──
-                                    else if (skId === "x_iai_1") { // ⚡ ชักดาบแรกพบ — ชักดาบดั่งสายฟ้า พุ่งทะลุครั้งเดียว
-                                        if (p < 0.35) {
-                                            const cp = p / 0.35;
-                                            char.position.set(bx, 0, battleCenter.z);
-                                            armR.rotation.z = 0.12 - cp * 1.0;
-                                            armR.rotation.x = -0.8 * cp;
-                                            char.rotation.z = -0.2 * cp;
-                                            if (Math.random() < 0.85) {
-                                                const a = t * 10 + Math.random() * 6.28, r = 0.5 * (1 - cp) + 0.08;
-                                                burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? bolt : white, 0.28);
-                                            }
-                                        }
-                                        else if (p < 0.6) {
-                                            const cp = (p - 0.35) / 0.25, e = 1 - Math.pow(1 - cp, 4);
-                                            char.position.set(bx + e * (ex + 1.0 - bx), 0, battleCenter.z);
-                                            char.rotation.z = -0.2 + e * 0.5;
-                                            armR.rotation.z = -0.9 + e * 3.4;
-                                            if (e > 0.4 && !A._kHit) {
-                                                A._kHit = true;
-                                                fireSlash(EPl, bolt);
-                                                spawnSkillFx("bolt", EPl, bolt);
-                                                G._camShake = 0.5;
-                                            }
-                                            for (let k = 0; k < 2; k++)
-                                                burst(new THREE.Vector3(char.position.x - 0.3 - k * 0.4, 1.0, battleCenter.z), k ? deep : white, 0.3);
-                                        }
-                                        else {
-                                            const rp = (p - 0.6) / 0.4;
-                                            char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
-                                            char.rotation.z = 0.3 * (1 - rp);
-                                            armR.rotation.z = 2.5 - rp * 2.4;
-                                        }
-                                    }
-                                    else if (skId === "x_iai_2") { // 🌩️ ฟ้าแลบสองจังหวะ — ก้าวฟันฟ้าแลบลูกโซ่ ×4
-                                        const seg = Math.min(3, Math.floor(p * 4)), local = (p * 4) % 1, dir = seg % 2 ? -1 : 1;
-                                        char.position.x = bx + 0.3 + seg * 0.35;
-                                        char.rotation.y = Math.PI / 2;
-                                        armR.rotation.z = dir * (-0.8 + local * 3.0);
-                                        armR.rotation.x = -0.3 + local * 0.6;
-                                        char.rotation.z = dir * 0.12;
-                                        if (A._kSeg !== seg) {
-                                            A._kSeg = seg;
-                                            fireSlash(EPl, seg % 2 ? gold : bolt);
-                                            spawnSkillFx("bolt", new THREE.Vector3(EPl.x + (seg - 1.5) * 0.4, EPl.y, EPl.z), seg % 2 ? gold : bolt);
-                                            G._camShake = 0.3;
-                                        }
-                                        if (Math.random() < 0.85)
-                                            burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2.2, 0.4 + Math.random() * 2.4, EPl.z + (Math.random() - 0.5) * 1.4), Math.random() < 0.5 ? bolt : gold, 0.4);
-                                    }
-                                    else if (skId === "x_iai_3") { // 👹 ดาบเทพลงทัณฑ์ — ชูดาบสู่ฟ้า อัญเชิญดาบเทพสายฟ้าฟันจากฟ้า
-                                        char.position.x = bx + 0.4;
-                                        char.rotation.y = Math.PI / 2;
-                                        if (p < 0.5) {
-                                            const cp = p / 0.5;
-                                            armR.rotation.x = -2.6 * cp;
-                                            armR.rotation.z = 0.15;
-                                            char.rotation.z = -0.1 * cp;
-                                            if (scene.fog)
-                                                scene.fog.color.lerp(new THREE.Color(0x2a1420), 0.05);
-                                            if (Math.random() < 0.7)
-                                                burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5), 2.4 + Math.random() * 1.4, battleCenter.z), Math.random() < 0.5 ? demonR : bolt, 0.35);
-                                        }
-                                        else {
-                                            const cp = (p - 0.5) / 0.5;
-                                            armR.rotation.x = -2.6 + cp * 3.4;
-                                            char.rotation.z = 0.12 * (1 - cp);
-                                            if (cp < 0.2 && !A._kHit) {
-                                                A._kHit = true;
-                                                fireSlash(EPl, demonR);
-                                                spawnSkillFx("bolt", EPl, demonR);
-                                                G._camShake = 0.7;
-                                            }
-                                            if (Math.random() < 0.9)
-                                                burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 2, 5.5 - ((cp * 2) % 1) * 5.5 + Math.random(), EPl.z + (Math.random() - 0.5) * 1.2), Math.random() < 0.5 ? demonR : bolt, 0.5 + Math.random() * 0.5);
-                                            if (scene.fog && G.biomeFog)
-                                                scene.fog.color.lerp(G.biomeFog, 0.04);
-                                        }
-                                    }
-                                    else if (skId === "x_iai_4") { // 🌩️ อสนีบาตสุดท้าย — ท่าอัดพลังลึก → ชักดาบครั้งเดียว ฟ้าผ่าหมื่นสายพร้อมกัน
-                                        if (p < 0.5) {
-                                            const cp = p / 0.5;
-                                            char.position.set(bx, -0.16 * cp, battleCenter.z);
-                                            char.rotation.z = -0.34 * cp;
-                                            armR.rotation.z = 0.12 - 1.3 * cp;
-                                            armR.rotation.x = -1.0 * cp;
-                                            if (legR.userData.knee)
-                                                legR.userData.knee.rotation.x = cp * 0.55;
-                                            if (scene.fog)
-                                                scene.fog.color.lerp(new THREE.Color(0x181430), 0.06);
-                                            if (Math.random() < 0.85) {
-                                                const a = t * 9 + Math.random() * 6.28, r = 0.6 * (1 - cp) + 0.1;
-                                                burst(new THREE.Vector3(bx + Math.cos(a) * r, 0.9 + Math.sin(a) * r, battleCenter.z), Math.random() < 0.5 ? dpurp : bolt, 0.3);
-                                            }
-                                        }
-                                        else if (p < 0.66) {
-                                            const cp = (p - 0.5) / 0.16, e = 1 - Math.pow(1 - cp, 4);
-                                            char.position.set(bx + e * (ex + 1.0 - bx), -0.16 + e * 0.16, battleCenter.z);
-                                            char.rotation.z = -0.34 + e * 0.74;
-                                            armR.rotation.z = -1.2 + e * 3.8;
-                                            if (e > 0.4 && !A._kHit) {
-                                                A._kHit = true;
-                                                fireSlash(EPl, dpurp);
-                                                G._camShake = 0.8;
-                                                for (let k = 0; k < 16; k++) {
-                                                    const fx = EPl.x - 4 + (8 * k) / 15;
-                                                    setTimeout(() => { burst(new THREE.Vector3(fx, 0.4 + Math.random() * 3, EPl.z + (Math.random() - 0.5) * 1.2), k % 2 ? dpurp : bolt, 0.7 + Math.random() * 0.5); }, k * 18);
-                                                }
-                                            }
-                                        }
-                                        else {
-                                            const rp = (p - 0.66) / 0.34;
-                                            char.position.set(ex + 1.0 - rp * (ex + 1.0 - bx), 0, battleCenter.z);
-                                            char.rotation.z = 0.4 * (1 - rp);
-                                            armR.rotation.z = 2.6 - rp * 2.5;
-                                            if (rp < 0.6 && Math.random() < 0.6)
-                                                burst(new THREE.Vector3(EPl.x + (Math.random() - 0.5) * 3, 0.3 + Math.random() * 2.4, EPl.z + (Math.random() - 0.5) * 1.6), Math.random() < 0.5 ? dpurp : bolt, 0.45);
-                                            if (scene.fog && G.biomeFog)
-                                                scene.fog.color.lerp(G.biomeFog, 0.05);
-                                        }
-                                    }
-                                }
-                                else {
-                                    // ⚔️💨 SWIFT SLASH — iaido stance, wind gathers on the blade, one stepping diagonal draw-cut
-                                    const iceBlue = 0x9ad8f0, white = 0xffffff, petal = 0xffc0d8;
-                                    // ─── iaido stance: left hand grips the scabbard, blade glows white-blue, wind gathers ───
-                                    if (p < 0.34) {
-                                        const cp = p / 0.34;
-                                        char.position.set(battleCenter.x - 1.3, -cp * 0.1, battleCenter.z);
-                                        char.rotation.z = -0.16 * cp;
-                                        // 🤚 scabbard hand (left) pulls back at the hip — classic iaido
-                                        armL.rotation.x = -0.15 - cp * 0.5;
-                                        armL.rotation.z = -0.3 - cp * 0.3;
-                                        if (armL.userData.elbow)
-                                            armL.userData.elbow.rotation.x = -0.7 * cp;
-                                        // sword hand settles on the hilt, coiled low
-                                        armR.rotation.z = 0.12 + cp * 0.5;
-                                        armR.rotation.x = -cp * 0.45;
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = cp * 0.35;
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = cp * 0.4;
-                                        // 💨 blue wind spiralling onto the blade + white-blue glow
-                                        if (Math.random() < 0.85) {
-                                            const a = t * 6 + Math.random() * 6.28, r = 0.6 * (1 - cp) + 0.1;
-                                            burst(new THREE.Vector3(char.position.x + 0.3 + Math.cos(a) * r * 0.6, 1.0 + Math.sin(a) * r, battleCenter.z + Math.sin(a) * r), Math.random() < 0.5 ? iceBlue : white, 0.26);
-                                        }
-                                        // 🌸 petals drifting in as the samurai focuses
-                                        if (Math.random() < 0.3)
-                                            burst(new THREE.Vector3(char.position.x + (Math.random() - 0.5) * 2, 0.5 + Math.random() * 2, battleCenter.z + (Math.random() - 0.5) * 1.5), petal, 0.28);
-                                    }
-                                    // ─── step in and cut: one crisp diagonal draw-cut ───
-                                    else if (p < 0.62) {
-                                        const s = 1 - Math.pow(1 - (p - 0.34) / 0.28, 4); // explosive, precise
-                                        char.position.set(battleCenter.x - 1.3 + s * 1.15, -0.1 + s * 0.1, battleCenter.z); // instant step forward
-                                        char.rotation.z = -0.16 + s * 0.42;
-                                        armR.rotation.z = 0.62 - s * 2.4; // slash upper-right → lower-left
-                                        armR.rotation.x = -0.45 + s * 1.0;
-                                        armL.rotation.x = -0.65 + s * 0.4;
-                                        armL.rotation.z = -0.6 + s * 0.4; // scabbard hand releases
-                                        if (armL.userData.elbow)
-                                            armL.userData.elbow.rotation.x = -0.7 * (1 - s);
-                                        if (legL.userData.knee)
-                                            legL.userData.knee.rotation.x = 0.35 * (1 - s);
-                                        if (legR.userData.knee)
-                                            legR.userData.knee.rotation.x = 0.4 * (1 - s);
-                                        // ✨ flowing ribbon of light that sweeps along with the blade
-                                        if (!A.slashArc) {
-                                            A.slashArc = [];
-                                            // 3 nested arcs: bright core + two softer echoes = a rippling, flowing look
-                                            for (let k = 0; k < 3; k++) {
-                                                const arc = new THREE.Mesh(new THREE.RingGeometry(1.0 + k * 0.16, 1.3 + k * 0.16, 36, 1, Math.PI * 0.1, Math.PI * 0.85), new THREE.MeshBasicMaterial({ color: k === 0 ? white : iceBlue, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-                                                arc.position.set(em.position.x - 0.35, 1.25, em.position.z + 0.3 - k * 0.02);
-                                                arc.rotation.z = -0.95; // diagonal, matching the cut
-                                                arc.renderOrder = 999;
-                                                scene.add(arc);
-                                                A.slashArc.push(arc);
-                                            }
-                                        }
-                                        A.slashArc.forEach((arc, k) => {
-                                            const lead = Math.max(0, s - k * 0.09); // each echo lags slightly = flowing tail
-                                            // the arc "unfurls" as the blade travels
-                                            arc.scale.set(Math.min(1, lead * 1.5), Math.min(1, lead * 1.5), 1);
-                                            arc.rotation.z = -0.95 + lead * 0.5;
-                                            // ✨ shimmer — opacity ripples so the light looks alive
-                                            const shimmer = 0.75 + Math.sin(t * 30 + k * 1.6) * 0.25;
-                                            arc.material.opacity = (k === 0 ? 0.95 : 0.5) * lead * shimmer * (1 - Math.max(0, s - 0.75) * 3);
-                                        });
-                                        // 🌸 petals scattered by the cut
-                                        if (Math.random() < 0.6)
-                                            burst(new THREE.Vector3(char.position.x + Math.random() * 2, 0.4 + Math.random() * 1.8, battleCenter.z + (Math.random() - 0.5) * 1.2), petal, 0.3);
-                                    }
-                                    // ─── follow-through: hold the finish, blossoms settle, step back ───
-                                    else {
-                                        const rp = (p - 0.62) / 0.38;
-                                        char.position.set(battleCenter.x - 0.15 - rp * 1.15, 0, battleCenter.z);
-                                        char.rotation.z = 0.26 * (1 - rp);
-                                        armR.rotation.z = -1.78 + rp * 1.9;
-                                        armR.rotation.x = 0.55 - rp * 0.55;
-                                        armL.rotation.x = -0.25 + rp * 0.25;
-                                        armL.rotation.z = -0.2 + rp * 0.08;
-                                        if (armL.userData.elbow)
-                                            armL.userData.elbow.rotation.x = 0;
-                                        // ✨ the light ribbon shimmers out
-                                        if (A.slashArc)
-                                            A.slashArc.forEach((arc, k) => {
-                                                const shimmer = 0.7 + Math.sin(t * 24 + k * 1.6) * 0.3;
-                                                arc.material.opacity = Math.max(0, (k === 0 ? 0.9 : 0.45) * (1 - rp * 1.8) * shimmer);
-                                                arc.scale.multiplyScalar(1.006); // drifts outward as it fades
-                                            });
-                                        if (rp < 0.6 && Math.random() < 0.5)
-                                            burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2, 0.4 + Math.random() * 1.8, em.position.z + (Math.random() - 0.5) * 1.5), petal, 0.28);
-                                    }
-                                    if (p >= 1 && A.slashArc) {
-                                        A.slashArc.forEach((a2) => { scene.remove(a2); disposeObj3D(a2); });
-                                        A.slashArc = null;
-                                    }
-                                }
+                                samBaseAnim(A.skill ? A.skill.id : null, p, t, A, { char, em, battleCenter, burst, fireSlash, scene, spawnSkillFx }); // ⚔️ v781 ใช้ร่วมกับโลกกว้าง
                             }
                             else if (cls === "archer") {
                                 const skId = A.skill ? A.skill.id : null;
@@ -100954,11 +101204,11 @@ function CherryAdventure() {
                                     }
                                     // ⚡⚔️ Thunder Draw: blue lightning explosion, ground cracks, electric shockwave
                                     if (sk.id === "k_iai") {
-                                        const bolt = 0x4a9ae8, white = 0xdff0ff;
-                                        spawnSkillFx("quake", em.position, bolt); // ground cracks + electric shockwave
+                                        const bolt = 0xbfd8f0, white = 0xffffff; // ⚔️ v781 ไม่มีสายฟ้า — รอยฟันไขว้ภาพวาด + ประกายเหล็ก
+                                        spawnSkillFx("crossslash", em.position, white);
                                         G._camShake = 0.45;
-                                        for (let k = 0; k < 12; k++)
-                                            setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 2.6, 0.3 + Math.random() * 2.2, em.position.z + (Math.random() - 0.5) * 2.6), k % 2 ? bolt : white, 0.6 + Math.random() * 0.5), k * 16);
+                                        for (let k = 0; k < 5; k++)
+                                            setTimeout(() => burst(new THREE.Vector3(em.position.x + (Math.random() - 0.5) * 1.8, 1.0, em.position.z + (Math.random() - 0.5) * 1.8), k % 2 ? bolt : white, 0.7 + Math.random() * 0.8), k * 45); // ✨ ประกายเหล็กกระเซ็นจากรอยฟัน
                                         if (em.userData.body)
                                             em.userData._stagger = 0.5;
                                     }
@@ -101108,7 +101358,7 @@ function CherryAdventure() {
                                         const black = 0x0a0a12, voidP = 0x4a1a6a, violet = 0x9a4ad0, neon = 0xc060ff, blood = 0xc0203a, white = 0xe0c0ff;
                                         const EP = em.position;
                                         const big = sk.id === "x_shd_3" || sk.id === "x_shd_4"; // หัตถ์ยมทูต / สุริยุปราคา อลังกว่า
-                                        spawnSkillFx(sk.id === "x_shd_4" ? "bolt" : "quake", EP, violet); // สุริยุปราคา = สายฟ้าม่วง · อื่น = ช็อกเวฟเงา
+                                        spawnSkillFx(sk.id === "x_shd_4" ? "shadow" : "quake", EP, violet); // สุริยุปราคา = วังวนเงา (v781 ไม่ใช่สายฟ้า) · อื่น = ช็อกเวฟเงา
                                         spawnSkillFx("quake", EP, voidP);
                                         G._camShake = Math.max(G._camShake || 0, big ? 0.55 : 0.42);
                                         if (em.userData.body)
@@ -101484,7 +101734,9 @@ function CherryAdventure() {
                                 // ✨ signature skill effect (fire/lightning/ice/poison/shadow/quake…)
                                 if (sk && !A.chargeSkill) {
                                     let fxKind = "default";
-                                    if (sk.id === "m_fire")
+                                    if (FX_THEME[sk.id] && FX_THEME[sk.id][1])
+                                        fxKind = FX_THEME[sk.id][1]; // 🎨 v781 ธีมสายอาชีพ
+                                    else if (sk.id === "m_fire")
                                         fxKind = "hellfire"; // 🔥 เพลิงนรก
                                     else if (sk.id === "w_cleave")
                                         fxKind = "crescent"; // 🌙 ฟันวงกว้าง
@@ -101517,7 +101769,7 @@ function CherryAdventure() {
                                     else if (sk.id === "l_quake")
                                         fxKind = "earthsplit"; // 🌍 หอกปฐพี — cracks + stone pillars
                                     else if (sk.id === "k_iai")
-                                        fxKind = "thunderstorm"; // ⚡ ชักดาบสายฟ้า
+                                        fxKind = "crossslash"; // ⚔️ v781 ชักดาบพุ่งทะลุ — รอยฟันแทนสายฟ้า
                                     else if (sk.burn)
                                         fxKind = "fire";
                                     else if (sk.freeze)
@@ -101535,7 +101787,7 @@ function CherryAdventure() {
                                     else if (sk.id === "l_sweep")
                                         fxKind = "multi";
                                     else if (sk.id === "k_iai")
-                                        fxKind = "bolt";
+                                        fxKind = "crossslash";
                                     else if (sk.id === "k_double" || sk.id === "k_slash" || sk.id === "k_moon")
                                         fxKind = "snipe";
                                     else if (sk.fx === "orb")
