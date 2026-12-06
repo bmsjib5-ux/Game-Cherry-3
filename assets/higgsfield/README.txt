@@ -257,3 +257,8 @@ held/ (v780) — the weapon picture actually held in the hand (106 files, 256px 
   3x3 sheet (wfs, wis, wes, wws, wls, wDs, fg_dagger, lg_os, ohA2); ohAD = one fang cut from its pair
 - In game: a double-sided picture plane, grip placed from the handle→tip axis measured on each picture (HELD_AX),
   turned around its long axis to face the camera; boxer gloves stay 3D (recoloured to match their icons)
+
+wpn3d/ — real 3D held weapons (v782). Each GLB was made with Higgsfield: gpt_image_2_6 redrew the
+matching item icon as a clean, effect-free product shot, then hunyuan3d_v3_image_to_3d turned it into a mesh.
+Post-processed locally (meshoptimizer simplify to ~4,000 triangles, 512px JPEG texture) and normalised:
+handle end at y=0, tip toward +Y, length 1, flat side facing ±Z. Listed in W3D_SET in cherry-adventure.jsx.
